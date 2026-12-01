@@ -343,7 +343,7 @@ export default function VesselVoyages() {
                           {selStop.trip.itinerary_summary && <p className="vv-trip-sum">{selStop.trip.itinerary_summary}</p>}
                           <p className="vv-trip-hint">Guests aboard, crew on watch, port papers and provisioning for this leg live on the trip.</p>
                         </div>
-                        <button type="button" className="vv-trip-link" onClick={() => navigate('/trips-management-dashboard')}>
+                        <button type="button" className="vv-trip-link" onClick={() => navigate(selStop.trip.id ? `/trips/${selStop.trip.id}` : '/trips-management-dashboard')}>
                           <CalendarDays size={15} strokeWidth={2} /> View trip <ArrowUpRight size={14} strokeWidth={2} />
                         </button>
                       </>
