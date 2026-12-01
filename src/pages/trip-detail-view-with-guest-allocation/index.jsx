@@ -17,6 +17,8 @@ import SectionPhotos      from './sections/SectionPhotos';
 import SectionActivity    from './sections/SectionActivity';
 
 const EDITORIAL_BG = '#F8FAFC';
+// Clear the fixed 64px nav when jumping to a section.
+const ANCHOR = { scrollMarginTop: 84 };
 
 export default function TripDetail() {
   const { tripId } = useParams();
@@ -59,6 +61,18 @@ export default function TripDetail() {
 
   const { days, loading: itineraryLoading } = useItinerary(tripUuid || trip?.supabaseId);
 
+  // Honour #section links once the page has rendered (the sections mount after
+  // the trip loads, so the browser's own hash jump has already missed them).
+  useEffect(() => {
+    if (status !== 'ready') return;
+    const id = (window.location.hash || '').slice(1);
+    if (!id) return;
+    const t = setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [status]);
+
   if (status === 'loading') {
     return (
       <>
@@ -99,13 +113,14 @@ export default function TripDetail() {
         <SectionHeader trip={trip} days={days} />
         <SectionRoute trip={trip} days={days} loading={itineraryLoading} />
         <SectionComingUp trip={trip} days={days} />
-        <SectionAboard trip={trip} />
-        <SectionCrew trip={trip} />
-        <SectionProvisioning trip={trip} />
-        <SectionMemory trip={trip} />
-        <SectionDocuments trip={trip} />
-        <SectionPhotos trip={trip} />
-        <SectionActivity trip={trip} />
+        {/* Anchors: other pages link straight to a section (/trips/:id#aboard). */}
+        <div id="aboard" style={ANCHOR}><SectionAboard trip={trip} /></div>
+        <div id="crew" style={ANCHOR}><SectionCrew trip={trip} /></div>
+        <div id="provisioning" style={ANCHOR}><SectionProvisioning trip={trip} /></div>
+        <div id="memory" style={ANCHOR}><SectionMemory trip={trip} /></div>
+        <div id="documents" style={ANCHOR}><SectionDocuments trip={trip} /></div>
+        <div id="photos" style={ANCHOR}><SectionPhotos trip={trip} /></div>
+        <div id="activity" style={ANCHOR}><SectionActivity trip={trip} /></div>
       </div>
     </>
   );

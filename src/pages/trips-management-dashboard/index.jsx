@@ -10,6 +10,7 @@ import { getCurrentUser } from '../../utils/authStorage';
 import { showToast } from '../../utils/toast';
 import { canAccessTrips, canAddTrip, canEditTrip, canDeleteTrip } from './utils/tripPermissions';
 import { loadGuests } from '../guest-management-dashboard/utils/guestStorage';
+import { loadAllLaundryItems, LaundryStatus } from '../laundry-management-dashboard/utils/laundryStorage';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTenant } from '../../contexts/TenantContext';
 
@@ -28,6 +29,9 @@ const TripsManagementDashboard = () => {
   const [currentUser, setCurrentUser] = useState(null);
   const [trips, setTrips] = useState([]);
   const [guests, setGuests] = useState([]);
+  // Laundry lives in Supabase (laundry_items); the old 'cargo_laundry_v1'
+  // localStorage key this page read is dead, so its laundry status was always empty.
+  const [laundryItems, setLaundryItems] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingTrip, setEditingTrip] = useState(null);
@@ -130,6 +134,7 @@ const TripsManagementDashboard = () => {
       setTrips(data);
       const guestData = await loadGuests();
       setGuests((guestData || []).filter(g => !g?.isDeleted));
+      loadAllLaundryItems().then(items => setLaundryItems(items || [])).catch(() => setLaundryItems([]));
     } catch (err) {
       console.error('[TRIPS] fetch error:', err);
       
@@ -266,10 +271,10 @@ const TripsManagementDashboard = () => {
   const handlePillClick = (trip, pill) => {
     switch(pill) {
       case 'guests':
-        navigate(`/trips/${trip?.id}?tab=guests`);
+        navigate(`/trips/${trip?.id}#aboard`);
         break;
       case 'preferences':
-        navigate(`/trips/${trip?.id}?tab=preferences`);
+        navigate(`/trips/${trip?.id}/preferences`);
         break;
       case 'photos':
         setPhotosTrip(trip);
@@ -315,15 +320,15 @@ const TripsManagementDashboard = () => {
 
   const getLaundryStatus = (trip) => {
     try {
-      const laundryItems = JSON.parse(localStorage.getItem('cargo_laundry_v1') || '[]');
       const tripLaundry = laundryItems?.filter(item => {
+        if (item?.tripId && item?.tripId === (trip?.supabaseId || trip?.id)) return true;
         if (item?.ownerType?.toLowerCase() === 'guest' && item?.ownerGuestId) {
           const isActiveGuest = trip?.guests?.some(tg => tg?.guestId === item?.ownerGuestId && tg?.isActive);
           return isActiveGuest;
         }
         return false;
       });
-      const outstanding = tripLaundry?.filter(item => item?.status !== 'Delivered')?.length || 0;
+      const outstanding = tripLaundry?.filter(item => item?.status !== LaundryStatus.DELIVERED && item?.status !== LaundryStatus.STORED)?.length || 0;
       return outstanding > 0 ? `${outstanding} outstanding` : '✓ All returned';
     } catch {
       return '—';
@@ -361,9 +366,8 @@ const TripsManagementDashboard = () => {
   // Get filtered laundry items for trip
   const getTripLaundryItems = (trip) => {
     try {
-      const laundryItems = JSON.parse(localStorage.getItem('cargo_laundry_v1') || '[]');
       const tripLaundry = laundryItems?.filter(item => {
-        if (item?.tripId === trip?.id) return true;
+        if (item?.tripId && (item?.tripId === trip?.id || item?.tripId === trip?.supabaseId)) return true;
         if (item?.ownerType?.toLowerCase() === 'guest' && item?.ownerGuestId) {
           const isActiveGuest = trip?.guests?.some(tg => tg?.guestId === item?.ownerGuestId && tg?.isActive);
           return isActiveGuest;
@@ -783,7 +787,7 @@ const TripsManagementDashboard = () => {
                     {completed?.map(trip => (
                       <button
                         key={trip?.id}
-                        onClick={() => navigate(`/trips/${trip?.id}?mode=readonly`)}
+                        onClick={() => navigate(`/trips/${trip?.id}`)}
                         className="w-full bg-card border border-border rounded-lg p-4 hover:bg-accent transition-colors text-left flex items-center justify-between group"
                       >
                         <div className="flex-1">
@@ -1017,7 +1021,7 @@ const TripsManagementDashboard = () => {
             <Button 
               onClick={() => {
                 setShowPhotosModal(false);
-                navigate(`/trips/${photosTrip?.id}?tab=photos`);
+                navigate(`/trips/${photosTrip?.id}#photos`);
               }}
               className="w-full"
             >
