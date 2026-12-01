@@ -146,7 +146,7 @@ const PersonalModeScreen = ({ userName, userId }) => {
 // '/management' is here because the shore office has no vessel BY DESIGN —
 // they're a firm a vessel engaged, not crew — so the unberthed landing must
 // step aside rather than telling them they're between boats.
-const UNBERTHED_ALLOW = ['/my-profile', '/profile', '/settings', '/supplier', '/management', '/invite', '/invite-accept', '/reset-password', '/forgot-password', '/login'];
+const UNBERTHED_ALLOW = ['/demo', '/my-profile', '/profile', '/settings', '/supplier', '/management', '/invite', '/invite-accept', '/reset-password', '/forgot-password', '/login'];
 
 export const VesselFallbackUI = () => {
   const { vesselChooserOptions, noVesselAccess, selectVesselFromChooser, userDisplayName, userId } = useTenant();

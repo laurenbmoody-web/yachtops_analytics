@@ -27,6 +27,7 @@ import BlueprintVesselView from './pages/blueprint-vessel-view';
 import DutySetsRotationManagement from './pages/duty-sets-rotation-management';
 import OpsVesselCalendar from './pages/ops-vessel-calendar';
 import Login from './pages/login';
+import DemoLogin from './pages/demo-login';
 import CrewManagement from './pages/crew-management';
 import RoleManagement from './pages/crew-management/components/RoleManagement';
 import MonthEnd from './pages/month-end';
@@ -1090,6 +1091,7 @@ const Routes = () => {
         <Route path="/public-landing-page" element={<PublicLandingPage />} />
         <Route path="/signup-vessel" element={<VesselSignupFlowStep1 />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/demo/:token" element={<DemoLogin />} />
         <Route path="/login-authentication" element={<LegacyCrewLoginRedirect />} />
         
         {/* Password Reset Routes - PUBLIC */}
