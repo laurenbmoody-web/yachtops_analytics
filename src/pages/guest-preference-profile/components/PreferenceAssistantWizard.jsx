@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Icon from '../../../components/AppIcon';
 import { supabase } from '../../../lib/supabaseClient';
-import { createPreference, getPreferencesByGuest, PreferenceCategory } from '../../../utils/preferencesStorage';
+import { createPreference, getPreferencesByGuest, PreferenceCategory, deletePreference } from '../../../utils/preferencesStorage';
 import { appendGuestHistory } from '../../../utils/guestHistoryLog';
 import { useAuth } from '../../../contexts/AuthContext';
 import { showToast } from '../../../utils/toast';
@@ -1294,10 +1294,9 @@ const PreferenceAssistantWizard = ({ isOpen, onClose, onComplete, guestId }) => 
       // 3. For Dining Service Style: remove existing entries first, then re-add per-meal
       const diningStyleExisting = existingPrefs?.filter(p => p?.key === 'Dining Service Style');
       for (const oldPref of diningStyleExisting) {
-        try {
-          const { supabase: sb } = await import('../../../lib/supabaseClient');
-          await sb?.from('guest_preferences')?.delete()?.eq('id', oldPref?.id);
-        } catch {}
+        // Through preferencesStorage (offline outbox) so the delete is ordered
+        // ahead of the re-adds below, and the server trigger updates the guest.
+        try { await deletePreference(oldPref?.id, tid); } catch {}
       }
 
       // 4. Create preferences (skip duplicates except Dining Service Style which was cleared)
@@ -1332,7 +1331,7 @@ const PreferenceAssistantWizard = ({ isOpen, onClose, onComplete, guestId }) => 
       }
 
       // Per-row history_log entries are written automatically by the
-      // preferencesStorage mutation hook (syncPreferencesForGuest), so no
+      // guest_preferences_sync trigger in the database, so no
       // aggregated entry is needed here — each createPreference call above
       // produces its own audit trail.
 

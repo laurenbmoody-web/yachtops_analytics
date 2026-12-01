@@ -1,7 +1,16 @@
 // Guest Preferences Storage Utility - Supabase Backend
 import { supabase } from '../lib/supabaseClient';
 import { logActivity } from './activityStorage';
-import { syncPreferencesForGuest } from './preferencesSync';
+import { insertRow, updateRow } from '../lib/offline/rowWrites';
+import { outbox } from '../lib/offline/queue';
+
+// Writes go through the offline outbox (lib/offline): a stew logging a guest
+// preference below decks with no signal still saves it — it queues on the
+// device, shows on every read, and syncs later. The guests.allergies /
+// health_conditions / preferences_summary columns are kept in step by the
+// guest_preferences_sync trigger on the server (migration
+// 20261201130000), so nothing is rebuilt from this device's possibly stale
+// copy, and an allergy typed straight onto the guest record is never dropped.
 
 // Get active tenant ID from localStorage
 const getActiveTenantId = () => {
@@ -136,11 +145,7 @@ export const createPreference = async (preferenceData, tenantId) => {
       updated_by: userId,
     };
 
-    const { data, error } = await supabase
-      ?.from('guest_preferences')
-      ?.insert(row)
-      ?.select()
-      ?.single();
+    const { data, error } = await insertRow('guest_preferences', row, 'A guest preference');
 
     if (error) {
       console.error('[preferencesStorage] createPreference error:', error);
@@ -162,15 +167,6 @@ export const createPreference = async (preferenceData, tenantId) => {
         category: preferenceData?.category,
         value: preferenceData?.value,
       }
-    });
-
-    // Back-sync structured guests.* column(s) and append history_log entry.
-    // One hook covers every category so every UI surface propagates automatically.
-    await syncPreferencesForGuest(supabase, {
-      guestId:     preferenceData?.guestId,
-      tenantId:    tid,
-      actorUserId: userId,
-      category:    preferenceData?.category,
     });
 
     return result;
@@ -204,12 +200,7 @@ export const updatePreference = async (preferenceId, updates, tenantId) => {
     row.updated_by_user_id = userId;
     row.updated_by_user_name = userName;
 
-    const { data, error } = await supabase
-      ?.from('guest_preferences')
-      ?.update(row)
-      ?.eq('id', preferenceId)
-      ?.eq('tenant_id', tid)
-      ?.select();
+    const { data, error } = await updateRow('guest_preferences', preferenceId, row, 'Editing a guest preference');
 
     if (error) {
       console.error('[preferencesStorage] updatePreference error:', error);
@@ -230,29 +221,10 @@ export const updatePreference = async (preferenceId, updates, tenantId) => {
       }
     });
 
-    // Resolve the full row (returned or refetched) so we know which guest +
-    // category the update affected, then back-sync structured columns.
-    let rowAfter = data && data?.length > 0 ? data?.[0] : null;
-    if (!rowAfter) {
-      const { data: refetched, error: refetchError } = await supabase
-        ?.from('guest_preferences')
-        ?.select('*')
-        ?.eq('id', preferenceId)
-        ?.eq('tenant_id', tid)
-        ?.single();
-      if (refetchError) {
-        console.error('[preferencesStorage] updatePreference refetch error:', refetchError);
-        return null;
-      }
-      rowAfter = refetched;
-    }
-
-    await syncPreferencesForGuest(supabase, {
-      guestId:     rowAfter?.guest_id,
-      tenantId:    tid,
-      actorUserId: userId,
-      category:    rowAfter?.category,
-    });
+    // updateRow hands back the saved row (online) or the local copy with the
+    // edit applied (queued offline).
+    const rowAfter = data || null;
+    if (!rowAfter) return null;
 
     return mapRowToPreference(rowAfter);
   } catch (err) {
@@ -271,25 +243,12 @@ export const deletePreference = async (preferenceId, tenantId) => {
     const userId = user?.id || null;
     const userName = user?.user_metadata?.full_name || user?.email || 'Unknown';
 
-    // Read guest_id + category before delete so we can sync afterwards.
-    const { data: rowBefore, error: readErr } = await supabase
-      ?.from('guest_preferences')
-      ?.select('guest_id, category')
-      ?.eq('id', preferenceId)
-      ?.eq('tenant_id', tid)
-      ?.single();
-    if (readErr) {
-      console.error('[preferencesStorage] deletePreference read-before error:', readErr);
-      // Proceed with delete even if we can't read — no-op for sync if row is gone.
-    }
-
-    const { error } = await supabase
-      ?.from('guest_preferences')
-      ?.delete()
-      ?.eq('id', preferenceId)
-      ?.eq('tenant_id', tid);
-
-    if (error) {
+    try {
+      await outbox.submit({
+        key: `guest_preferences|${preferenceId}`, table: 'guest_preferences', type: 'delete',
+        match: { id: preferenceId, tenant_id: tid }, label: 'Deleting a guest preference',
+      });
+    } catch (error) {
       console.error('[preferencesStorage] deletePreference error:', error);
       return false;
     }
@@ -304,15 +263,6 @@ export const deletePreference = async (preferenceId, tenantId) => {
       summary: `${userName} deleted a preference`,
       meta: { preferenceId }
     });
-
-    if (rowBefore?.guest_id && rowBefore?.category) {
-      await syncPreferencesForGuest(supabase, {
-        guestId:     rowBefore.guest_id,
-        tenantId:    tid,
-        actorUserId: userId,
-        category:    rowBefore.category,
-      });
-    }
 
     return true;
   } catch (err) {
