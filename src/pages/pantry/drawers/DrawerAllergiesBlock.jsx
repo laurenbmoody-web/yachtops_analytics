@@ -12,7 +12,7 @@ function splitPills(text) {
 // render a "no allergies" placeholder per the drawer spec.
 //
 // Data source: guests.allergies and guests.health_conditions (structured
-// columns maintained by src/utils/preferencesSync.js). Each comma-separated
+// columns maintained by the guest_preferences_sync DB trigger). Each comma-separated
 // value becomes its own pill — never collapse "Shellfish, Peanuts" into an
 // aggregate "nut allergy" label.
 export default function DrawerAllergiesBlock({ allergies, healthConditions }) {

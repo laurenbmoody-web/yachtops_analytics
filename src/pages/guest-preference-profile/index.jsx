@@ -547,7 +547,7 @@ const GuestPreferenceProfile = () => {
 
   // NOTE: the old forward-sync useEffect that read selectedGuest.allergies and
   // inserted an "auto-synced" aggregate preference row has been removed. Since
-  // preferencesSync now maintains guests.allergies / guests.health_conditions
+  // the guest_preferences_sync DB trigger now maintains guests.allergies / guests.health_conditions
   // from the individual preference rows (the source of truth), the forward
   // sync was creating a redundant aggregate row that fed back into its own
   // recomputation. Flow is one-directional now: prefs -> structured column.
@@ -591,7 +591,7 @@ const GuestPreferenceProfile = () => {
   };
 
   // Back-sync to guests.* structured columns + history_log is handled at the
-  // preferencesStorage mutation layer (syncPreferencesForGuest). This handler
+  // database (guest_preferences_sync trigger). This handler
   // just refreshes local state after the modal closes.
   const handleSaveSection = () => {
     loadPreferencesData();

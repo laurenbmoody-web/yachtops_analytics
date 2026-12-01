@@ -29,7 +29,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 import { insertRow, updateRow } from '../../../lib/offline/rowWrites';
 import { useAuth } from '../../../contexts/AuthContext';
-import { appendGuestHistory } from '../../../utils/guestHistoryLog';
+import { createPreference } from '../../../utils/preferencesStorage';
 import { vesselLocalDate } from '../../../utils/vesselLocalTime';
 
 // ISO instant for today's 06:00 in vessel-local time. The browser TZ is
@@ -252,35 +252,25 @@ export function useStewNotes(opts = {}) {
     const note = notes.find(n => n.id === id);
     if (!note || !guestIdArg) return;
 
-    const { data: guest, error: guestErr } = await supabase
-      .from('guests')
-      .select('preferences_summary')
-      .eq('id', guestIdArg)
-      .single();
-    if (guestErr) { setError(guestErr.message); return; }
-
-    const existing = (guest?.preferences_summary ?? '').trim();
-    const separator = existing.length > 0 ? (existing.endsWith('.') ? ' ' : '. ') : '';
-    const nextSummary = `${existing}${separator}${note.content}`.trim();
-
-    try {
-      await appendGuestHistory(supabase, {
-        guestId: guestIdArg,
-        action: 'preferences_changed',
-        actorUserId: user?.id ?? null,
-        changes: {
-          preferences_summary: { from: guest?.preferences_summary ?? null, to: nextSummary },
-          preferences: { from: null, to: { source: 'stew_note_conversion', note_id: id } },
-        },
-        columnUpdates: { preferences_summary: nextSummary },
-      });
-    } catch (e) { setError(e.message); return; }
+    // Saved as a real guest preference (category Other, confidence observed)
+    // through preferencesStorage, so it queues offline and the server trigger
+    // folds it into guests.preferences_summary + history_log. Appending to the
+    // summary text directly (the old way) was wiped by the next rebuild.
+    const pref = await createPreference({
+      guestId: guestIdArg,
+      category: 'Other',
+      value: note.content,
+      confidence: 'observed',
+      source: 'stew_note',
+      tags: ['stew-note'],
+    }, tenantId);
+    if (!pref) { setError('Could not save that note as a preference'); return; }
 
     const { error: updNoteErr } = await writeNote(id, { saved_to_preferences: true, related_guest_id: guestIdArg }, 'Saving a stew note to preferences');
     if (updNoteErr) { setError(updNoteErr.message); return; }
 
     fetchNotes();
-  }, [notes, user, fetchNotes]);
+  }, [notes, user, fetchNotes, tenantId]);
 
   const convertToDayNote = useCallback(async (id, guestIdArg) => {
     const note = notes.find(n => n.id === id);
