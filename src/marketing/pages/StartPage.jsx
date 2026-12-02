@@ -56,23 +56,11 @@ const BLUE = '#2F6FC4';
 const MUTED = '#4A6283';
 const RULE = '#C9D6E6';
 
-const FEATURES = [
-  { name: 'Inventory', line: "What's on board and where it lives." },
-  { name: 'Sign-in board', line: "Who's on board right now, plus crew management." },
-  {
-    name: 'Jobs',
-    line: 'What needs doing and whose it is - because if it belongs to everybody then nobody picks it up.',
-  },
-  {
-    name: 'Guest preferences',
-    line: 'Preferences at your fingertips, for all the team to see, not just the chief stew.',
-  },
-];
-
-const STEPS = [
-  'Email us the inventory spreadsheet you already have.',
-  'We upload it to Cargo within 24 hours.',
-  'You get a login and try the app with your own stock.',
+const QUESTIONS = [
+  { q: 'Where is it?', name: 'Inventory.', rest: "What's on board and where it lives." },
+  { q: "Who's on board?", name: 'The sign-in board,', rest: 'plus crew management.' },
+  { q: "Who's doing the dayheads?", name: 'Jobs.', rest: 'Because if it belongs to everybody, nobody picks it up.' },
+  { q: 'What does she drink again?', name: 'Guest preferences,', rest: 'for the whole team to see, not just the chief stew.' },
 ];
 
 const h2 = { margin: 0, fontWeight: 800, fontSize: 26, letterSpacing: '-0.5px' };
@@ -160,40 +148,22 @@ const StartPage = () => {
 
           <section style={{ padding: '44px 22px 0' }}>
             <h2 style={h2}>How it works</h2>
-            <ol style={{ listStyle: 'none', margin: '18px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {STEPS.map((step, i) => (
-                <li key={step} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      flex: 'none',
-                      width: 34,
-                      height: 34,
-                      borderRadius: '50%',
-                      background: '#4A90E2',
-                      color: '#FFFFFF',
-                      fontWeight: 800,
-                      fontSize: 16,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {i + 1}
-                  </div>
-                  <p style={{ margin: '5px 0 0', fontSize: 17, fontWeight: 500, lineHeight: 1.35 }}>{step}</p>
-                </li>
-              ))}
-            </ol>
+            <p style={{ margin: '12px 0 0', fontSize: 19, fontWeight: 500, lineHeight: 1.4 }}>
+              Email us the spreadsheet you&rsquo;ve already got. We put it into Cargo within 24 hours and send you a
+              login. Then go and find the carafes.
+            </p>
           </section>
 
-          <section style={{ padding: '44px 22px 0' }}>
-            <h2 style={h2}>What&rsquo;s in it</h2>
-            <div style={{ marginTop: 14, borderTop: `1px solid ${RULE}` }}>
-              {FEATURES.map((f) => (
-                <div key={f.name} style={{ padding: '14px 0', borderBottom: `1px solid ${RULE}` }}>
-                  <div style={{ fontSize: 18, fontWeight: 800 }}>{f.name}</div>
-                  <div style={{ marginTop: 3, fontSize: 15, fontWeight: 500, color: MUTED }}>{f.line}</div>
+          <section style={{ padding: '36px 22px 0' }}>
+            <div style={{ borderTop: `1px solid ${RULE}` }}>
+              {QUESTIONS.map((item) => (
+                <div key={item.q} style={{ padding: '16px 0', borderBottom: `1px solid ${RULE}` }}>
+                  <div style={{ fontSize: 23, fontWeight: 800, fontStyle: 'italic', letterSpacing: '-0.4px' }}>
+                    &ldquo;{item.q}&rdquo;
+                  </div>
+                  <div style={{ marginTop: 5, fontSize: 16, fontWeight: 500, lineHeight: 1.4, color: MUTED }}>
+                    <span style={{ fontWeight: 800, color: INK }}>{item.name}</span> {item.rest}
+                  </div>
                 </div>
               ))}
             </div>
