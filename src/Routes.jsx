@@ -69,6 +69,7 @@ import WelcomePage from './marketing/pages/WelcomePage';
 import ContactPage from './marketing/pages/ContactPage';
 import PrivacyPolicyPage from './marketing/pages/PrivacyPolicyPage';
 import TermsPage from './marketing/pages/TermsPage';
+import StartPage from './marketing/pages/StartPage';
 import VesselSignupFlowStep1 from './pages/vessel-signup-flow-step-1';
 import VesselSettings from './pages/vessel-settings';
 import FeedbackInbox from './pages/feedback-inbox';
@@ -1082,6 +1083,8 @@ const Routes = () => {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/welcome" element={<WelcomePage />} />
         <Route path="/contact" element={<ContactPage />} />
+        {/* The Instagram bio link: the "send us your inventory spreadsheet" offer. */}
+        <Route path="/start" element={<StartPage />} />
         {/* Public privacy policy — the URL on the Chrome Web Store listing
             for the PYA Autofill extension. Must never require auth. */}
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
