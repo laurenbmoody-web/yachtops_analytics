@@ -613,7 +613,22 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-card:hover .tj-qa,
 .tj-qa:focus-within,
 .tj-qa.is-open { opacity: 1; pointer-events: auto; }
-@media (hover: none) { .tj-qa { opacity: 1; pointer-events: auto; } }
+
+/* The ⋯ reveal is only for touch; pointer devices use hover. */
+.tj-qa-more { display: none; width: 26px; height: 26px; padding: 0; border-radius: 7px;
+  border: 1px solid transparent; background: none; color: #AEB4C2; cursor: pointer;
+  align-items: center; justify-content: center; transition: all 0.12s; }
+.tj-qa-more:hover { color: #C65A1A; border-color: #E5E7EB; background: #FFFFFF; }
+.tj-qa.revealed .tj-qa-more { color: #C65A1A; border-color: #F3D9CB; background: #EEF2F7; }
+
+@media (hover: none) {
+  /* Touch: the rail is present but collapsed behind the ⋯ so cards stay calm;
+     tapping ⋯ reveals assign / due / priority. */
+  .tj-qa { opacity: 1; pointer-events: auto; }
+  .tj-qa-more { display: inline-flex; }
+  .tj-qa > .tj-qa-btn { display: none; }
+  .tj-qa.revealed > .tj-qa-btn { display: inline-flex; }
+}
 
 .tj-qa-btn { width: 26px; height: 26px; padding: 0; border-radius: 7px;
   border: 1px solid transparent; background: none; color: #AEB4C2; cursor: pointer;
