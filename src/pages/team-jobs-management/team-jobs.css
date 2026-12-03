@@ -603,3 +603,54 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 @media (max-width: 1180px) {
   .tj-page.tj-docked { padding-right: 40px; }
 }
+
+/* ── card quick actions rail (assign · due · priority) ──────────────
+   Quiet until you reach for it: hidden until the card is hovered, always
+   on for touch, and held open while a popover is up. Completion stays the
+   card's left-hand checkbox. */
+.tj-qa { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0;
+  opacity: 0; pointer-events: none; transition: opacity 0.14s; }
+.tj-card:hover .tj-qa,
+.tj-qa:focus-within,
+.tj-qa.is-open { opacity: 1; pointer-events: auto; }
+@media (hover: none) { .tj-qa { opacity: 1; pointer-events: auto; } }
+
+.tj-qa-btn { width: 26px; height: 26px; padding: 0; border-radius: 7px;
+  border: 1px solid transparent; background: none; color: #AEB4C2; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; transition: all 0.12s; }
+.tj-qa-btn:hover { color: #C65A1A; border-color: #E5E7EB; background: #FFFFFF; }
+.tj-qa-btn.active { color: #C65A1A; border-color: #F3D9CB; background: #EEF2F7; }
+.tj-qa-btn.has { color: #6B7280; }
+.tj-qa-ava { width: 22px; height: 22px; border-radius: 999px; background: #1C1B3A; color: #FFFFFF;
+  font-size: 9px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.tj-qa-ava.sm { width: 22px; height: 22px; font-size: 9px; flex: none; }
+
+.tj-qa-pop { position: fixed; z-index: 1000; background: #FFFFFF; border: 1px solid #E5E7EB;
+  border-radius: 12px; box-shadow: 0 24px 60px -16px rgba(28,27,58,0.32); padding: 7px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.tj-qa-ph { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #8B8478; padding: 3px 6px 7px; margin: 0; }
+.tj-qa-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+.tj-qa-row { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 8px;
+  border: none; border-radius: 8px; background: none; cursor: pointer; text-align: left;
+  color: #1C1B3A; font-size: 13px; }
+.tj-qa-row:hover { background: #EEF2F7; }
+.tj-qa-row.on { color: #C65A1A; }
+.tj-qa-row.on svg { color: #C65A1A; margin-left: auto; }
+.tj-qa-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tj-qa-prio { width: 9px; height: 9px; border-radius: 999px; flex: none; }
+.tj-qa-empty { font-size: 12.5px; color: #8B8478; padding: 6px 8px; margin: 0; }
+.tj-qa-clear { display: flex; align-items: center; gap: 7px; width: 100%; margin-top: 4px;
+  padding: 8px; border: none; border-top: 1px solid #F0F1F5; background: none; cursor: pointer;
+  color: #8B8478; font-size: 12.5px; }
+.tj-qa-clear:hover { color: #B4443B; }
+.tj-qa-dues { display: flex; gap: 6px; padding: 0 2px 8px; }
+.tj-qa-due { flex: 1; min-width: 0; padding: 7px 6px; border: 1px solid #E5E7EB; border-radius: 8px;
+  background: #F6F8FB; color: #1C1B3A; font-size: 12px; font-weight: 600; cursor: pointer; }
+.tj-qa-due:hover { border-color: #C65A1A; color: #C65A1A; background: #FFFFFF; }
+.tj-qa-date { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 2px 6px; font-size: 12px; color: #8B8478; }
+.tj-qa-date input { border: 1px solid #E5E7EB; border-radius: 7px; padding: 5px 7px;
+  font: inherit; color: #1C1B3A; }
+.tj-qa-date input:focus { outline: none; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198,90,26,0.14); }

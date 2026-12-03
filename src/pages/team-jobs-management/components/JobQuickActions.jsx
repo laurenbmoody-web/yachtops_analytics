@@ -1,0 +1,217 @@
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import Icon from '../../../components/AppIcon';
+
+// Inline quick actions for a job card — assign, due date, priority — so the
+// everyday changes happen straight from the card without opening the drawer.
+// Each button opens a small popover anchored to it. Completion stays the
+// card's existing left-hand checkbox.
+
+const PRIORITIES = [
+  { key: 'high', label: 'High', color: '#C0453C' },
+  { key: 'medium', label: 'Medium', color: '#C08A2E' },
+  { key: 'low', label: 'Low', color: '#4F8A5B' },
+];
+
+const initialsOf = (name) => {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  return (parts[0][0] + (parts[1]?.[0] || '')).toUpperCase();
+};
+
+const pad = (n) => String(n).padStart(2, '0');
+const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const ukShort = (iso) => {
+  if (!iso) return '';
+  const [y, m, d] = String(iso).split('T')[0].split('-');
+  return `${d}/${m}`;
+};
+
+// A small popover anchored to a button, portalled to the body so it is never
+// clipped by the card. Closes on outside click or Escape.
+function Popover({ anchorRef, onClose, children }) {
+  const popRef = useRef(null);
+  const [pos, setPos] = useState(null);
+
+  useLayoutEffect(() => {
+    const el = anchorRef?.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const width = 220;
+    let left = r.right - width;
+    left = Math.max(10, Math.min(left, window.innerWidth - width - 10));
+    const top = Math.min(r.bottom + 6, window.innerHeight - 20);
+    setPos({ top, left, width });
+  }, [anchorRef]);
+
+  useEffect(() => {
+    const onDown = (e) => {
+      if (popRef.current && !popRef.current.contains(e.target) && !anchorRef?.current?.contains(e.target)) onClose();
+    };
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('mousedown', onDown, true);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown, true); document.removeEventListener('keydown', onKey); };
+  }, [anchorRef, onClose]);
+
+  if (!pos) return null;
+  return createPortal(
+    <div
+      ref={popRef}
+      className="tj-qa-pop"
+      style={{ top: pos.top, left: pos.left, width: pos.width }}
+      onClick={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+    >
+      {children}
+    </div>,
+    document.body,
+  );
+}
+
+export default function JobQuickActions({ job, teamMembers = [], onUpdate }) {
+  const [open, setOpen] = useState(null); // 'assign' | 'due' | 'priority'
+  const assignRef = useRef(null);
+  const dueRef = useRef(null);
+  const prioRef = useRef(null);
+
+  const assigneeId = (Array.isArray(job?.assignees) && job.assignees[0]) || job?.assigned_to || null;
+  const assignee = teamMembers.find((m) => m?.id === assigneeId || m?.user_id === assigneeId) || null;
+  const priority = ['high', 'medium', 'low'].includes(job?.priority) ? job.priority : null;
+  const prioMeta = PRIORITIES.find((p) => p.key === priority) || null;
+  const due = job?.dueDate || job?.due_date || null;
+
+  const close = () => setOpen(null);
+  const toggle = (which) => (e) => { e.stopPropagation(); setOpen((o) => (o === which ? null : which)); };
+
+  const pick = (patch) => { onUpdate?.(job?.id, patch); close(); };
+
+  // Department crew first, then everyone else — the people you'd reach for.
+  const sortedMembers = [...teamMembers].sort((a, b) => {
+    const ad = a?.department_id === job?.department_id ? 0 : 1;
+    const bd = b?.department_id === job?.department_id ? 0 : 1;
+    if (ad !== bd) return ad - bd;
+    return String(a?.name || '').localeCompare(String(b?.name || ''));
+  });
+
+  const quickDue = (offsetDays) => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + offsetDays);
+    return toISO(d);
+  };
+
+  return (
+    <div className={`tj-qa${open ? ' is-open' : ''}`} onClick={(e) => e.stopPropagation()}>
+      {/* Assign */}
+      <button
+        ref={assignRef}
+        type="button"
+        className={`tj-qa-btn${open === 'assign' ? ' active' : ''}`}
+        title={assignee ? `Assigned to ${assignee.name}` : 'Assign'}
+        aria-label={assignee ? `Assigned to ${assignee.name}` : 'Assign'}
+        onClick={toggle('assign')}
+      >
+        {assignee
+          ? <span className="tj-qa-ava">{initialsOf(assignee.name)}</span>
+          : <Icon name="UserPlus" size={14} />}
+      </button>
+
+      {/* Due date */}
+      <button
+        ref={dueRef}
+        type="button"
+        className={`tj-qa-btn${open === 'due' ? ' active' : ''}${due ? ' has' : ''}`}
+        title={due ? `Due ${ukShort(due)}` : 'Set due date'}
+        aria-label="Set due date"
+        onClick={toggle('due')}
+      >
+        <Icon name="Calendar" size={14} />
+      </button>
+
+      {/* Priority */}
+      <button
+        ref={prioRef}
+        type="button"
+        className={`tj-qa-btn${open === 'priority' ? ' active' : ''}`}
+        title={prioMeta ? `${prioMeta.label} priority` : 'Set priority'}
+        aria-label="Set priority"
+        onClick={toggle('priority')}
+        style={prioMeta ? { color: prioMeta.color } : undefined}
+      >
+        <Icon name="Flag" size={14} />
+      </button>
+
+      {open === 'assign' && (
+        <Popover anchorRef={assignRef} onClose={close}>
+          <p className="tj-qa-ph">Assign to</p>
+          <div className="tj-qa-list">
+            {sortedMembers.length === 0 && <p className="tj-qa-empty">No crew found</p>}
+            {sortedMembers.map((m) => {
+              const on = m?.id === assigneeId || m?.user_id === assigneeId;
+              return (
+                <button key={m?.id || m?.user_id} type="button" className={`tj-qa-row${on ? ' on' : ''}`}
+                  onClick={() => pick({ assignees: [m?.id || m?.user_id] })}>
+                  <span className="tj-qa-ava sm">{initialsOf(m?.name)}</span>
+                  <span className="tj-qa-name">{m?.name}</span>
+                  {on && <Icon name="Check" size={14} />}
+                </button>
+              );
+            })}
+          </div>
+          {assigneeId && (
+            <button type="button" className="tj-qa-clear" onClick={() => pick({ assignees: [] })}>
+              <Icon name="UserMinus" size={13} />Unassign
+            </button>
+          )}
+        </Popover>
+      )}
+
+      {open === 'due' && (
+        <Popover anchorRef={dueRef} onClose={close}>
+          <p className="tj-qa-ph">Due date</p>
+          <div className="tj-qa-dues">
+            <button type="button" className="tj-qa-due" onClick={() => pick({ dueDate: quickDue(0) })}>Today</button>
+            <button type="button" className="tj-qa-due" onClick={() => pick({ dueDate: quickDue(1) })}>Tomorrow</button>
+            <button type="button" className="tj-qa-due" onClick={() => pick({ dueDate: quickDue(7) })}>In a week</button>
+          </div>
+          <label className="tj-qa-date">
+            <span>Pick a date</span>
+            <input
+              type="date"
+              value={due ? String(due).split('T')[0] : ''}
+              onClick={(e) => e.stopPropagation()}
+              onChange={(e) => pick({ dueDate: e.target.value || null })}
+            />
+          </label>
+          {due && (
+            <button type="button" className="tj-qa-clear" onClick={() => pick({ dueDate: null })}>
+              <Icon name="X" size={13} />Clear due date
+            </button>
+          )}
+        </Popover>
+      )}
+
+      {open === 'priority' && (
+        <Popover anchorRef={prioRef} onClose={close}>
+          <p className="tj-qa-ph">Priority</p>
+          <div className="tj-qa-list">
+            {PRIORITIES.map((p) => (
+              <button key={p.key} type="button" className={`tj-qa-row${priority === p.key ? ' on' : ''}`}
+                onClick={() => pick({ priority: p.key })}>
+                <span className="tj-qa-prio" style={{ background: p.color }} />
+                <span className="tj-qa-name">{p.label}</span>
+                {priority === p.key && <Icon name="Check" size={14} />}
+              </button>
+            ))}
+          </div>
+          {priority && (
+            <button type="button" className="tj-qa-clear" onClick={() => pick({ priority: null })}>
+              <Icon name="X" size={13} />No priority
+            </button>
+          )}
+        </Popover>
+      )}
+    </div>
+  );
+}

@@ -40,6 +40,7 @@ import QuickAddJobInput from './components/QuickAddJobInput';
 import JobEditModal from './components/JobEditModal';
 import JobArchiveCalendarModal from './components/JobArchiveCalendarModal';
 import CardDetailModal from './components/CardDetailModal';
+import JobQuickActions from './components/JobQuickActions';
 
 import CreateTaskModal from './components/CreateTaskModal';
 import SelfReportedJobModal from './components/SelfReportedJobModal';
@@ -2456,6 +2457,16 @@ const TeamJobsManagement = () => {
               </div>
             )}
           </div>
+
+          {/* Quick actions — assign, due date, priority — straight from the
+              card, no drawer. Same edit gate as the pen. */}
+          {showEditPen && (
+            <JobQuickActions
+              job={item}
+              teamMembers={teamMembers}
+              onUpdate={handleCardUpdate}
+            />
+          )}
 
           {/* Edit pen — only when canEditDepartment */}
           {showEditPen && (
