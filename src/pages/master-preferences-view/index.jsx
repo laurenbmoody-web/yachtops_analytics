@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { dateLocale } from '../../utils/dateFormat';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Header from '../../components/navigation/Header';
@@ -22,6 +22,8 @@ const MasterPreferencesView = () => {
   
   const [guests, setGuests] = useState([]);
   const [selectedGuestId, setSelectedGuestId] = useState(guestIdFromUrl || null);
+  const selectedGuestIdRef = useRef(selectedGuestId);
+  selectedGuestIdRef.current = selectedGuestId;
   const [preferences, setPreferences] = useState([]);
   const [activeTab, setActiveTab] = useState('preferences');
   const [expandedSections, setExpandedSections] = useState({});
@@ -103,9 +105,11 @@ const MasterPreferencesView = () => {
     }
   };
 
-  const loadAuditLogsData = () => {
-    const logs = getAuditLogsByEntity(EntityType?.GUEST, selectedGuestId);
-    setAuditLogs(logs);
+  const loadAuditLogsData = async () => {
+    const id = selectedGuestId;
+    const logs = await getAuditLogsByEntity(EntityType?.GUEST, id);
+    // Ignore a slow reply for a guest the user has already moved off.
+    if (id === selectedGuestIdRef.current) setAuditLogs(logs || []);
   };
 
   const selectedGuest = guests?.find(g => g?.id === selectedGuestId);

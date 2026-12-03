@@ -13,7 +13,7 @@ import { useTenant } from '../../contexts/TenantContext';
 import { getCurrentUser } from '../../utils/authStorage';
 
 import { loadBoards, saveBoards, loadBoardsFromSupabase, saveBoardToSupabase, deleteBoardFromSupabase, loadBoardOrderFromSupabase, saveBoardOrderToSupabase } from './utils/boardStorage';
-import { loadCards, saveCards } from './utils/cardStorage';
+import { loadCards, saveCards, acceptHandoffJob, rejectHandoffJob, returnHandoffJob } from './utils/cardStorage';
 import { tickAllDutyTasks, clearAutoDutyTasks, rotationAssignmentIdOf } from './utils/dutyProgress';
 import { consumeJobLinks, restoreJobLinks } from './utils/jobLinks';
 
@@ -2503,9 +2503,21 @@ const TeamJobsManagement = () => {
     setShowReviewQueue(false);
   };
 
+  // The panel hands back a job id (plus a reason/comment), not a new card list.
+  // Handoffs are held on the local card (team_jobs has no handoff columns).
+  const handleHandoffDecision = (decide, cardId, text = '') => {
+    const userName = enhancedUser?.fullName || enhancedUser?.name || 'Unknown User';
+    const updatedCards = decide(cards, cardId, currentUserId, userName, text);
+    if (!Array.isArray(updatedCards)) return;
+    setCards(updatedCards);
+    saveCards(updatedCards);
+  };
+
   // Handle Reject pending job — update status and notify sender
   const handleRejectPending = (cardId, rejectionNotes) => {
-    const card = cards?.find(c => c?.id === cardId);
+    // The queue lists server jobs as well as local ones, so look in both:
+    // a job someone else created only exists in supabaseJobs here.
+    const card = mergedCards?.find(c => c?.id === cardId);
     const updatedCards = cards?.map(c =>
       c?.id === cardId
         ? { ...c, status: 'rejected', rejectionNotes, rejectedAt: new Date()?.toISOString(), rejectedBy: currentUserId }
@@ -2513,6 +2525,7 @@ const TeamJobsManagement = () => {
     );
     setCards(updatedCards);
     saveCards(updatedCards);
+    setSupabaseJobs(prev => prev?.map(j => (j?.id === cardId ? { ...j, status: 'rejected' } : j)));
 
     // Notify sender
     const senderId = card?.created_by || card?.createdBy;
@@ -3463,16 +3476,16 @@ const TeamJobsManagement = () => {
         {/* Review Queue Panel */}
         {showReviewQueue && (
           <ReviewQueuePanel
-            cards={cards}
+            cards={mergedCards}
             onClose={() => setShowReviewQueue(false)}
             onUpdate={(updatedCards) => { setCards(updatedCards); saveCards(updatedCards); }}
             onAccept={(updatedCards) => { setCards(updatedCards); saveCards(updatedCards); }}
             onReject={handleRejectPending}
             onEdit={(job) => setEditingJob(job)}
             onConvertToPlanned={(job) => handleCreateTask(job)}
-            onAcceptHandoff={(updatedCards) => { setCards(updatedCards); saveCards(updatedCards); }}
-            onRejectHandoff={(updatedCards) => { setCards(updatedCards); saveCards(updatedCards); }}
-            onReturnHandoff={(updatedCards) => { setCards(updatedCards); saveCards(updatedCards); }}
+            onAcceptHandoff={(cardId) => handleHandoffDecision(acceptHandoffJob, cardId)}
+            onRejectHandoff={(cardId, reason) => handleHandoffDecision(rejectHandoffJob, cardId, reason)}
+            onReturnHandoff={(cardId, comment) => handleHandoffDecision(returnHandoffJob, cardId, comment)}
             onAcceptWithEdit={handleAcceptWithEdit}
             currentUser={enhancedUser}
             currentTenantMember={currentTenantMember}

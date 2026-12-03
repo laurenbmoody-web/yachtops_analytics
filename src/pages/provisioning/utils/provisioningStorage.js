@@ -39,7 +39,7 @@ import { newId } from '../../../lib/offline/ids';
 import { insertRow, updateRow } from '../../../lib/offline/rowWrites';
 import { adjustItemStock } from '../../inventory/utils/inventoryStorage';
 import { normalizeUnit, isBulkUnit } from '../../../data/unitGroups';
-import { sendNotification, NOTIFICATION_TYPES, SEVERITY } from '../../team-jobs-management/utils/notifications';
+import { notifyUsers, notifyTenant, PROVISIONING_NOTIFICATION_TYPES as NOTIFICATION_TYPES } from './provisioningNotify';
 import { loadTrips, findTripByAnyId } from '../../trips-management-dashboard/utils/tripStorage';
 
 // Queue a plain status/field update on one row through the offline outbox
@@ -2409,11 +2409,11 @@ export const triggerCrossDepartmentMatch = async ({ unmatchedItems, tenantId, sc
               const boardOwnerId = board.created_by;
               console.log('[Tier2] Board owner ID:', boardOwnerId);
               if (boardOwnerId) {
-                sendNotification([boardOwnerId], {
+                notifyUsers([boardOwnerId], {
                   type: NOTIFICATION_TYPES.DELIVERY_CROSS_MATCH,
                   title: 'Delivery items for your board',
                   message: `${extracted.quantity || 1}× ${extracted.raw_name} from a delivery matches your "${board.title}" board`,
-                  severity: SEVERITY.INFO,
+                  severity: 'info',
                   actionUrl: `/provisioning/${board.id}`,
                 });
                 console.log('[Tier2] Notification sent to board owner:', boardOwnerId);
@@ -2573,17 +2573,13 @@ export const dismissCrossMatch = async (matchId) => {
       });
       // Notify all tenant users that an item landed in the inbox
       try {
-        const { data: profiles } = await supabase?.from('profiles')?.select('id')?.eq('tenant_id', match.tenant_id);
-        const userIds = (profiles || []).map(p => p.id).filter(Boolean);
-        if (userIds.length > 0) {
-          sendNotification(userIds, {
-            type: NOTIFICATION_TYPES.DELIVERY_INBOX_ITEM,
-            title: 'Item moved to Delivery Inbox',
-            message: `"${match.raw_name}" was dismissed and moved to the Delivery Inbox`,
-            severity: SEVERITY.INFO,
-            actionUrl: '/provisioning/inbox',
-          });
-        }
+        await notifyTenant(match.tenant_id, {
+          type: NOTIFICATION_TYPES.DELIVERY_INBOX_ITEM,
+          title: 'Item moved to Delivery Inbox',
+          message: `"${match.raw_name}" was dismissed and moved to the Delivery Inbox`,
+          severity: 'info',
+          actionUrl: '/provisioning/inbox',
+        });
       } catch { /* non-fatal */ }
     }
     return true;

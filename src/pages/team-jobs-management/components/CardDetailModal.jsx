@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { dateLocale } from '../../../utils/dateFormat';
 import Icon from '../../../components/AppIcon';
 import DateInput from '../../../components/ui/DateInput';
@@ -16,6 +16,7 @@ import { useRole } from '../../../contexts/RoleContext';
 import { hasCommandAccess, hasChiefAccess, loadUsers } from '../../../utils/authStorage';
 import { format } from 'date-fns';
 import { canPerformAction, getDisabledTooltip } from '../utils/tierPermissions';
+import { loadJobNotes, addJobNote, mergeNotes, jobHasServerNotes } from '../utils/jobNotes';
 
 const isUUIDish = (v) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i?.test(String(v || ''));
@@ -88,6 +89,18 @@ const CardDetailModal = ({
   const [checklist, setChecklist] = useState(card?.checklist || []);
   const [newChecklistItem, setNewChecklistItem] = useState('');
   const [notes, setNotes] = useState(card?.notes || []);
+
+  // Notes live in public.job_notes (shared with everyone who can see the job).
+  // Any notes still on the local card, from before that table, stay visible.
+  useEffect(() => {
+    let cancelled = false;
+    if (!jobHasServerNotes(card) || !activeTenantId) return undefined;
+    loadJobNotes({ job: card, tenantId: activeTenantId })
+      .then((serverNotes) => { if (!cancelled) setNotes(mergeNotes(serverNotes, card?.notes || [])); })
+      .catch((err) => console.warn('[CardDetailModal] notes load failed:', err?.message || err));
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [card?.id, card?.supabase_id, activeTenantId]);
   const [newNote, setNewNote] = useState('');
   const [showAssistedCompletion, setShowAssistedCompletion] = useState(false);
   const [selectedCompletedBy, setSelectedCompletedBy] = useState(currentUser?.id);
@@ -329,12 +342,30 @@ const CardDetailModal = ({
     onUpdate(card?.id, { checklist: updatedChecklist });
   };
 
-  const handleAddNote = () => {
+  const handleAddNote = async () => {
     if (!newNote?.trim()) return;
     if (!canInteract) {
       alert('You do not have permission to add notes to this job');
       return;
     }
+    if (jobHasServerNotes(card) && activeTenantId) {
+      try {
+        const saved = await addJobNote({
+          job: card,
+          tenantId: activeTenantId,
+          text: newNote,
+          userId: currentUser?.id,
+          userName: currentUser?.name || currentUser?.fullName,
+        });
+        if (saved) setNotes(prev => [...prev, saved]);
+        setNewNote('');
+      } catch (err) {
+        console.error('[CardDetailModal] add note failed:', err);
+        alert('That note did not save. Check your connection and try again.');
+      }
+      return;
+    }
+    // A job that only exists on this device: keep the note on the card.
     const note = {
       id: crypto.randomUUID(),
       text: newNote,

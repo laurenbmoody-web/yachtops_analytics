@@ -1,6 +1,15 @@
 // Audit Logger - Immutable Audit Logs for Guest/Location/Category Management
 
 import { getCurrentUser } from './authStorage';
+import { logActivity, getActivityForEntity } from './activityStorage';
+
+// Guest preference history used to live only in this browser's localStorage,
+// so a change made on one device never showed on another, and one helper
+// (createAuditLog) built the entry without saving it at all. GUEST entries now
+// also go to activity_events (tenant-scoped, RLS'd), and the history readers
+// merge the server rows with any local-only ones. LOCATION / CATEGORY stay
+// local: they belong to the deprecated taxonomy.
+const SERVER_ENTITY_TYPES = { GUEST: 'guest_preference' };
 
 const AUDIT_LOG_KEY = 'cargo.auditLogs.v1';
 const MAX_LOGS = 10000;
@@ -113,6 +122,18 @@ export const logAudit = (logData) => {
     logs?.unshift(log);
     
     saveLogs(logs);
+
+    const serverType = SERVER_ENTITY_TYPES[log?.entityType];
+    if (serverType && log?.entityId) {
+      logActivity({
+        module: 'guests',
+        action: `PREFERENCE_${log?.action}`,
+        entityType: serverType,
+        entityId: log?.entityId,
+        summary: `${log?.entityName || 'Guest preference'} ${String(log?.action || '').toLowerCase()}`,
+        meta: { auditId: log?.id, auditAction: log?.action, entityName: log?.entityName, changes: log?.changes || [] },
+      });
+    }
   } catch (error) {
     console.error('Error logging audit event (non-blocking):', error);
     // Don't throw - logging is best-effort
@@ -165,9 +186,36 @@ export const getAuditLogs = (filters = {}) => {
  * @param {string} entityId - Entity ID
  * @returns {Array} Array of audit logs for the entity (newest first)
  */
-export const getAuditLogsByEntity = (entityType, entityId) => {
+export const getAuditLogsByEntity = async (entityType, entityId) => {
   const allLogs = loadAllLogs();
-  return allLogs?.filter(log => log?.entityType === entityType && log?.entityId === entityId);
+  const local = allLogs?.filter(log => log?.entityType === entityType && log?.entityId === entityId) || [];
+  const serverType = SERVER_ENTITY_TYPES[entityType];
+  if (!serverType || !entityId) return local;
+
+  let remote = [];
+  try {
+    const rows = await getActivityForEntity(serverType, entityId);
+    remote = (rows || []).map((r) => ({
+      id: r?.meta?.auditId || r?.id,
+      timestamp: r?.createdAt,
+      entityType,
+      entityId: String(entityId),
+      entityName: r?.meta?.entityName || 'Guest Preference',
+      action: r?.meta?.auditAction || String(r?.action || '').replace(/^PREFERENCE_/, ''),
+      changes: Array.isArray(r?.meta?.changes) ? r.meta.changes : [],
+      userId: r?.actorUserId,
+      userName: r?.actorName || 'Unknown User',
+      userRole: r?.actorRoleTier || 'Unknown',
+      userDepartment: r?.actorDepartment || 'Unknown',
+    }));
+  } catch {
+    return local;
+  }
+
+  // Same entry written on this device appears in both; keep one.
+  const seen = new Set(remote.map((l) => l?.id));
+  return [...remote, ...local.filter((l) => !seen.has(l?.id))]
+    .sort((a, b) => String(b?.timestamp || '').localeCompare(String(a?.timestamp || '')));
 };
 
 /**

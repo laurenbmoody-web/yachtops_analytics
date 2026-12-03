@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { dateLocale } from '../../utils/dateFormat';
 import { useNavigate, useParams } from 'react-router-dom';
 import Header from '../../components/navigation/Header';
@@ -402,6 +402,8 @@ const DiningRowDeleteButton = ({ prefId, onDelete }) => {
 const GuestPreferenceProfile = () => {
   const navigate = useNavigate();
   const { guestId } = useParams();
+  const guestIdRef = useRef(guestId);
+  guestIdRef.current = guestId;
   const { session, user } = useAuth();
   const { activeTenantId, currentTenantMember, loadingTenant } = useTenant();
   
@@ -496,9 +498,11 @@ const GuestPreferenceProfile = () => {
     }
   };
 
-  const loadAuditLogsData = () => {
-    const logs = getAuditLogsByEntity(EntityType?.GUEST, guestId);
-    setAuditLogs(logs);
+  const loadAuditLogsData = async () => {
+    const id = guestId;
+    const logs = await getAuditLogsByEntity(EntityType?.GUEST, id);
+    // Ignore a slow reply for a guest the user has already moved off.
+    if (id === guestIdRef.current) setAuditLogs(logs || []);
   };
 
   // Load wizard completion percentage

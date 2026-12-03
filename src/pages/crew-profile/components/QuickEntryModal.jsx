@@ -23,11 +23,13 @@ const QuickEntryModal = ({ isOpen, onClose, onSave, initialDate, crewId }) => {
   const [savedPresets, setSavedPresets] = useState([]);
   const [editingPreset, setEditingPreset] = useState(null);
 
-  // Load presets from localStorage on mount
+  // Load the crew member's saved presets (server-side shift templates) on open
   useEffect(() => {
     if (isOpen) {
-      const presets = loadPresets();
-      setSavedPresets(presets);
+      let cancelled = false;
+      loadPresets()
+        .then((presets) => { if (!cancelled) setSavedPresets(presets || []); })
+        .catch((err) => console.warn('[QuickEntry] presets load failed:', err?.message || err));
       
       // If initialDate provided, pre-select it and load existing work segments
       if (initialDate) {
@@ -53,6 +55,7 @@ const QuickEntryModal = ({ isOpen, onClose, onSave, initialDate, crewId }) => {
           }
         }
       }
+      return () => { cancelled = true; };
     }
   }, [isOpen, initialDate, crewId]);
 
@@ -119,33 +122,53 @@ const QuickEntryModal = ({ isOpen, onClose, onSave, initialDate, crewId }) => {
     return `${hours?.toString()?.padStart(2, '0')}:${minutes?.toString()?.padStart(2, '0')}`;
   };
 
-  const handleSavePreset = () => {
+  const handleSavePreset = async () => {
     if (!presetName?.trim() || selectedSegments?.length === 0) return;
     
-    const newPreset = addPreset(presetName, selectedSegments);
-    setSavedPresets(prev => [...prev, newPreset]);
+    let newPreset;
+    try {
+      newPreset = await addPreset(presetName, selectedSegments);
+    } catch (err) {
+      console.error('[QuickEntry] save preset failed:', err);
+      alert('Could not save the preset. Check your connection and try again.');
+      return;
+    }
+    if (newPreset) setSavedPresets(prev => [...prev, newPreset]);
     setPresetName('');
     setShowSavePresetModal(false);
     setShowPresetModal(true);
   };
 
-  const handleUpdatePreset = () => {
+  const handleUpdatePreset = async () => {
     if (!presetName?.trim() || !editingPreset) return;
     
-    const updated = updatePreset(editingPreset?.id, { 
-      name: presetName,
-      segments: [...selectedSegments]
-    });
-    setSavedPresets(prev => prev?.map(p => p?.id === updated?.id ? updated : p));
+    let updated;
+    try {
+      updated = await updatePreset(editingPreset?.id, { 
+        name: presetName,
+        segments: [...selectedSegments]
+      });
+    } catch (err) {
+      console.error('[QuickEntry] update preset failed:', err);
+      alert('Could not update the preset. Check your connection and try again.');
+      return;
+    }
+    if (updated) setSavedPresets(prev => prev?.map(p => p?.id === updated?.id ? updated : p));
     setPresetName('');
     setEditingPreset(null);
     setShowEditPresetModal(false);
     setShowPresetModal(true);
   };
 
-  const handleDeletePreset = (presetId) => {
+  const handleDeletePreset = async (presetId) => {
     if (confirm('Are you sure you want to delete this preset?')) {
-      deletePreset(presetId);
+      try {
+        await deletePreset(presetId);
+      } catch (err) {
+        console.error('[QuickEntry] delete preset failed:', err);
+        alert('Could not delete the preset. Check your connection and try again.');
+        return;
+      }
       setSavedPresets(prev => prev?.filter(p => p?.id !== presetId));
     }
   };

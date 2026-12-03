@@ -15,7 +15,7 @@
 // surfaced verdicts.
 
 import { assessMlc, restForDay, restForWeek, maxWorkStretch, reframeToOperationalDay, segmentsToShifts } from '../../crew-rota/restHours';
-import { upsertWorkEntryDay, deleteWorkEntryDay } from './horWorkEntries';
+import { upsertWorkEntryDay, deleteWorkEntryDay, fetchShiftTemplates, saveShiftTemplate, updateShiftTemplate, deleteShiftTemplate } from './horWorkEntries';
 
 const HOR_STORAGE_KEY = 'cargo_hor_entries';
 const HOR_PRESETS_KEY = 'cargo_hor_presets';
@@ -988,52 +988,74 @@ export const detectBreachedDatesAfterSave = (crewId, savedDates, year, month) =>
 // PRESET MANAGEMENT FUNCTIONS
 // ============================================
 
-export const loadPresets = () => {
+// Presets are the crew member's own shift templates (hor_shift_templates,
+// RLS owner-only). They used to live in localStorage ('cargo_hor_presets'),
+// so a preset saved on the phone never appeared on the laptop. Shape handed
+// to the Quick Entry modal is unchanged: { id, name, segments, createdAt }.
+// Any presets still in this browser's localStorage are moved up once.
+
+const templateToPreset = (t) => ({
+  id: t?.id,
+  name: t?.name,
+  segments: Array.isArray(t?.work_segments) ? t.work_segments : [],
+  createdAt: t?.created_at,
+});
+
+const readLocalPresets = () => {
   try {
     const data = localStorage.getItem(HOR_PRESETS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error loading HOR presets:', error);
+    const parsed = data ? JSON.parse(data) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
     return [];
   }
 };
 
-export const savePresets = (presets) => {
-  try {
-    localStorage.setItem(HOR_PRESETS_KEY, JSON.stringify(presets));
-    return true;
-  } catch (error) {
-    console.error('Error saving HOR presets:', error);
-    return false;
+let migratingPresets = null;
+// One upload at a time, so two modals opening together can't double-insert.
+const migrateLocalPresets = () => {
+  if (!migratingPresets) {
+    migratingPresets = doMigrateLocalPresets().finally(() => { migratingPresets = null; });
   }
+  return migratingPresets;
 };
 
-export const addPreset = (name, segments) => {
-  const presets = loadPresets();
-  const newPreset = {
-    id: Date.now()?.toString(),
-    name,
-    segments: [...segments],
-    createdAt: new Date()?.toISOString()
-  };
-  const updatedPresets = [...presets, newPreset];
-  savePresets(updatedPresets);
-  return newPreset;
+const doMigrateLocalPresets = async () => {
+  const local = readLocalPresets();
+  if (!local.length) return;
+  for (const p of local) {
+    if (!p?.name || !Array.isArray(p?.segments)) continue;
+    // eslint-disable-next-line no-await-in-loop
+    await saveShiftTemplate({ name: p.name, workSegments: p.segments, segmentTypes: {} });
+  }
+  try { localStorage.removeItem(HOR_PRESETS_KEY); } catch { /* ignore */ }
 };
 
-export const updatePreset = (presetId, updates) => {
-  const presets = loadPresets();
-  const updatedPresets = presets?.map(preset => 
-    preset?.id === presetId ? { ...preset, ...updates } : preset
-  );
-  savePresets(updatedPresets);
-  return updatedPresets?.find(p => p?.id === presetId);
+export const loadPresets = async () => {
+  try {
+    await migrateLocalPresets();
+  } catch (error) {
+    console.warn('[HOR] moving local presets to the server failed:', error?.message || error);
+  }
+  const rows = await fetchShiftTemplates();
+  return (rows || []).map(templateToPreset);
 };
 
-export const deletePreset = (presetId) => {
-  const presets = loadPresets();
-  const updatedPresets = presets?.filter(preset => preset?.id !== presetId);
-  savePresets(updatedPresets);
+export const addPreset = async (name, segments) => {
+  const row = await saveShiftTemplate({ name, workSegments: [...(segments || [])], segmentTypes: {} });
+  return row ? templateToPreset(row) : null;
+};
+
+export const updatePreset = async (presetId, updates = {}) => {
+  const row = await updateShiftTemplate(presetId, {
+    name: updates?.name,
+    workSegments: updates?.segments ? [...updates.segments] : undefined,
+  });
+  return row ? templateToPreset(row) : null;
+};
+
+export const deletePreset = async (presetId) => {
+  await deleteShiftTemplate(presetId);
   return true;
 };
 
@@ -1472,7 +1494,6 @@ export default {
   detectBreaches,
   getComplianceStatus,
   loadPresets,
-  savePresets,
   addPreset,
   updatePreset,
   deletePreset,

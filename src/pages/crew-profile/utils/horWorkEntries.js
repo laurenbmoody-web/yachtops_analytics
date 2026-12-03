@@ -107,6 +107,22 @@ export async function saveShiftTemplate({ name, workSegments, segmentTypes }) {
   return data;
 }
 
+export async function updateShiftTemplate(id, { name, workSegments, segmentTypes }) {
+  if (!id) return null;
+  const patch = {};
+  if (name !== undefined) patch.name = (name || 'Untitled').trim();
+  if (workSegments !== undefined) patch.work_segments = workSegments || [];
+  if (segmentTypes !== undefined) patch.segment_types = segmentTypes || {};
+  const { data, error } = await supabase
+    .from('hor_shift_templates')
+    .update(patch)
+    .eq('id', id)
+    .select('id, name, work_segments, segment_types, created_at')
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 export async function deleteShiftTemplate(id) {
   if (!id) return;
   const { error } = await supabase.from('hor_shift_templates').delete().eq('id', id);

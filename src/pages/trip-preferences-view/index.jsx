@@ -90,9 +90,9 @@ const TripPreferencesView = () => {
     }
   };
 
-  const loadPreferencesData = () => {
-    const prefs = getPreferencesByTripAndGuest(tripId, selectedGuestId);
-    setPreferences(prefs);
+  const loadPreferencesData = async () => {
+    const prefs = await getPreferencesByTripAndGuest(tripId, selectedGuestId);
+    setPreferences(prefs || []);
   };
 
   const handleAddPreference = () => {
@@ -105,9 +105,9 @@ const TripPreferencesView = () => {
     setShowAddModal(true);
   };
 
-  const handleDeletePreference = (preferenceId) => {
+  const handleDeletePreference = async (preferenceId) => {
     if (window.confirm('Are you sure you want to delete this preference?')) {
-      const success = deletePreference(preferenceId);
+      const success = await deletePreference(preferenceId);
       if (success) {
         showToast('Preference deleted successfully', 'success');
         loadPreferencesData();

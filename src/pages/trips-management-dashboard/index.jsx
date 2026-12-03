@@ -5,7 +5,7 @@ import Header from '../../components/navigation/Header';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/AppIcon';
 import AddTripModal from './components/AddTripModal';
-import { loadTrips, TripStatus, updateTrip, getPreferencesByTrip } from './utils/tripStorage';
+import { loadTrips, TripStatus, updateTrip, getPreferencesByTrip, refreshTripPreferencesCache } from './utils/tripStorage';
 import { getCurrentUser } from '../../utils/authStorage';
 import { showToast } from '../../utils/toast';
 import { canAccessTrips, canAddTrip, canEditTrip, canDeleteTrip } from './utils/tripPermissions';
@@ -129,7 +129,7 @@ const TripsManagementDashboard = () => {
         return;
       }
       
-      const data = await loadTrips();
+      const [data] = await Promise.all([loadTrips(), refreshTripPreferencesCache()]);
       console.log('[TRIPS] fetch success, rows:', data?.length || 0);
       setTrips(data);
       const guestData = await loadGuests();
@@ -166,7 +166,7 @@ const TripsManagementDashboard = () => {
   const loadTripsData = async () => {
     setLoading(true);
     try {
-      const data = await loadTrips();
+      const [data] = await Promise.all([loadTrips(), refreshTripPreferencesCache()]);
       setTrips(data);
     } catch (err) {
       console.warn('[trips-dashboard] loadTrips failed:', err);
@@ -311,7 +311,7 @@ const TripsManagementDashboard = () => {
   };
 
   const getPreferencesCoverage = (trip) => {
-    const prefs = getPreferencesByTrip(trip?.id);
+    const prefs = getPreferencesByTrip(trip);
     if (!trip?.guestIds?.length) return 0;
     
     const guestsWithPrefs = new Set(prefs?.map(p => p?.guestId));

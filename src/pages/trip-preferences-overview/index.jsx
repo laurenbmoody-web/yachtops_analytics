@@ -69,15 +69,15 @@ const TripPreferencesOverview = () => {
       );
       
       // Enrich guests with preference data
-      const enrichedGuests = tripGuests?.map(guest => {
-        const preferences = getPreferencesByTripAndGuest(tripId, guest?.id);
+      const enrichedGuests = await Promise.all((tripGuests || []).map(async guest => {
+        const preferences = (await getPreferencesByTripAndGuest(tripId, guest?.id)) || [];
         
         return {
           ...guest,
           preferences,
           hasPreferences: preferences?.length > 0
         };
-      });
+      }));
       
       setGuests(enrichedGuests);
       // Auto-select first guest
