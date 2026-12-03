@@ -71,6 +71,7 @@ function Popover({ anchorRef, onClose, children }) {
 
 export default function JobQuickActions({ job, teamMembers = [], onUpdate }) {
   const [open, setOpen] = useState(null); // 'assign' | 'due' | 'priority'
+  const [revealed, setRevealed] = useState(false); // touch: ⋯ expands the rail
   const assignRef = useRef(null);
   const dueRef = useRef(null);
   const prioRef = useRef(null);
@@ -102,7 +103,20 @@ export default function JobQuickActions({ job, teamMembers = [], onUpdate }) {
   };
 
   return (
-    <div className={`tj-qa${open ? ' is-open' : ''}`} onClick={(e) => e.stopPropagation()}>
+    <div className={`tj-qa${open ? ' is-open' : ''}${revealed ? ' revealed' : ''}`} onClick={(e) => e.stopPropagation()}>
+      {/* Touch only: a single ⋯ that reveals the rail, so phone cards stay calm.
+          Hidden on pointer devices (CSS), where the rail shows on hover. */}
+      <button
+        type="button"
+        className="tj-qa-more"
+        title={revealed ? 'Hide actions' : 'Quick actions'}
+        aria-label="Quick actions"
+        aria-expanded={revealed}
+        onClick={(e) => { e.stopPropagation(); setRevealed((v) => !v); }}
+      >
+        <Icon name="MoreHorizontal" size={16} />
+      </button>
+
       {/* Assign */}
       <button
         ref={assignRef}
