@@ -250,6 +250,29 @@
 .jm-option.on { background: #EEF2F7; color: #C65A1A; font-weight: 600; }
 .jm-option.on svg { color: #C65A1A; }
 
+/* Department-first crew picker: a small tracked-caps label heads each team, and
+   "Add from another team" opens the other departments without a toggle. */
+.jm-optgroup {
+  margin: 8px 12px 3px; padding-top: 7px;
+  font: 700 9px 'Inter', system-ui, sans-serif; letter-spacing: 1px;
+  text-transform: uppercase; color: #8B8478;
+  border-top: 1px solid #F0F1F5;
+}
+.jm-optgroup:first-child { border-top: 0; padding-top: 0; }
+.jm-addteam {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  border: 0; border-top: 1px solid #F0F1F5; background: none; cursor: pointer;
+  padding: 9px 12px; margin-top: 3px; text-align: left;
+  font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #C65A1A;
+}
+.jm-addteam:hover { background: #FFF6F0; }
+.jm-addteam-ico {
+  width: 20px; height: 20px; border-radius: 999px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.4px dashed #E0C3B2; color: #C65A1A;
+}
+.jm-addteam-ch { margin-left: auto; color: #AEB4C2; }
+
 /* ── avatar ─────────────────────────────────────────────────── */
 .jm-avatar {
   width: 28px; height: 28px; border-radius: 999px; flex-shrink: 0;
@@ -864,6 +887,27 @@
 }
 .cd-row:hover .cd-rowico, .cd-row.open .cd-rowico, .cd-row.set .cd-rowico { color: #C65A1A; }
 .cd-rowlabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Priority reads back on its own row: the flag takes the priority's colour, so
+   there is no chip up by the title. Two classes beat the plain .set / :hover
+   rules above, which would otherwise paint every flag terracotta. */
+.cd-rowico.prio-low,    .cd-row.set .cd-rowico.prio-low,    .cd-row:hover .cd-rowico.prio-low    { color: #4F8A5B; }
+.cd-rowico.prio-medium, .cd-row.set .cd-rowico.prio-medium, .cd-row:hover .cd-rowico.prio-medium { color: #C08A2E; }
+.cd-rowico.prio-high,   .cd-row.set .cd-rowico.prio-high,   .cd-row:hover .cd-rowico.prio-high   { color: #C0453C; }
+
+/* The assign row shows the assignees' faces in place of the icon — the same
+   faces as the board card. */
+.cd-rowava { flex-shrink: 0; display: inline-flex; align-items: center; }
+.cd-rowava-img, .cd-rowava-ini {
+  width: 20px; height: 20px; border-radius: 999px; flex: none;
+  border: 1.5px solid #FFFFFF; box-sizing: border-box;
+}
+.cd-rowava-img { object-fit: cover; }
+.cd-rowava-ini {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #1C1B3A; color: #FFFFFF; font-size: 8px; font-weight: 700;
+}
+.cd-rowava > * + * { margin-left: -6px; }
 .cd-rowclear {
   flex-shrink: 0; display: flex; align-items: center; justify-content: center;
   width: 22px; height: 22px; border-radius: 6px; color: #AEB4C2; cursor: pointer;
@@ -1132,28 +1176,22 @@
 .jm-drawer .jl-x { order: 2; }
 .jm-drawer .jl-qty { order: 3; flex: 1 1 100%; justify-content: flex-end; }
 
-/* Reference | Uses — what the link is for. Two states, always both visible, so
-   the one that moves stock is never the one you fell into. */
-.jl-mode {
-  display: inline-flex; border: 1px solid #E5E7EB; border-radius: 999px;
-  background: #F7F8FA; padding: 2px; gap: 2px;
+/* Reference · Uses — what the link is for. A quiet text toggle, not pills: the
+   active word is underlined (Uses in terracotta, as it is the one that moves
+   stock), the other muted — so you choose it by name, never fall into it. */
+.jl-purpose { display: inline-flex; align-items: center; gap: 8px; }
+.jl-purposeopt {
+  border: none; background: none; cursor: pointer; padding: 1px 0 2px;
+  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #AEB4C2;
+  border-bottom: 1.5px solid transparent; transition: color 0.12s, border-color 0.12s;
 }
-.jl-modebtn {
-  border: none; background: none; cursor: pointer;
-  padding: 4px 11px; border-radius: 999px;
-  font: 600 11px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
-  transition: background 0.12s, color 0.12s, box-shadow 0.12s;
-}
-.jl-modebtn:hover:not(:disabled):not(.on) { color: #1C1B3A; }
-.jl-modebtn.on {
-  background: #FFFFFF; color: #1C1B3A;
-  box-shadow: 0 1px 2px rgba(28, 27, 58, 0.10);
-}
-/* The consuming state carries the accent — it is the one with a consequence */
-.jl-modebtn.on:last-child { color: #C65A1A; }
-.jl-modebtn:disabled { opacity: 0.45; cursor: not-allowed; }
+.jl-purposeopt:hover:not(:disabled):not(.on) { color: #1C1B3A; }
+.jl-purposeopt.on:first-of-type { color: #1C1B3A; border-bottom-color: #1C1B3A; }
+.jl-purposeopt.on:last-of-type { color: #C65A1A; border-bottom-color: #C65A1A; }
+.jl-purposeopt:disabled { opacity: 0.45; cursor: not-allowed; }
+.jl-purposesep { color: #D7DBE2; font-weight: 700; }
 
-.jl-qtyfield { width: 72px; padding: 7px 9px; text-align: right; }
+.jl-qtyfield { width: 72px; padding: 7px 9px; text-align: center; }
 /* Which size comes off the shelf, for a size-tracked item. Sits before the
    quantity because nothing moves until it is set. */
 .jl-sizefield {
@@ -1483,6 +1521,20 @@
   flex: 1; min-width: 0; margin: 0; text-align: right;
 }
 .jm-drawer .cd-kv > .cd-addmini { flex: 0 0 auto; }
+/* Labels / Notes: the section label IS the add control — click it to reveal
+   the input, click again to hide. The "+" tips to an "×" when open. */
+.cd-kvhead { border: 0; background: none; cursor: pointer; text-align: left; }
+.jm-drawer .cd-kv > .k.cd-kvhead .cd-kvheadadd {
+  color: #C65A1A; opacity: 0; margin-left: 3px;
+  transition: opacity 0.12s, transform 0.14s;
+}
+.cd-kvhead:hover .cd-kvheadadd,
+.cd-kvhead[aria-expanded="true"] .cd-kvheadadd { opacity: 1; }
+.cd-kvhead[aria-expanded="true"] .cd-kvheadadd { transform: rotate(45deg); }
+@media (hover: none) { .jm-drawer .cd-kv > .k.cd-kvhead .cd-kvheadadd { opacity: 1; } }
+/* Description leads the pane under the title, so its text reads left-aligned
+   rather than tucked to the right like the one-line read-outs. */
+.jm-drawer .cd-descfirst > *:not(.k) { text-align: left; }
 .jm-drawer .cd-kv .cd-text,
 .jm-drawer .cd-kv .cd-detailedit {
   font: 500 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
@@ -1528,6 +1580,7 @@
 /* Uses controls on one tidy, left-aligned row with equal heights. */
 .jm-drawer .jl-qty { justify-content: flex-start; align-items: center; gap: 8px; }
 .jl-sizefield, .jl-qtyfield { height: 34px; box-sizing: border-box; }
-.jl-qtyfield { width: 64px; }
-.jl-sizefield { width: 104px; }
-.jl-modebtn { padding: 6px 12px; }
+.jl-qtyfield { width: 64px; text-align: center; }
+/* Roomier, with space on the right so the dropdown arrow is not jammed against
+   the value ("XS · 8  ▾"). */
+.jl-sizefield { width: 120px; padding-right: 26px; }

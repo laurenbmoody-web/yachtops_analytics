@@ -1,2 +1,4 @@
 .pathlabel { color: inherit; white-space: nowrap; }
-.pathlabel-more { color: #AEB4C2; }
+/* There's more of the path above this segment — a quiet dotted underline says
+   so, and the full path is on hover (the title attribute). */
+.pathlabel.has-more { border-bottom: 1px dotted #CBD2DC; cursor: help; }

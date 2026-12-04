@@ -222,7 +222,7 @@ const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true 
                 {(link?.item?.sub_location || link?.item?.location) && (
                   <><PathLabel path={link?.item?.sub_location || link?.item?.location} /> · </>
                 )}
-                {`${stockOf(link?.item)} ${link?.item?.unit || 'in stock'}`}
+                {`${stockOf(link?.item)}${link?.item?.unit && link?.item?.unit !== 'each' ? ` ${link?.item?.unit}` : ''} in stock`}
               </>
             ) : (
               [link?.equipment?.code, link?.equipment?.manufacturer, link?.equipment?.location_label]
@@ -260,19 +260,20 @@ const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true 
               <>
                 {/* What the link is for. Reference is the default and moves
                     nothing; Uses is the deliberate choice that deducts. */}
-                <div className="jl-mode" role="group" aria-label="What this link is for">
+                <div className="jl-purpose" role="group" aria-label="What this link is for">
                   <button
                     type="button"
-                    className={`jl-modebtn${link?.purpose !== USES ? ' on' : ''}`}
+                    className={`jl-purposeopt${link?.purpose !== USES ? ' on' : ''}`}
                     disabled={!canInteract}
                     onClick={() => handlePurpose(link, ABOUT)}
                     title="The job is about this item — nothing comes out of stock"
                   >
                     Reference
                   </button>
+                  <span className="jl-purposesep" aria-hidden="true">·</span>
                   <button
                     type="button"
-                    className={`jl-modebtn${link?.purpose === USES ? ' on' : ''}`}
+                    className={`jl-purposeopt${link?.purpose === USES ? ' on' : ''}`}
                     disabled={!canInteract}
                     onClick={() => handlePurpose(link, USES)}
                     title="The job uses this up — completing it takes the quantity out of stock"
@@ -380,10 +381,8 @@ const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true 
         </div>
       )}
 
-      {links?.length > 0 ? (
+      {links?.length > 0 && (
         <div className="jl-list">{links?.map(renderLink)}</div>
-      ) : (
-        !picking && <p className="jm-hint" style={{ marginTop: 0 }}>Nothing linked yet.</p>
       )}
 
       {pending?.length > 0 && (
@@ -455,7 +454,7 @@ const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true 
                         {(item?.sub_location || item?.location) && (
                           <><PathLabel path={item?.sub_location || item?.location} /> · </>
                         )}
-                        {`${stockOf(item)} ${item?.unit || ''}`.trim()}
+                        {`${stockOf(item)}${item?.unit && item?.unit !== 'each' ? ` ${item?.unit}` : ''} in stock`}
                       </span>
                     </span>
                     {linkedIds?.has(item?.id)
