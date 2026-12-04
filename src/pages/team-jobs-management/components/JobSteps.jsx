@@ -19,7 +19,7 @@ import '../job-modals.css';
  * Distinct from the duty set checklist, which comes from a rotation template
  * and is the same every time that round comes round. These belong to this job.
  */
-const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true }) => {
+const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true, onStateChange, clearRef }) => {
   const [steps, setSteps] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -45,6 +45,32 @@ const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true }) =>
   }, [jobId, activeTenantId]);
 
   useEffect(() => { refresh(); }, [refresh]);
+
+  // Report the count up so the collapsed Steps row can read back "2 of 3 done".
+  useEffect(() => {
+    onStateChange?.({ total: steps?.length || 0, done: steps?.filter(s => s?.done)?.length || 0 });
+    // onStateChange is guarded against no-op updates by the parent
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [steps]);
+
+  // Clear every step — wired to the × on the collapsed row via clearRef.
+  const clearAll = useCallback(async () => {
+    const ids = (steps || [])?.map(s => s?.id)?.filter(Boolean);
+    if (ids?.length === 0) return;
+    setSteps([]);
+    try {
+      await Promise.all(ids.map(id => removeJobStep({ stepId: id })));
+    } catch (err) {
+      console.warn('[JobSteps] clear all failed:', err);
+      setError('Could not clear the steps.');
+      refresh();
+    }
+  }, [steps, refresh]);
+
+  useEffect(() => {
+    if (clearRef) clearRef.current = clearAll;
+    return () => { if (clearRef) clearRef.current = null; };
+  }, [clearRef, clearAll]);
 
   const handleAdd = async () => {
     const text = draft?.trim();

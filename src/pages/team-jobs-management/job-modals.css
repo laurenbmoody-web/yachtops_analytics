@@ -1554,13 +1554,23 @@
 .cd-kvhead[aria-expanded="true"] .cd-kvheadadd { opacity: 1; }
 .cd-kvhead[aria-expanded="true"] .cd-kvheadadd { transform: rotate(45deg); }
 @media (hover: none) { .jm-drawer .cd-kv > .k.cd-kvhead .cd-kvheadadd { opacity: 1; } }
-/* Description leads the pane directly under the title: no rule line boxing it
-   off, and its text reads left-aligned rather than tucked to the right. */
-.jm-drawer .cd-descfirst { border-bottom: none; padding-top: 2px; }
-.jm-drawer .cd-descfirst > *:not(.k) { text-align: left; }
+/* Description leads directly under the title. Empty, it is a ghost
+   "Description" you click; it then becomes a borderless type line in place —
+   the word goes, no box. Filled, it is just the text (click to edit). */
+.cd-descfirst { margin: 2px 0 10px; }
+.cd-descline {
+  width: 100%; display: block; border: 0; background: none; padding: 2px 0;
+  font: 400 14px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
+  line-height: 1.5; text-align: left; resize: none; outline: none;
+}
+.cd-descline.ghost { display: inline-flex; align-items: center; gap: 7px; color: #8B8478; cursor: pointer; }
+.cd-descline.ghost svg { color: #AEB4C2; }
+.cd-descline.ghost:hover { color: #1C1B3A; }
+.cd-descline.editable { cursor: text; }
+textarea.cd-descline::placeholder { color: #AEB4C2; }
 
-/* Department / Labels / Notes: a row of buttons that each expand onto their
-   own line when clicked. */
+/* Department / Linked to / Labels / Notes: a row of buttons that each expand
+   onto their own line when clicked. */
 .cd-fields { margin: 2px 0; }
 .cd-fieldbar { display: flex; flex-wrap: wrap; gap: 8px; }
 .cd-fieldbtn {
@@ -1577,7 +1587,59 @@
   min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
   background: #EEF2F7; color: #C65A1A; font-size: 10px; font-weight: 700;
 }
-.cd-fieldopen { margin-top: 10px; }
+.cd-fieldopen { margin-top: 12px; padding-bottom: 2px; }
+/* The heading of an opened field — a tracked-caps label with an × to close. */
+.cd-fieldhead {
+  display: inline-flex; align-items: center; gap: 6px; width: 100%;
+  border: 0; background: none; cursor: pointer; padding: 0 0 7px; text-align: left;
+  font: 700 9px 'Inter', system-ui, sans-serif; letter-spacing: 1px;
+  text-transform: uppercase; color: #8B8478;
+}
+.cd-fieldhead > svg:first-child { color: #8B8478; }
+.cd-fieldx { margin-left: auto; color: #C9CED6; transition: color 0.12s; }
+.cd-fieldhead:hover .cd-fieldx { color: #C65A1A; }
+/* Department change as a clean dropdown — never chips. */
+.cd-fieldselect {
+  width: 100%; height: 38px; padding: 0 34px 0 12px;
+  border: 1px solid #E5E7EB; border-radius: 9px; background-color: #FFFFFF;
+  font: 500 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B8478' stroke-width='2'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.cd-fieldselect:focus { outline: none; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198,90,26,0.14); }
+.cd-fieldval { margin: 0; font-size: 13.5px; color: #1C1B3A; }
+/* Labels as quiet #tokens, not filled pills. */
+.cd-labels { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 4px; }
+.cd-labeltok {
+  display: inline-flex; align-items: center; gap: 5px;
+  font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #C65A1A;
+}
+.cd-labeltok::before { content: '#'; color: #CBA48C; }
+.cd-labeltokx { display: inline-flex; cursor: pointer; color: #C9CED6; }
+.cd-labeltokx:hover { color: #C0453C; }
+/* A type line: an icon and a borderless input — what Labels / Notes add on. */
+.cd-typeline {
+  display: flex; align-items: center; gap: 9px; padding: 9px 0 2px;
+  border-top: 1px solid #F0F1F5; margin-top: 8px;
+}
+.cd-typeline svg { color: #AEB4C2; flex: none; }
+.cd-typeline input {
+  flex: 1; min-width: 0; border: 0; background: none; outline: none; padding: 2px 0;
+  font: 500 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
+}
+.cd-typeline input::placeholder { color: #8B8478; }
+/* The "link stock or equipment" control inside the Linked to field. */
+.jl-addlink {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 2px;
+  border: 0; background: none; cursor: pointer; padding: 2px 0;
+  font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #C65A1A;
+}
+.jl-addlink svg { transition: transform 0.14s; }
+.jl-addlink.open svg { transform: rotate(45deg); }
+/* Steps panel stays mounted (so it keeps reporting its count) but hides when
+   the row is collapsed. */
+.cd-stepspanel.is-collapsed { display: none; }
 .jm-drawer .cd-kv .cd-text,
 .jm-drawer .cd-kv .cd-detailedit {
   font: 500 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
