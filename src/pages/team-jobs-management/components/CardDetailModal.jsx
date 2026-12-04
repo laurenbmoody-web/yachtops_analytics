@@ -1007,6 +1007,7 @@ const CardDetailModal = ({
                     <div className="cd-labels">
                       {editedLabels?.map(label => (
                         <span key={label} className="cd-labeltok">
+                          <Icon name="Tag" size={12} className="cd-labelico" />
                           {label}
                           {canLabels && (
                             <span role="button" tabIndex={-1} title="Remove label" className="cd-labeltokx"
