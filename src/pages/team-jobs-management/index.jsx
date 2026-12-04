@@ -2560,10 +2560,9 @@ const TeamJobsManagement = () => {
               onClick={() => toggleAnytime(colKey)}
               aria-expanded={open}
             >
-              <Icon name="Diamond" size={13} className="tj-anytimeico" />
               Anytime
               <span className="tj-anytimecnt">{anytime.length}</span>
-              <Icon name="ChevronDown" size={15} className="tj-anytimechev" />
+              <Icon name="ChevronDown" size={14} className="tj-anytimechev" />
             </button>
             {open && <div className="tj-anytimebody">{anytime.map(renderJobCard)}</div>}
           </>

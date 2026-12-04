@@ -720,20 +720,22 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 
 /* Collapsed Anytime band at the top — undated jobs, one line until opened, so
    they never push today down. */
+/* Anytime — the undated pile. A compact toggle tucked at the left: the label,
+   a faint count, a chevron. No box, no fill, no accent wash, no icon, no rule
+   across — it reads as a control you open, distinct from the dated markers. */
 .tj-anytimebar {
-  display: flex; align-items: center; gap: 9px; width: 100%;
-  border: 1px dashed #DDE3EC; background: #F6F8FB; border-radius: 10px;
-  padding: 11px 13px; margin: 0 0 14px; cursor: pointer; text-align: left;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: none; background: transparent; border-radius: 0;
+  padding: 4px 2px 9px; margin: 0 0 2px; cursor: pointer; text-align: left;
   font: 700 10.5px 'Inter', system-ui, sans-serif; letter-spacing: 0.08em;
-  text-transform: uppercase; color: #C65A1A; transition: background 0.12s;
+  text-transform: uppercase; color: #8B8478; transition: color 0.12s;
 }
-.tj-anytimebar:hover { background: #EEF3FA; }
-.tj-anytimeico { color: #C65A1A; flex: none; }
+.tj-anytimebar:hover { color: #1C1B3A; }
 .tj-anytimecnt {
-  background: #EEF2F7; color: #C65A1A; border-radius: 999px;
-  padding: 1px 8px; font-size: 10px; font-variant-numeric: tabular-nums;
+  font-size: 10px; font-weight: 700; color: #AEB4C2;
+  font-variant-numeric: tabular-nums;
 }
-.tj-anytimechev { margin-left: auto; color: #C65A1A; transition: transform 0.15s ease; }
+.tj-anytimechev { color: #AEB4C2; flex: none; transition: transform 0.15s ease; }
 .tj-anytimebar.open .tj-anytimechev { transform: rotate(180deg); }
 .tj-anytimebody { display: flex; flex-direction: column; gap: 8px; margin: -2px 0 18px; }
 
