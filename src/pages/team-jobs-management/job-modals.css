@@ -870,6 +870,18 @@
   transition: background 0.12s, color 0.12s;
 }
 .cd-rowclear:hover { background: #FCF1F0; color: #C0453C; }
+/* Chevron marks each row as a section you open to edit (always visible on
+   touch, where there is no hover to hint it). */
+.cd-rowchev { flex-shrink: 0; margin-left: 2px; color: #C9CED6;
+  transition: transform 0.15s ease, color 0.12s; }
+.cd-row:hover .cd-rowchev { color: #C65A1A; }
+.cd-row.open .cd-rowchev { transform: rotate(180deg); color: #C65A1A; }
+
+/* Title: tap to rename in place (a faint pencil hints it; always shown on touch) */
+.cd-titleedit { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.cd-titlepen { flex-shrink: 0; color: #C9CED6; opacity: 0; transition: opacity 0.12s, color 0.12s; }
+.cd-titleedit:hover .cd-titlepen, .cd-titleedit:focus-visible .cd-titlepen { opacity: 1; color: #C65A1A; }
+@media (hover: none) { .cd-titlepen { opacity: 1; } }
 
 /* a row that holds a block of its own rather than a value (Steps) */
 .cd-row.block {
