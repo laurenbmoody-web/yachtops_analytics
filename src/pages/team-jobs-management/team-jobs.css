@@ -723,6 +723,21 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-anytimebar.open .tj-anytimechev { transform: rotate(180deg); }
 .tj-anytimebody { display: flex; flex-direction: column; gap: 8px; margin: -2px 0 18px; }
 
+/* "From other teams" — the receiving team's inbox. Uses the same compact
+   toggle (.tj-anytimebar), then groups jobs by sender under a quiet sub-label.
+   A faint left rule marks the whole band as work that came from elsewhere. */
+.tj-fromteams { margin: 0 0 10px; }
+.tj-fromteams-body {
+  display: flex; flex-direction: column; gap: 14px;
+  margin: 2px 0 14px; padding-left: 10px;
+  border-left: 2px solid #EEF0F4;
+}
+.tj-fromteams-group { display: flex; flex-direction: column; gap: 8px; }
+.tj-fromteams-sender {
+  margin: 0; font: 700 10px 'Inter', system-ui, sans-serif; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #8B8478;
+}
+
 /* A day marker separates the dated jobs into their days. */
 .tj-daygroup { margin-bottom: 16px; }
 .tj-daymarker { display: flex; align-items: center; gap: 10px; padding: 4px 2px 9px; }

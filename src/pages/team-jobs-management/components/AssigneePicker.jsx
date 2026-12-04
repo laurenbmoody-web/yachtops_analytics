@@ -34,6 +34,7 @@ const AssigneePicker = ({
   multiple = true,
   ownDeptId = null,
   allByDefault = false,
+  allowTeams = false,
   placeholder = 'Select crew…',
   disabled = false,
   emptyLabel = 'No crew match that search',
@@ -52,14 +53,28 @@ const AssigneePicker = ({
   const inputRef = useRef(null);
 
   const grouped = !!ownDeptId;
+  const isTeam = (v) => typeof v === 'string' && v?.startsWith('team:');
 
   const selected = useMemo(() => {
     if (Array.isArray(value)) return value;
     return value === null || value === undefined || value === '' ? [] : [value];
   }, [value]);
 
+  // Department id → name, for resolving a "team:<id>" token to a readable chip.
+  const deptNameById = useMemo(() => {
+    const m = new Map();
+    options?.forEach(o => { if (o?.dept) m.set(o?.dept, o?.description || 'Team'); });
+    return m;
+  }, [options]);
+
   const selectedOptions = selected
-    ?.map(v => options?.find(o => o?.value === v) || { value: v, label: String(v) })
+    ?.map(v => {
+      if (isTeam(v)) {
+        const id = v?.slice(5);
+        return { value: v, label: `${deptNameById.get(id) || 'Team'} team`, team: true };
+      }
+      return options?.find(o => o?.value === v) || { value: v, label: String(v) };
+    })
     ?.filter(Boolean);
 
   const filtered = useMemo(() => {
@@ -77,17 +92,18 @@ const AssigneePicker = ({
   );
   const otherByDept = useMemo(() => {
     if (!grouped) return [];
-    const map = new Map();
+    const map = new Map(); // deptId -> { name, opts }
     options?.forEach(o => {
       if (o?.dept && o?.dept === ownDeptId) return;
-      const key = o?.description || 'Other';
-      if (!map.has(key)) map.set(key, []);
-      map.get(key).push(o);
+      const id = o?.dept || 'other';
+      const name = o?.description || 'Other';
+      if (!map.has(id)) map.set(id, { name, opts: [] });
+      map.get(id).opts.push(o);
     });
-    return [...map.entries()];
+    return [...map.entries()].map(([deptId, v]) => ({ deptId, name: v.name, opts: v.opts }));
   }, [grouped, options, ownDeptId]);
   const otherCount = useMemo(
-    () => otherByDept.reduce((n, [, arr]) => n + arr.length, 0),
+    () => otherByDept.reduce((n, g) => n + g.opts.length, 0),
     [otherByDept],
   );
 
@@ -126,15 +142,23 @@ const AssigneePicker = ({
   }, [open]);
 
   const toggle = (optValue) => {
-    if (!multiple) {
+    if (!multiple && !isTeam(optValue)) {
       onChange?.([optValue]);
       setOpen(false);
       setQuery('');
       return;
     }
-    const next = selected?.includes(optValue)
-      ? selected?.filter(v => v !== optValue)
-      : [...selected, optValue];
+    let next;
+    if (isTeam(optValue)) {
+      // A job is sent to at most one team, so ticking a team replaces any team
+      // already ticked; people are left untouched.
+      const withoutTeams = selected?.filter(v => !isTeam(v));
+      next = selected?.includes(optValue) ? withoutTeams : [...withoutTeams, optValue];
+    } else {
+      next = selected?.includes(optValue)
+        ? selected?.filter(v => v !== optValue)
+        : [...selected, optValue];
+    }
     onChange?.(next);
   };
 
@@ -158,12 +182,35 @@ const AssigneePicker = ({
     );
   };
 
-  const renderGroup = (head, opts) => (
-    <React.Fragment key={head}>
-      <p className="jm-optgroup">{head}</p>
-      {opts?.map(renderOption)}
-    </React.Fragment>
-  );
+  // A group header. For another team, when allowTeams is on, the header itself
+  // is tickable — ticking it sends the whole job to that team (no named person).
+  const renderGroup = (head, opts, deptId = null) => {
+    const teamValue = deptId && deptId !== 'other' ? `team:${deptId}` : null;
+    if (allowTeams && teamValue) {
+      const on = selected?.includes(teamValue);
+      return (
+        <React.Fragment key={deptId}>
+          <button
+            type="button"
+            className={`jm-optgroup team${on ? ' on' : ''}`}
+            onClick={() => toggle(teamValue)}
+            title={`Send to the whole ${head} team`}
+          >
+            <span className="jm-optgroup-lbl">{head}</span>
+            <span className="jm-optgroup-hint">whole team</span>
+            {on && <Icon name="Check" size={13} />}
+          </button>
+          {opts?.map(renderOption)}
+        </React.Fragment>
+      );
+    }
+    return (
+      <React.Fragment key={deptId || head}>
+        <p className="jm-optgroup">{head}</p>
+        {opts?.map(renderOption)}
+      </React.Fragment>
+    );
+  };
 
   // What fills the menu, depending on query / grouping.
   const renderMenuBody = () => {
@@ -177,7 +224,7 @@ const AssigneePicker = ({
       return (
         <>
           {ownTeam?.length > 0 && renderGroup('Your team', ownTeam)}
-          {otherByDept.map(([dept, opts]) => renderGroup(dept, opts))}
+          {otherByDept.map(g => renderGroup(g.name, g.opts, g.deptId))}
         </>
       );
     }
@@ -189,7 +236,7 @@ const AssigneePicker = ({
             : <p className="jm-combo-empty">No one in your team yet</p>}
           {otherCount > 0 && (
             expandOther
-              ? otherByDept.map(([dept, opts]) => renderGroup(dept, opts))
+              ? otherByDept.map(g => renderGroup(g.name, g.opts, g.deptId))
               : (
                 <button type="button" className="jm-addteam" onClick={() => setExpandOther(true)}>
                   <span className="jm-addteam-ico"><Icon name="Plus" size={13} /></span>
