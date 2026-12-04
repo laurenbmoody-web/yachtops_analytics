@@ -74,12 +74,11 @@ const CardDetailModal = ({
   const [editedPriority, setEditedPriority] = useState(card?.priority || 'medium');
   const [editedLabels, setEditedLabels] = useState(card?.labels || []);
   const [newLabel, setNewLabel] = useState('');
-  // The add fields for labels and notes are revealed, not always on. Two
-  // permanently-open input boxes at the bottom of the pane cost about 80px
-  // between them and were the difference between the job fitting the window
-  // and not.
-  const [showLabelAdd, setShowLabelAdd] = useState(false);
-  const [showNoteAdd, setShowNoteAdd] = useState(false);
+  // Department, Labels and Notes sit as a row of buttons; clicking one drops it
+  // onto its own line with its detail. Closed by default (their values also
+  // live in Job metadata), with a count on the button so nothing is hidden.
+  const [openFields, setOpenFields] = useState({ department: false, labels: false, notes: false });
+  const toggleField = (k) => setOpenFields(s => ({ ...s, [k]: !s?.[k] }));
   const [checklist, setChecklist] = useState(card?.checklist || []);
   const [newChecklistItem, setNewChecklistItem] = useState('');
   const [notes, setNotes] = useState(card?.notes || []);
@@ -602,10 +601,23 @@ const CardDetailModal = ({
 
       <div className="jm-body">
         {/* ── What the job is ──
-            Description sits directly under the title, where the priority chip
-            used to be — the first thing you read, editable in place. */}
+            Description leads, directly under the title. The word itself is the
+            control — click it to add or edit, the way Labels and Notes work —
+            so there is no empty box and no rule line boxing it off. */}
         <div className="jm-section cd-kv cd-descfirst">
-          <span className="k"><Icon name="AlignLeft" size={12} />Description</span>
+          {showQuickActions ? (
+            <button
+              type="button"
+              className="k cd-kvhead"
+              onClick={() => setEditingDetail(v => !v)}
+              aria-expanded={editingDetail}
+            >
+              <Icon name="AlignLeft" size={12} />Description
+              <Icon name="Plus" size={13} className="cd-kvheadadd" />
+            </button>
+          ) : (
+            <span className="k"><Icon name="AlignLeft" size={12} />Description</span>
+          )}
           {editMode && canEditCoreFields ? (
             <textarea
               className="jm-textarea"
@@ -630,19 +642,19 @@ const CardDetailModal = ({
               }}
               onKeyDown={(e) => { if (e?.key === 'Escape') setEditingDetail(false); }}
             />
-          ) : showQuickActions ? (
+          ) : card?.description ? (
             <p
-              className={`cd-text cd-detailedit${card?.description ? '' : ' empty'}`}
-              role="button"
-              tabIndex={0}
-              onClick={() => setEditingDetail(true)}
-              onKeyDown={(e) => { if (e?.key === 'Enter' || e?.key === ' ') { e?.preventDefault(); setEditingDetail(true); } }}
+              className={`cd-text${showQuickActions ? ' cd-detailedit' : ''}`}
+              role={showQuickActions ? 'button' : undefined}
+              tabIndex={showQuickActions ? 0 : undefined}
+              onClick={showQuickActions ? () => setEditingDetail(true) : undefined}
+              onKeyDown={showQuickActions ? (e) => { if (e?.key === 'Enter' || e?.key === ' ') { e?.preventDefault(); setEditingDetail(true); } } : undefined}
             >
-              {card?.description || 'Add detail…'}
+              {card?.description}
             </p>
-          ) : (
-            <p className="cd-text">{card?.description || 'No description.'}</p>
-          )}
+          ) : !showQuickActions ? (
+            <p className="cd-text">No description.</p>
+          ) : null}
           {editMode && !canEditCoreFields && (
             <p className="jm-hint">{getDisabledTooltip(currentUser, 'editCoreFields')}</p>
           )}
@@ -697,27 +709,6 @@ const CardDetailModal = ({
                   <button type="button" className="jm-pill" onClick={() => applyQuick({ dueDate: isoDaysFromToday(0) })}>Today</button>
                   <button type="button" className="jm-pill" onClick={() => applyQuick({ dueDate: isoDaysFromToday(1) })}>Tomorrow</button>
                   <button type="button" className="jm-pill" onClick={() => applyQuick({ dueDate: isoDaysFromToday(7) })}>Next week</button>
-                  {/* The same one-day push the card carries, so deferring from
-                      here and deferring from the board mean the same thing.
-                      Relative to the job's own date, not to today. */}
-                  {card?.dueDate && (
-                    <button
-                      type="button"
-                      className="jm-pill"
-                      onClick={() => {
-                        const base = new Date(String(card?.dueDate)?.split('T')?.[0]);
-                        if (Number.isNaN(base?.getTime())) return;
-                        base?.setDate(base?.getDate() + 1);
-                        const pad = (n) => String(n)?.padStart(2, '0');
-                        applyQuick({
-                          dueDate: `${base?.getFullYear()}-${pad(base?.getMonth() + 1)}-${pad(base?.getDate())}`,
-                        });
-                      }}
-                    >
-                      <Icon name="ChevronsRight" size={12} />
-                      A day on
-                    </button>
-                  )}
                 </div>
                 <DateInput
                   className="jm-input"
@@ -911,46 +902,155 @@ const CardDetailModal = ({
             mostly read-only; giving each one a chevron added lines and
             furniture to a pane whose whole job is to be glanceable. The rows
             above are the things you SET — this is what the job already is. */}
-        {/* Label left, value right, one line each. Each of these was a
-            heading on one line and a short value on the next, which is what
-            pushed the bottom of the pane onto a scrollbar. Opening exactly
-            one div, as the heading-plus-section did, so the tag balance of a
-            1,200-line file cannot drift. */}
-        <div className="jm-section cd-kv">
-          <span className="k"><Icon name="Building2" size={12} />Department</span>
-          {canEditDept ? (
-            editingDept ? (
-              <div className="jm-pills">
-                {(departments || []).filter(d => d?.id && d?.name).map(d => (
-                  <button
-                    key={d.id}
-                    type="button"
-                    className={`jm-pill${(card?.department === d.id || card?.department_id === d.id) ? ' on' : ''}`}
-                    onClick={() => { onUpdate(card?.id, { department: d.id }); setEditingDept(false); }}
-                  >
-                    {d.name}
+        {/* ── Department · Labels · Notes ──
+            A row of buttons; click one and it drops onto its own line with its
+            detail. Department is set from the creator (only command / chief /
+            HOD can change it); a count on the Labels / Notes buttons keeps
+            their content from being hidden. */}
+        {(() => {
+          const canLabels = canInteract;
+          const canNotes = modalMode === 'FULL' && canAddNotes;
+          const showLabelsBtn = canLabels || editedLabels?.length > 0;
+          const showNotesBtn = canNotes || notes?.length > 0;
+          return (
+            <div className="cd-fields">
+              <div className="cd-fieldbar">
+                {!openFields.department && (
+                  <button type="button" className="cd-fieldbtn" onClick={() => toggleField('department')}>
+                    <Icon name="Building2" size={13} />Department
                   </button>
-                ))}
+                )}
+                {showLabelsBtn && !openFields.labels && (
+                  <button type="button" className="cd-fieldbtn" onClick={() => toggleField('labels')}>
+                    <Icon name="Tag" size={13} />Labels
+                    {editedLabels?.length > 0 && <span className="cd-fieldcount">{editedLabels.length}</span>}
+                  </button>
+                )}
+                {showNotesBtn && !openFields.notes && (
+                  <button type="button" className="cd-fieldbtn" onClick={() => toggleField('notes')}>
+                    <Icon name="MessageSquare" size={13} />Notes
+                    {notes?.length > 0 && <span className="cd-fieldcount">{notes.length}</span>}
+                  </button>
+                )}
               </div>
-            ) : (
-              <p
-                className="cd-text cd-detailedit"
-                role="button"
-                tabIndex={0}
-                title="Tap to change department"
-                onClick={() => setEditingDept(true)}
-                onKeyDown={(e) => { if (e?.key === 'Enter' || e?.key === ' ') { e?.preventDefault(); setEditingDept(true); } }}
-              >
-                {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || 'Set department'}
-                <Icon name="ChevronDown" size={13} className="cd-detailchev" />
-              </p>
-            )
-          ) : (
-            <p className="cd-text">
-              {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || 'No department'}
-            </p>
-          )}
-        </div>
+
+              {/* Department — on its own line */}
+              {openFields.department && (
+                <div className="jm-section cd-kv cd-fieldopen">
+                  <button type="button" className="k cd-kvhead" onClick={() => toggleField('department')} aria-expanded="true">
+                    <Icon name="Building2" size={12} />Department
+                    <Icon name="Plus" size={13} className="cd-kvheadadd" />
+                  </button>
+                  {canEditDept ? (
+                    editingDept ? (
+                      <div className="jm-pills">
+                        {(departments || []).filter(d => d?.id && d?.name).map(d => (
+                          <button
+                            key={d.id}
+                            type="button"
+                            className={`jm-pill${(card?.department === d.id || card?.department_id === d.id) ? ' on' : ''}`}
+                            onClick={() => { onUpdate(card?.id, { department: d.id }); setEditingDept(false); }}
+                          >
+                            {d.name}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <p
+                        className="cd-text cd-detailedit"
+                        role="button"
+                        tabIndex={0}
+                        title="Tap to change department"
+                        onClick={() => setEditingDept(true)}
+                        onKeyDown={(e) => { if (e?.key === 'Enter' || e?.key === ' ') { e?.preventDefault(); setEditingDept(true); } }}
+                      >
+                        {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || 'Set department'}
+                        <Icon name="ChevronDown" size={13} className="cd-detailchev" />
+                      </p>
+                    )
+                  ) : (
+                    <p className="cd-text">
+                      {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || 'No department'}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Labels — on its own line */}
+              {showLabelsBtn && openFields.labels && (
+                <div className="jm-section cd-kv cd-fieldopen">
+                  <button type="button" className="k cd-kvhead" onClick={() => toggleField('labels')} aria-expanded="true">
+                    <Icon name="Tag" size={12} />Labels
+                    <Icon name="Plus" size={13} className="cd-kvheadadd" />
+                  </button>
+                  {editedLabels?.length > 0 && (
+                    <div className="jm-pills" style={{ marginBottom: canLabels ? 10 : 0 }}>
+                      {editedLabels?.map(label => (
+                        <span key={label} className="jm-tag accent">
+                          {label}
+                          {canLabels && (
+                            <span role="button" tabIndex={-1} title="Remove label"
+                              onClick={() => handleRemoveLabel(label)} style={{ display: 'flex', cursor: 'pointer' }}>
+                              <Icon name="X" size={10} />
+                            </span>
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {canLabels && (
+                    <div className="dsr-inlineadd" style={{ marginTop: 0 }}>
+                      <input
+                        type="text"
+                        className="jm-input"
+                        placeholder="Add a label"
+                        value={newLabel}
+                        onChange={(e) => setNewLabel(e?.target?.value)}
+                        onKeyDown={(e) => { if (e?.key === 'Enter') { e?.preventDefault(); handleAddLabel(); } }}
+                      />
+                      <button className="jm-btn accent sm" onClick={handleAddLabel}>
+                        <Icon name="Plus" size={14} />Add
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Notes — on its own line */}
+              {showNotesBtn && openFields.notes && (
+                <div className="jm-section cd-kv cd-fieldopen">
+                  <button type="button" className="k cd-kvhead" onClick={() => toggleField('notes')} aria-expanded="true">
+                    <Icon name="MessageSquare" size={12} />Notes
+                    <Icon name="Plus" size={13} className="cd-kvheadadd" />
+                  </button>
+                  {notes?.map(note => (
+                    <div key={note?.id} className="cd-note">
+                      <div className="cd-note-top">
+                        <span className="who">{note?.author}</span>
+                        <span className="when">{formatDate(note?.timestamp)}</span>
+                      </div>
+                      <p className="body">{note?.text}</p>
+                    </div>
+                  ))}
+                  {notes?.length === 0 && !canNotes && <p className="cd-text">No notes yet.</p>}
+                  {canNotes && (
+                    <div className="dsr-inlineadd">
+                      <input
+                        type="text"
+                        className="jm-input"
+                        placeholder="Add a note…"
+                        value={newNote}
+                        onChange={(e) => setNewNote(e?.target?.value)}
+                        onKeyDown={(e) => { if (e?.key === 'Enter') { e?.preventDefault(); handleAddNote(); } }}
+                      />
+                      <button className="jm-btn accent sm" onClick={handleAddNote} disabled={!newNote?.trim()}>Add</button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* ── Assignees ──
             Hidden when the To Do rows are up, which already carry this. */}
@@ -1070,56 +1170,6 @@ const CardDetailModal = ({
           </div>
         )}
 
-        <div className="jm-section cd-kv">
-          {canInteract ? (
-            <button type="button" className="k cd-kvhead" onClick={() => setShowLabelAdd(v => !v)} aria-expanded={showLabelAdd}>
-              <Icon name="Tag" size={12} />Labels
-              <Icon name="Plus" size={13} className="cd-kvheadadd" />
-            </button>
-          ) : (
-            <span className="k"><Icon name="Tag" size={12} />Labels</span>
-          )}
-          {editedLabels?.length > 0 && (
-            <div className="jm-pills" style={{ marginBottom: canInteract ? 10 : 0 }}>
-              {editedLabels?.map(label => (
-                <span key={label} className="jm-tag accent">
-                  {label}
-                  {canInteract && (
-                    <span
-                      role="button"
-                      tabIndex={-1}
-                      title="Remove label"
-                      onClick={() => handleRemoveLabel(label)}
-                      style={{ display: 'flex', cursor: 'pointer' }}
-                    >
-                      <Icon name="X" size={10} />
-                    </span>
-                  )}
-                </span>
-              ))}
-            </div>
-          )}
-          {/* Available whenever you can touch the job, not only inside edit
-              mode — the section said "No labels." and gave you no way to add
-              one, which is just a dead end with a heading. */}
-          {canInteract && showLabelAdd && (
-            <div className="dsr-inlineadd" style={{ marginTop: 0 }}>
-              <input
-                type="text"
-                className="jm-input"
-                placeholder="Add a label"
-                value={newLabel}
-                onChange={(e) => setNewLabel(e?.target?.value)}
-                onKeyDown={(e) => { if (e?.key === 'Enter') { e?.preventDefault(); handleAddLabel(); } }}
-              />
-              <button className="jm-btn accent sm" onClick={handleAddLabel}>
-                <Icon name="Plus" size={14} />
-                Add
-              </button>
-            </div>
-          )}
-        </div>
-
         {/* ── Steps, for anyone who does not get the row stack ──
             View-only readers and rotation jobs still need to see the steps;
             they just do not get the To Do rows above. The old checklist that
@@ -1146,45 +1196,6 @@ const CardDetailModal = ({
         )}
 
         <hr className="jm-rule" />
-
-        {/* ── Notes ── */}
-        <div className="jm-section cd-kv">
-          {modalMode === 'FULL' && canAddNotes ? (
-            <button type="button" className="k cd-kvhead" onClick={() => setShowNoteAdd(v => !v)} aria-expanded={showNoteAdd}>
-              <Icon name="MessageSquare" size={12} />Notes
-              <Icon name="Plus" size={13} className="cd-kvheadadd" />
-            </button>
-          ) : (
-            <span className="k"><Icon name="MessageSquare" size={12} />Notes</span>
-          )}
-          {notes?.map(note => (
-            <div key={note?.id} className="cd-note">
-              <div className="cd-note-top">
-                <span className="who">{note?.author}</span>
-                <span className="when">{formatDate(note?.timestamp)}</span>
-              </div>
-              <p className="body">{note?.text}</p>
-            </div>
-          ))}
-          {modalMode === 'FULL' && canAddNotes && showNoteAdd && (
-            <div className="dsr-inlineadd">
-              <input
-                type="text"
-                className="jm-input"
-                placeholder="Add a note…"
-                value={newNote}
-                onChange={(e) => setNewNote(e?.target?.value)}
-                onKeyDown={(e) => { if (e?.key === 'Enter') { e?.preventDefault(); handleAddNote(); } }}
-              />
-              <button className="jm-btn accent sm" onClick={handleAddNote} disabled={!newNote?.trim()}>
-                Add
-              </button>
-            </div>
-          )}
-          {modalMode === 'VIEW_ONLY' && notes?.length === 0 && (
-            <p className="cd-text">No notes yet.</p>
-          )}
-        </div>
 
         {/* ── Job metadata ──
             At the bottom: it is reference, not something you set. Collapsed
