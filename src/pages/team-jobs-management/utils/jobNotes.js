@@ -68,6 +68,18 @@ export const addJobNote = async ({ job, tenantId, text, userId, userName }) => {
 };
 
 /**
+ * Delete a comment. RLS only lets the author (or a COMMAND-tier member) remove
+ * it, so a non-author's delete is refused by the database even if the × showed.
+ */
+export const deleteJobNote = async ({ note, tenantId }) => {
+  if (!note?.id || !tenantId) return;
+  await outbox.submit({
+    key: noteKey(note.id), table: 'job_notes', type: 'delete',
+    match: { id: note.id }, label: 'A job note',
+  });
+};
+
+/**
  * Merge server notes with notes still held on the local card (written before
  * this table existed, or on a job that only exists locally). Dedupe by id.
  */

@@ -16,7 +16,7 @@ import { useRole } from '../../../contexts/RoleContext';
 import { hasCommandAccess, hasChiefAccess, hasHODAccess, loadUsers } from '../../../utils/authStorage';
 import { format } from 'date-fns';
 import { canPerformAction, getDisabledTooltip } from '../utils/tierPermissions';
-import { loadJobNotes, addJobNote, mergeNotes, jobHasServerNotes } from '../utils/jobNotes';
+import { loadJobNotes, addJobNote, deleteJobNote, mergeNotes, jobHasServerNotes } from '../utils/jobNotes';
 
 const isUUIDish = (v) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i?.test(String(v || ''));
@@ -387,6 +387,25 @@ const CardDetailModal = ({
     setNewNote('');
   };
 
+  // A comment can only be removed by whoever left it (the × only shows to the
+  // author; RLS enforces it server-side too).
+  const handleDeleteNote = async (note) => {
+    if (!note?.id) return;
+    const prev = notes;
+    const next = notes?.filter(n => n?.id !== note?.id);
+    setNotes(next);
+    if (jobHasServerNotes(card) && activeTenantId) {
+      try {
+        await deleteJobNote({ note, tenantId: activeTenantId });
+      } catch (err) {
+        console.error('[CardDetailModal] delete note failed:', err);
+        setNotes(prev);
+      }
+    } else {
+      onUpdate(card?.id, { notes: next });
+    }
+  };
+
   const handleExportAudit = () => {
     const csv = exportAuditTrailCSV(card);
     const blob = new Blob([csv], { type: 'text/csv' });
@@ -577,6 +596,41 @@ const CardDetailModal = ({
               {modalMode === 'VIEW_ONLY' && <span className="jm-tag">View only</span>}
             </div>
           )}
+          {/* ── Description ── directly under the title, above the header rule.
+              Click the word and it becomes a plain type line in place. */}
+          <div className="cd-descfirst">
+            {editingDetail ? (
+              <textarea
+                autoFocus
+                className="cd-descline"
+                rows={1}
+                placeholder="What the crew will need to know…"
+                defaultValue={card?.description || ''}
+                ref={autoGrow}
+                onInput={(e) => autoGrow(e?.target)}
+                onBlur={(e) => {
+                  const v = e?.target?.value;
+                  setEditingDetail(false);
+                  if (v !== (card?.description || '')) onUpdate(card?.id, { description: v || null });
+                }}
+                onKeyDown={(e) => { if (e?.key === 'Escape') setEditingDetail(false); }}
+              />
+            ) : card?.description ? (
+              <p
+                className={`cd-descline filled${canEditCoreFields ? ' editable' : ''}`}
+                role={canEditCoreFields ? 'button' : undefined}
+                tabIndex={canEditCoreFields ? 0 : undefined}
+                onClick={canEditCoreFields ? () => setEditingDetail(true) : undefined}
+                onKeyDown={canEditCoreFields ? (e) => { if (e?.key === 'Enter') { e?.preventDefault(); setEditingDetail(true); } } : undefined}
+              >
+                {card?.description}
+              </p>
+            ) : canEditCoreFields ? (
+              <button type="button" className="cd-descline ghost" onClick={() => setEditingDetail(true)}>
+                <Icon name="AlignLeft" size={13} />Description
+              </button>
+            ) : null}
+          </div>
         </div>
         <div className="cd-headactions">
           {/* No edit-mode pencil: every field edits in place (title, due, assign,
@@ -604,43 +658,6 @@ const CardDetailModal = ({
       </div>
 
       <div className="jm-body">
-        {/* ── Description ──
-            Directly under the title, above the rows. Click the word and it
-            becomes a plain type line in place — the word goes, no box. */}
-        <div className="cd-descfirst">
-          {editingDetail ? (
-            <textarea
-              autoFocus
-              className="cd-descline"
-              rows={1}
-              placeholder="What the crew will need to know…"
-              defaultValue={card?.description || ''}
-              ref={autoGrow}
-              onInput={(e) => autoGrow(e?.target)}
-              onBlur={(e) => {
-                const v = e?.target?.value;
-                setEditingDetail(false);
-                if (v !== (card?.description || '')) onUpdate(card?.id, { description: v || null });
-              }}
-              onKeyDown={(e) => { if (e?.key === 'Escape') setEditingDetail(false); }}
-            />
-          ) : card?.description ? (
-            <p
-              className={`cd-descline filled${canEditCoreFields ? ' editable' : ''}`}
-              role={canEditCoreFields ? 'button' : undefined}
-              tabIndex={canEditCoreFields ? 0 : undefined}
-              onClick={canEditCoreFields ? () => setEditingDetail(true) : undefined}
-              onKeyDown={canEditCoreFields ? (e) => { if (e?.key === 'Enter') { e?.preventDefault(); setEditingDetail(true); } } : undefined}
-            >
-              {card?.description}
-            </p>
-          ) : canEditCoreFields ? (
-            <button type="button" className="cd-descline ghost" onClick={() => setEditingDetail(true)}>
-              <Icon name="AlignLeft" size={13} />Description
-            </button>
-          ) : null}
-        </div>
-
         {/* ── The extras, as To Do lays them out ──
             One row per thing you can set, each opening in place. A row that
             is set reads its value back and carries a clear; a row that is not
@@ -891,11 +908,10 @@ const CardDetailModal = ({
           </>
         )}
 
-        {/* ── Department · Linked to · Labels · Notes ──
-            A row of buttons; click one and it drops onto its own line. Every
-            field edits on a plain type line — no boxes, no chips, no separate
-            Add button. Department is creator-set (command / chief / HOD change
-            it from a dropdown, never chips). */}
+        {/* ── Department · Linked to · Labels · Comments ──
+            One row of buttons; click one and it drops onto its own line. The
+            field's word IS the type line — no duplicate heading, no boxed
+            input, no separate Add button, no chips. */}
         {(() => {
           const canLabels = canInteract;
           const canNotes = modalMode === 'FULL' && canAddNotes;
@@ -907,59 +923,64 @@ const CardDetailModal = ({
               <div className="cd-fieldbar">
                 {!openFields.department && (
                   <button type="button" className="cd-fieldbtn" onClick={() => toggleField('department')}>
-                    <Icon name="Building2" size={13} />Department
+                    <Icon name="Building2" size={12} />Department
                   </button>
                 )}
                 {!openFields.linked && (
                   <button type="button" className="cd-fieldbtn" onClick={() => toggleField('linked')}>
-                    <Icon name="Link2" size={13} />Linked to
+                    <Icon name="Link2" size={12} />Linked to
                   </button>
                 )}
                 {showLabelsBtn && !openFields.labels && (
                   <button type="button" className="cd-fieldbtn" onClick={() => toggleField('labels')}>
-                    <Icon name="Tag" size={13} />Labels
+                    <Icon name="Tag" size={12} />Labels
                     {editedLabels?.length > 0 && <span className="cd-fieldcount">{editedLabels.length}</span>}
                   </button>
                 )}
                 {showNotesBtn && !openFields.notes && (
                   <button type="button" className="cd-fieldbtn" onClick={() => toggleField('notes')}>
-                    <Icon name="MessageSquare" size={13} />Notes
+                    <Icon name="MessageSquare" size={12} />Comments
                     {notes?.length > 0 && <span className="cd-fieldcount">{notes.length}</span>}
                   </button>
                 )}
               </div>
 
-              {/* Department — a plain dropdown to change it, never chips */}
+              {/* Department — change from a clean dropdown, never chips */}
               {openFields.department && (
                 <div className="cd-fieldopen">
-                  <button type="button" className="cd-fieldhead" onClick={() => toggleField('department')}>
-                    <Icon name="Building2" size={12} />Department
-                    <Icon name="X" size={13} className="cd-fieldx" />
-                  </button>
-                  {canEditDept ? (
-                    <select
-                      className="cd-fieldselect"
-                      value={card?.department_id || card?.department || ''}
-                      onChange={(e) => onUpdate(card?.id, { department: e?.target?.value })}
-                    >
-                      {!deptName && <option value="">Set department…</option>}
-                      {(departments || []).filter(d => d?.id && d?.name).map(d => (
-                        <option key={d.id} value={d.id}>{d.name}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <p className="cd-fieldval">{deptName || 'No department'}</p>
-                  )}
+                  <div className="cd-fieldlead">
+                    <Icon name="Building2" size={13} className="cd-fieldleadico" />
+                    {canEditDept ? (
+                      <select
+                        className="cd-fieldselect"
+                        value={card?.department_id || card?.department || ''}
+                        onChange={(e) => onUpdate(card?.id, { department: e?.target?.value })}
+                      >
+                        {!deptName && <option value="">Set department…</option>}
+                        {(departments || []).filter(d => d?.id && d?.name).map(d => (
+                          <option key={d.id} value={d.id}>{d.name}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span className="cd-fieldval">{deptName || 'No department'}</span>
+                    )}
+                    <button type="button" className="cd-fieldx" title="Close" onClick={() => toggleField('department')}>
+                      <Icon name="X" size={14} />
+                    </button>
+                  </div>
                 </div>
               )}
 
-              {/* Linked to — the stock & equipment this job uses / references */}
+              {/* Linked to */}
               {openFields.linked && (
                 <div className="cd-fieldopen">
-                  <button type="button" className="cd-fieldhead" onClick={() => toggleField('linked')}>
-                    <Icon name="Link2" size={12} />Linked to
-                    <Icon name="X" size={13} className="cd-fieldx" />
-                  </button>
+                  <div className="cd-fieldlead">
+                    <Icon name="Link2" size={13} className="cd-fieldleadico" />
+                    <span className="cd-fieldlabel">Linked to</span>
+                    <button type="button" className="cd-fieldx" title="Close" onClick={() => toggleField('linked')}>
+                      <Icon name="X" size={14} />
+                    </button>
+                  </div>
                   <JobLinksPanel
                     job={card}
                     activeTenantId={activeTenantId}
@@ -970,13 +991,27 @@ const CardDetailModal = ({
                 </div>
               )}
 
-              {/* Labels — existing ones as quiet tokens, add on a type line */}
+              {/* Labels — the word is the type line; tokens below */}
               {showLabelsBtn && openFields.labels && (
                 <div className="cd-fieldopen">
-                  <button type="button" className="cd-fieldhead" onClick={() => toggleField('labels')}>
-                    <Icon name="Tag" size={12} />Labels
-                    <Icon name="X" size={13} className="cd-fieldx" />
-                  </button>
+                  <div className="cd-fieldlead">
+                    <Icon name="Tag" size={13} className="cd-fieldleadico" />
+                    {canLabels ? (
+                      <input
+                        className="cd-fieldinput"
+                        type="text"
+                        placeholder="Add a label"
+                        value={newLabel}
+                        onChange={(e) => setNewLabel(e?.target?.value)}
+                        onKeyDown={(e) => { if (e?.key === 'Enter') { e?.preventDefault(); handleAddLabel(); } }}
+                      />
+                    ) : (
+                      <span className="cd-fieldlabel">Labels</span>
+                    )}
+                    <button type="button" className="cd-fieldx" title="Close" onClick={() => toggleField('labels')}>
+                      <Icon name="X" size={14} />
+                    </button>
+                  </div>
                   {editedLabels?.length > 0 && (
                     <div className="cd-labels">
                       {editedLabels?.map(label => (
@@ -992,50 +1027,49 @@ const CardDetailModal = ({
                       ))}
                     </div>
                   )}
-                  {canLabels && (
-                    <div className="cd-typeline">
-                      <Icon name="Tag" size={13} />
-                      <input
-                        type="text"
-                        placeholder="Add a label"
-                        value={newLabel}
-                        onChange={(e) => setNewLabel(e?.target?.value)}
-                        onKeyDown={(e) => { if (e?.key === 'Enter') { e?.preventDefault(); handleAddLabel(); } }}
-                      />
-                    </div>
-                  )}
                 </div>
               )}
 
-              {/* Notes — the thread, then a type line to add one */}
+              {/* Comments — the word is the type line; thread below, each
+                  comment showing who left it and a × only its author sees. */}
               {showNotesBtn && openFields.notes && (
                 <div className="cd-fieldopen">
-                  <button type="button" className="cd-fieldhead" onClick={() => toggleField('notes')}>
-                    <Icon name="MessageSquare" size={12} />Notes
-                    <Icon name="X" size={13} className="cd-fieldx" />
-                  </button>
-                  {notes?.map(note => (
-                    <div key={note?.id} className="cd-note">
-                      <div className="cd-note-top">
-                        <span className="who">{note?.author}</span>
-                        <span className="when">{formatDate(note?.timestamp)}</span>
-                      </div>
-                      <p className="body">{note?.text}</p>
-                    </div>
-                  ))}
-                  {notes?.length === 0 && !canNotes && <p className="cd-text">No notes yet.</p>}
-                  {canNotes && (
-                    <div className="cd-typeline">
-                      <Icon name="MessageSquare" size={13} />
+                  <div className="cd-fieldlead">
+                    <Icon name="MessageSquare" size={13} className="cd-fieldleadico" />
+                    {canNotes ? (
                       <input
+                        className="cd-fieldinput"
                         type="text"
-                        placeholder="Add a note…"
+                        placeholder="Add a comment"
                         value={newNote}
                         onChange={(e) => setNewNote(e?.target?.value)}
                         onKeyDown={(e) => { if (e?.key === 'Enter') { e?.preventDefault(); handleAddNote(); } }}
                       />
-                    </div>
-                  )}
+                    ) : (
+                      <span className="cd-fieldlabel">Comments</span>
+                    )}
+                    <button type="button" className="cd-fieldx" title="Close" onClick={() => toggleField('notes')}>
+                      <Icon name="X" size={14} />
+                    </button>
+                  </div>
+                  {notes?.map(note => {
+                    const mine = note?.authorId && currentUser?.id && String(note.authorId) === String(currentUser.id);
+                    return (
+                      <div key={note?.id} className="cd-note">
+                        <div className="cd-note-top">
+                          <span className="who">{note?.author}</span>
+                          <span className="when">{formatDate(note?.timestamp)}</span>
+                          {mine && (
+                            <button type="button" className="cd-note-x" title="Delete your comment" onClick={() => handleDeleteNote(note)}>
+                              <Icon name="X" size={12} />
+                            </button>
+                          )}
+                        </div>
+                        <p className="body">{note?.text}</p>
+                      </div>
+                    );
+                  })}
+                  {notes?.length === 0 && !canNotes && <p className="cd-text">No comments yet.</p>}
                 </div>
               )}
             </div>
