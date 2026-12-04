@@ -1,4 +1,5 @@
-// Notes on a job, shared the way the job is (public.job_notes).
+// Notes on a job, shared the way the job is (public.job_notes: the same table
+// the Edit Job modal writes comments to, so both show up on the card).
 //
 // These used to live only on the card in React state and localStorage, so a
 // note vanished on refresh and never reached the assignee. Writes go through
@@ -20,9 +21,9 @@ export const jobHasServerNotes = (job) => isUuid(jobIdOf(job)) && !String(job?.i
 
 const toNote = (r) => ({
   id: r?.id,
-  text: r?.text || '',
-  author: r?.author_name || 'Unknown',
-  authorId: r?.author_id || null,
+  text: r?.note || '',
+  author: r?.author_name || 'Crew member',
+  authorId: r?.created_by || null,
   timestamp: r?.created_at || null,
 });
 
@@ -33,7 +34,7 @@ export const loadJobNotes = async ({ job, tenantId }) => {
 
   const { data, error } = await supabase
     ?.from('job_notes')
-    ?.select('id, text, author_id, author_name, created_at')
+    ?.select('id, note, created_by, author_name, created_at')
     ?.eq('job_id', jobId)
     ?.eq('tenant_id', tenantId)
     ?.order('created_at', { ascending: true });
@@ -46,17 +47,21 @@ export const addJobNote = async ({ job, tenantId, text, userId, userName }) => {
   const clean = String(text || '')?.trim();
   if (!jobHasServerNotes(job) || !tenantId || !clean) return null;
 
+  // RLS requires created_by = auth.uid(); take it from the session (cached on
+  // the device, so this works offline) rather than trusting the app's user object.
+  const { data: sessionData } = (await supabase?.auth?.getSession()) || {};
+  const authorId = sessionData?.session?.user?.id || userId || null;
+
   const id = newId();
   const nowIso = new Date()?.toISOString();
   const row = {
     id,
     tenant_id: tenantId,
     job_id: jobId,
-    text: clean,
-    author_id: userId || null,
+    note: clean,
+    created_by: authorId,
     author_name: userName || null,
     created_at: nowIso,
-    updated_at: nowIso,
   };
   await outbox.submit({ key: noteKey(id), table: 'job_notes', type: 'insert', row, match: { id }, label: 'A job note' });
   return toNote(row);
