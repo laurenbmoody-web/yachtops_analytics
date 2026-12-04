@@ -1663,23 +1663,14 @@ textarea.cd-descline::placeholder { color: #AEB4C2; }
   font: 500 10.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #AEB4C2;
   font-variant-numeric: tabular-nums;
 }
-/* Added labels as an outlined tag — a tag outline + hole, terracotta on white,
-   not a block of colour. (Final style pending the options mock.) */
-.cd-labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; }
+/* Added labels: just the tag icon and the word — no box, like the label icon. */
+.cd-labels { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 2px; }
 .cd-labeltok {
-  position: relative;
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px 11px 3px 18px; color: #C65A1A; background: #FFFFFF;
-  border: 1px solid rgba(198, 90, 26, 0.5); border-radius: 5px;
-  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif;
+  display: inline-flex; align-items: center; gap: 5px; color: #C65A1A;
+  font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif;
 }
-/* the tag hole */
-.cd-labeltok::before {
-  content: ''; position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
-  width: 4px; height: 4px; border-radius: 999px;
-  border: 1px solid rgba(198, 90, 26, 0.6); background: #FFFFFF;
-}
-.cd-labeltokx { display: inline-flex; cursor: pointer; color: #C9A692; }
+.cd-labelico { color: #C65A1A; flex: none; }
+.cd-labeltokx { display: inline-flex; cursor: pointer; color: #C9A692; margin-left: 1px; }
 .cd-labeltokx:hover { color: #C0453C; }
 /* A type line: an icon and a borderless input — what Labels / Notes add on. */
 .cd-typeline {
