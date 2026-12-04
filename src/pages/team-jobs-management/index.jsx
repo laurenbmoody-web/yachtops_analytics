@@ -611,62 +611,74 @@ const TeamJobsManagement = () => {
   }, [activeTenantId, authUser?.id, currentUser?.id]);
 
   // ── Set default department selection once departments + tier are known ──
+  //
+  // The default is applied ONCE. After that the picker is the user's to drive —
+  // we don't yank a COMMAND user off "All" (or another team) just because the
+  // departments list refreshed.
+  //
+  // COMMAND no longer opens on the all-departments mega-view: eight teams'
+  // worth of columns on one screen is noise, not an overview. A command user
+  // who sits in a department lands on that department (+ their private boards),
+  // exactly like everyone else, and can still switch to All or another team
+  // from the picker. Only a command user with NO home department falls back to
+  // All, because there is nowhere narrower to land them.
+  const deptDefaultApplied = useRef(false);
   useEffect(() => {
     if (!effectiveTier) return;
 
-    if (isCommand(effectiveTier)) {
-      setDepartmentFilter({ id: 'ALL', label: 'All' });
-    } else {
-      // CHIEF, HOD, CREW, VIEW_ONLY: default to own department
-      // Set immediately from userDepartmentId without waiting for departments list
-      if (userDepartmentId) {
-        // Try to find the department name from the loaded list first
+    // Already defaulted — leave the user's current selection alone. The one
+    // thing we still do is fill in the real department name if we defaulted to
+    // a placeholder before the departments list had loaded.
+    if (deptDefaultApplied.current) {
+      if (userDepartmentId && departments?.length > 0) {
         const ownDept = departments?.find(d => d?.id === userDepartmentId);
         if (ownDept) {
-          setDepartmentFilter(prev => {
-            // Only update if not already set to this department (avoid resetting user selection)
-            if (prev?.id === ownDept?.id) return prev;
-            return { id: ownDept?.id, label: ownDept?.name };
-          });
-        } else {
-          // Departments not loaded yet or user's dept not in list — set filter using just the ID
-          // This ensures _isOwnDeptView = true immediately so CHIEF sees Create Job + boards
-          setDepartmentFilter(prev => {
-            if (prev?.id === userDepartmentId) return prev;
-            return { id: userDepartmentId, label: 'My Department' };
-          });
-          // Fetch the department name directly to update the label
-          if (activeTenantId) {
-            supabase
-              ?.from('departments')
-              ?.select('id, name')
-              ?.eq('id', userDepartmentId)
-              ?.single()
-              ?.then(({ data, error }) => {
-                if (!error && data) {
-                  setDepartmentFilter(prev => {
-                    if (prev?.id === data?.id) return { id: data?.id, label: data?.name };
-                    return prev;
-                  });
-                  // Also add to departments list if not present
-                  setDepartments(prev => {
-                    if (!prev?.find(d => d?.id === data?.id)) {
-                      return [...(prev || []), data];
-                    }
-                    return prev;
-                  });
-                }
-              });
-          }
+          setDepartmentFilter(prev =>
+            (prev?.id === userDepartmentId && prev?.label !== ownDept?.name)
+              ? { id: userDepartmentId, label: ownDept?.name }
+              : prev
+          );
         }
-      } else if (departments?.length > 0) {
-        console.warn('[TeamJobs] myTenantMember.department_id is null, falling back to first department');
-        setDepartmentFilter(prev => {
-          if (prev?.id === departments?.[0]?.id) return prev;
-          return { id: departments?.[0]?.id, label: departments?.[0]?.name };
-        });
       }
+      return;
     }
+
+    if (userDepartmentId) {
+      // Land on the user's own department — COMMAND included.
+      const ownDept = departments?.find(d => d?.id === userDepartmentId);
+      deptDefaultApplied.current = true;
+      setDepartmentFilter({ id: userDepartmentId, label: ownDept?.name || 'My Department' });
+      // Departments not loaded yet or user's dept not in list — fetch the name
+      // directly to replace the placeholder label.
+      if (!ownDept && activeTenantId) {
+        supabase
+          ?.from('departments')
+          ?.select('id, name')
+          ?.eq('id', userDepartmentId)
+          ?.single()
+          ?.then(({ data, error }) => {
+            if (!error && data) {
+              setDepartmentFilter(prev =>
+                prev?.id === data?.id ? { id: data?.id, label: data?.name } : prev
+              );
+              setDepartments(prev =>
+                prev?.find(d => d?.id === data?.id) ? prev : [...(prev || []), data]
+              );
+            }
+          });
+      }
+    } else if (isCommand(effectiveTier)) {
+      // Command with no home department — the all-departments view is the only
+      // sensible landing place.
+      deptDefaultApplied.current = true;
+      setDepartmentFilter({ id: 'ALL', label: 'All' });
+    } else if (departments?.length > 0) {
+      console.warn('[TeamJobs] myTenantMember.department_id is null, falling back to first department');
+      deptDefaultApplied.current = true;
+      setDepartmentFilter({ id: departments?.[0]?.id, label: departments?.[0]?.name });
+    }
+    // else: nothing to set yet (no dept, not command, departments not loaded) —
+    // ref stays false so the next run (when departments arrive) tries again.
   }, [effectiveTier, departments, userDepartmentId, activeTenantId]);
 
   // ── Fetch departments on mount / tenant change ──
@@ -2168,13 +2180,10 @@ const TeamJobsManagement = () => {
     if (!dueDate) return true;
     // Only show if due today or overdue (applies to ALL jobs including rotation)
     if (dueDate > todayLocal) return false;
-    // Resolve department id — support both snake_case and camelCase
-    const itemDeptId =
-      item?.department_id ??
-      item?.departmentId ??
-      null;
-    // Include if dept matches OR if item has no dept (unassigned dept jobs still belong to user)
-    if (itemDeptId && itemDeptId !== userDepartmentId) return false;
+    // My jobs spans EVERY department, not just your own. A job is on your list
+    // because it is assigned to you — whoever's team issued it. This is what
+    // lets a job another team sends you land on your own My jobs rather than
+    // hiding in a department you never look at.
     return true;
   });
 
@@ -3149,7 +3158,7 @@ const TeamJobsManagement = () => {
                 <div className="tj-col-head">
                   <div style={{ minWidth: 0 }}>
                     <h2 className="tj-col-title">{isViewingOwnDept ? 'My jobs' : 'Open jobs'}</h2>
-                    <p className="tj-col-sub">{departmentFilter?.label}</p>
+                    <p className="tj-col-sub">{isViewingOwnDept ? 'Everything assigned to you' : departmentFilter?.label}</p>
                   </div>
                   <span className="tj-col-count">
                     {splitByDay(
@@ -3383,6 +3392,53 @@ const TeamJobsManagement = () => {
                   })() : null}
                 </DragOverlay>
               </DndContext>
+              {/* Your private boards follow you onto whatever team view you are
+                  on — they are yours, so they stay one glance away rather than
+                  living only in the All view. Deduped against the team boards
+                  above so a private board that also sits in this department's
+                  order is not drawn twice. */}
+              {myPersonalBoards
+                ?.filter(board => !orderedBoards?.some(o => o?.id === board?.id))
+                ?.map(board => {
+                  const boardItems = getBoardItems(board?.id);
+                  const boardOpen = boardItems?.filter(i => i?.status !== 'completed')?.length;
+                  return (
+                    <div className={colClass(`board:${board?.id}`)} key={board?.id}>
+                      <div className="tj-col-head">
+                        <div style={{ minWidth: 0 }}>
+                          <h2 className="tj-col-title">{board?.name}</h2>
+                          <p className="tj-col-sub">
+                            <Icon name="Lock" size={10} /> Just you
+                          </p>
+                        </div>
+                        <span className="tj-col-count">{boardOpen} open</span>
+                        <button type="button" className="tj-col-focus" title="Open this board on its own"
+                          onClick={() => focusBoard(`board:${board?.id}`)}>
+                          <Icon name="Maximize2" size={13} />
+                        </button>
+                      </div>
+                      <div className="tj-col-body">
+                        {jobsLoading ? (
+                          renderColumnLoading()
+                        ) : boardItems?.length === 0 ? (
+                          renderColumnEmpty('Lock', 'Nothing on this list',
+                            hasToolbarQuery
+                              ? 'No jobs match your search or filters.'
+                              : 'Yours alone — add the first thing below.')
+                        ) : (
+                          renderColumnItems(boardItems)
+                        )}
+                      </div>
+                      <div className="tj-col-foot">
+                        <QuickAddJobInput
+                          target={{ boardId: board?.id }}
+                          onAdd={handleQuickAddJob}
+                          placeholder={`Add to ${board?.name}…`}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               {/* New Board Card — only when canCreateBoard */}
               {_canCreateBoard && (
                 <button onClick={() => setShowCreateBoard(true)} className="tj-newboard">
