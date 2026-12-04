@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { dateLocale } from '../../../utils/dateFormat';
 import Icon from '../../../components/AppIcon';
 import DateInput from '../../../components/ui/DateInput';
@@ -74,11 +74,16 @@ const CardDetailModal = ({
   const [editedPriority, setEditedPriority] = useState(card?.priority || 'medium');
   const [editedLabels, setEditedLabels] = useState(card?.labels || []);
   const [newLabel, setNewLabel] = useState('');
-  // Department, Labels and Notes sit as a row of buttons; clicking one drops it
-  // onto its own line with its detail. Closed by default (their values also
-  // live in Job metadata), with a count on the button so nothing is hidden.
-  const [openFields, setOpenFields] = useState({ department: false, labels: false, notes: false });
+  // Department, Linked to, Labels and Notes sit as a row of buttons; clicking
+  // one drops it onto its own line with its detail. Closed by default (their
+  // values also live in Job metadata), with a count on the button so nothing
+  // is hidden.
+  const [openFields, setOpenFields] = useState({ department: false, linked: false, labels: false, notes: false });
   const toggleField = (k) => setOpenFields(s => ({ ...s, [k]: !s?.[k] }));
+  // Steps now collapse like the other rows; JobSteps reports its count up for
+  // the collapsed read-out and hands back a clear-all for the row's ×.
+  const [stepSummary, setStepSummary] = useState({ total: 0, done: 0 });
+  const stepsClearRef = useRef(null);
   const [checklist, setChecklist] = useState(card?.checklist || []);
   const [newChecklistItem, setNewChecklistItem] = useState('');
   const [notes, setNotes] = useState(card?.notes || []);
@@ -109,7 +114,6 @@ const CardDetailModal = ({
   const [editingDetail, setEditingDetail] = useState(false);
   // Click-to-rename, so the title doesn't need the full edit form either.
   const [editingTitle, setEditingTitle] = useState(false);
-  const [editingDept, setEditingDept] = useState(false);
   
   const { userRole } = useRole();
 
@@ -600,36 +604,14 @@ const CardDetailModal = ({
       </div>
 
       <div className="jm-body">
-        {/* ── What the job is ──
-            Description leads, directly under the title. The word itself is the
-            control — click it to add or edit, the way Labels and Notes work —
-            so there is no empty box and no rule line boxing it off. */}
-        <div className="jm-section cd-kv cd-descfirst">
-          {showQuickActions ? (
-            <button
-              type="button"
-              className="k cd-kvhead"
-              onClick={() => setEditingDetail(v => !v)}
-              aria-expanded={editingDetail}
-            >
-              <Icon name="AlignLeft" size={12} />Description
-              <Icon name="Plus" size={13} className="cd-kvheadadd" />
-            </button>
-          ) : (
-            <span className="k"><Icon name="AlignLeft" size={12} />Description</span>
-          )}
-          {editMode && canEditCoreFields ? (
-            <textarea
-              className="jm-textarea"
-              rows={3}
-              placeholder="Add a description…"
-              value={editedDescription}
-              onChange={(e) => setEditedDescription(e?.target?.value)}
-            />
-          ) : editingDetail ? (
+        {/* ── Description ──
+            Directly under the title, above the rows. Click the word and it
+            becomes a plain type line in place — the word goes, no box. */}
+        <div className="cd-descfirst">
+          {editingDetail ? (
             <textarea
               autoFocus
-              className="jm-textarea cd-detailarea"
+              className="cd-descline"
               rows={1}
               placeholder="What the crew will need to know…"
               defaultValue={card?.description || ''}
@@ -644,20 +626,19 @@ const CardDetailModal = ({
             />
           ) : card?.description ? (
             <p
-              className={`cd-text${showQuickActions ? ' cd-detailedit' : ''}`}
-              role={showQuickActions ? 'button' : undefined}
-              tabIndex={showQuickActions ? 0 : undefined}
-              onClick={showQuickActions ? () => setEditingDetail(true) : undefined}
-              onKeyDown={showQuickActions ? (e) => { if (e?.key === 'Enter' || e?.key === ' ') { e?.preventDefault(); setEditingDetail(true); } } : undefined}
+              className={`cd-descline filled${canEditCoreFields ? ' editable' : ''}`}
+              role={canEditCoreFields ? 'button' : undefined}
+              tabIndex={canEditCoreFields ? 0 : undefined}
+              onClick={canEditCoreFields ? () => setEditingDetail(true) : undefined}
+              onKeyDown={canEditCoreFields ? (e) => { if (e?.key === 'Enter') { e?.preventDefault(); setEditingDetail(true); } } : undefined}
             >
               {card?.description}
             </p>
-          ) : !showQuickActions ? (
-            <p className="cd-text">No description.</p>
+          ) : canEditCoreFields ? (
+            <button type="button" className="cd-descline ghost" onClick={() => setEditingDetail(true)}>
+              <Icon name="AlignLeft" size={13} />Description
+            </button>
           ) : null}
-          {editMode && !canEditCoreFields && (
-            <p className="jm-hint">{getDisabledTooltip(currentUser, 'editCoreFields')}</p>
-          )}
         </div>
 
         {/* ── The extras, as To Do lays them out ──
@@ -667,18 +648,42 @@ const CardDetailModal = ({
             one tap to change, and nothing hidden behind an edit mode. */}
         {showQuickActions && (
           <div className="cd-rows">
-            {/* Steps first, because breaking a job down is the thing you do
-                right after typing its title. */}
-            <div className="cd-row block">
+            {/* Steps — collapsible like the rows below it, with a clear-all ×
+                when it holds any. Reads back "2 of 3 done" when closed. */}
+            <button
+              type="button"
+              className={`cd-row${openQuick === 'steps' ? ' open' : ''}${stepSummary.total > 0 ? ' set' : ''}`}
+              onClick={() => setOpenQuick(openQuick === 'steps' ? null : 'steps')}
+            >
               <span className="cd-rowico"><Icon name="ListChecks" size={15} /></span>
-              <div className="cd-rowbody">
-                <JobSteps
-                  job={card}
-                  activeTenantId={activeTenantId}
-                  currentUserId={currentUser?.id}
-                  canInteract={canInteract}
-                />
-              </div>
+              <span className="cd-rowlabel">
+                {stepSummary.total > 0 ? `Steps · ${stepSummary.done} of ${stepSummary.total} done` : 'Steps'}
+              </span>
+              {stepSummary.total > 0 && canInteract && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  className="cd-rowclear"
+                  title="Clear all steps"
+                  onClick={(e) => { e?.stopPropagation(); stepsClearRef.current?.(); }}
+                  onKeyDown={(e) => { if (e?.key === 'Enter') { e?.stopPropagation(); stepsClearRef.current?.(); } }}
+                >
+                  <Icon name="X" size={14} />
+                </span>
+              )}
+              <Icon name="ChevronDown" size={15} className="cd-rowchev" />
+            </button>
+            {/* JobSteps stays mounted even when collapsed so it keeps reporting
+                its count; the panel only shows the list + add line when open. */}
+            <div className={`cd-rowpanel cd-stepspanel${openQuick === 'steps' ? '' : ' is-collapsed'}`}>
+              <JobSteps
+                job={card}
+                activeTenantId={activeTenantId}
+                currentUserId={currentUser?.id}
+                canInteract={canInteract}
+                onStateChange={(s) => setStepSummary(prev => (prev.total === s.total && prev.done === s.done) ? prev : s)}
+                clearRef={stepsClearRef}
+              />
             </div>
 
             {/* Due date */}
@@ -886,38 +891,28 @@ const CardDetailModal = ({
           </>
         )}
 
-        {/* ── What this job is about ──
-            The stock it uses and the equipment it services. A quantity here is
-            deducted when the job is completed, so it sits above the metadata,
-            in the part of the card someone actually reads. */}
-        <JobLinksPanel
-          job={card}
-          activeTenantId={activeTenantId}
-          currentUserId={currentUser?.id}
-          canInteract={canInteract}
-        />
-        <hr className="jm-rule" />
-
-        {/* Plain sections, not collapsible rows. These are mostly short and
-            mostly read-only; giving each one a chevron added lines and
-            furniture to a pane whose whole job is to be glanceable. The rows
-            above are the things you SET — this is what the job already is. */}
-        {/* ── Department · Labels · Notes ──
-            A row of buttons; click one and it drops onto its own line with its
-            detail. Department is set from the creator (only command / chief /
-            HOD can change it); a count on the Labels / Notes buttons keeps
-            their content from being hidden. */}
+        {/* ── Department · Linked to · Labels · Notes ──
+            A row of buttons; click one and it drops onto its own line. Every
+            field edits on a plain type line — no boxes, no chips, no separate
+            Add button. Department is creator-set (command / chief / HOD change
+            it from a dropdown, never chips). */}
         {(() => {
           const canLabels = canInteract;
           const canNotes = modalMode === 'FULL' && canAddNotes;
           const showLabelsBtn = canLabels || editedLabels?.length > 0;
           const showNotesBtn = canNotes || notes?.length > 0;
+          const deptName = getDepartmentName(card?.department) || getDepartmentName(card?.department_id);
           return (
             <div className="cd-fields">
               <div className="cd-fieldbar">
                 {!openFields.department && (
                   <button type="button" className="cd-fieldbtn" onClick={() => toggleField('department')}>
                     <Icon name="Building2" size={13} />Department
+                  </button>
+                )}
+                {!openFields.linked && (
+                  <button type="button" className="cd-fieldbtn" onClick={() => toggleField('linked')}>
+                    <Icon name="Link2" size={13} />Linked to
                   </button>
                 )}
                 {showLabelsBtn && !openFields.labels && (
@@ -934,63 +929,62 @@ const CardDetailModal = ({
                 )}
               </div>
 
-              {/* Department — on its own line */}
+              {/* Department — a plain dropdown to change it, never chips */}
               {openFields.department && (
-                <div className="jm-section cd-kv cd-fieldopen">
-                  <button type="button" className="k cd-kvhead" onClick={() => toggleField('department')} aria-expanded="true">
+                <div className="cd-fieldopen">
+                  <button type="button" className="cd-fieldhead" onClick={() => toggleField('department')}>
                     <Icon name="Building2" size={12} />Department
-                    <Icon name="Plus" size={13} className="cd-kvheadadd" />
+                    <Icon name="X" size={13} className="cd-fieldx" />
                   </button>
                   {canEditDept ? (
-                    editingDept ? (
-                      <div className="jm-pills">
-                        {(departments || []).filter(d => d?.id && d?.name).map(d => (
-                          <button
-                            key={d.id}
-                            type="button"
-                            className={`jm-pill${(card?.department === d.id || card?.department_id === d.id) ? ' on' : ''}`}
-                            onClick={() => { onUpdate(card?.id, { department: d.id }); setEditingDept(false); }}
-                          >
-                            {d.name}
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <p
-                        className="cd-text cd-detailedit"
-                        role="button"
-                        tabIndex={0}
-                        title="Tap to change department"
-                        onClick={() => setEditingDept(true)}
-                        onKeyDown={(e) => { if (e?.key === 'Enter' || e?.key === ' ') { e?.preventDefault(); setEditingDept(true); } }}
-                      >
-                        {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || 'Set department'}
-                        <Icon name="ChevronDown" size={13} className="cd-detailchev" />
-                      </p>
-                    )
+                    <select
+                      className="cd-fieldselect"
+                      value={card?.department_id || card?.department || ''}
+                      onChange={(e) => onUpdate(card?.id, { department: e?.target?.value })}
+                    >
+                      {!deptName && <option value="">Set department…</option>}
+                      {(departments || []).filter(d => d?.id && d?.name).map(d => (
+                        <option key={d.id} value={d.id}>{d.name}</option>
+                      ))}
+                    </select>
                   ) : (
-                    <p className="cd-text">
-                      {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || 'No department'}
-                    </p>
+                    <p className="cd-fieldval">{deptName || 'No department'}</p>
                   )}
                 </div>
               )}
 
-              {/* Labels — on its own line */}
+              {/* Linked to — the stock & equipment this job uses / references */}
+              {openFields.linked && (
+                <div className="cd-fieldopen">
+                  <button type="button" className="cd-fieldhead" onClick={() => toggleField('linked')}>
+                    <Icon name="Link2" size={12} />Linked to
+                    <Icon name="X" size={13} className="cd-fieldx" />
+                  </button>
+                  <JobLinksPanel
+                    job={card}
+                    activeTenantId={activeTenantId}
+                    currentUserId={currentUser?.id}
+                    canInteract={canInteract}
+                    headless
+                  />
+                </div>
+              )}
+
+              {/* Labels — existing ones as quiet tokens, add on a type line */}
               {showLabelsBtn && openFields.labels && (
-                <div className="jm-section cd-kv cd-fieldopen">
-                  <button type="button" className="k cd-kvhead" onClick={() => toggleField('labels')} aria-expanded="true">
+                <div className="cd-fieldopen">
+                  <button type="button" className="cd-fieldhead" onClick={() => toggleField('labels')}>
                     <Icon name="Tag" size={12} />Labels
-                    <Icon name="Plus" size={13} className="cd-kvheadadd" />
+                    <Icon name="X" size={13} className="cd-fieldx" />
                   </button>
                   {editedLabels?.length > 0 && (
-                    <div className="jm-pills" style={{ marginBottom: canLabels ? 10 : 0 }}>
+                    <div className="cd-labels">
                       {editedLabels?.map(label => (
-                        <span key={label} className="jm-tag accent">
+                        <span key={label} className="cd-labeltok">
                           {label}
                           {canLabels && (
-                            <span role="button" tabIndex={-1} title="Remove label"
-                              onClick={() => handleRemoveLabel(label)} style={{ display: 'flex', cursor: 'pointer' }}>
+                            <span role="button" tabIndex={-1} title="Remove label" className="cd-labeltokx"
+                              onClick={() => handleRemoveLabel(label)}>
                               <Icon name="X" size={10} />
                             </span>
                           )}
@@ -999,29 +993,26 @@ const CardDetailModal = ({
                     </div>
                   )}
                   {canLabels && (
-                    <div className="dsr-inlineadd" style={{ marginTop: 0 }}>
+                    <div className="cd-typeline">
+                      <Icon name="Tag" size={13} />
                       <input
                         type="text"
-                        className="jm-input"
                         placeholder="Add a label"
                         value={newLabel}
                         onChange={(e) => setNewLabel(e?.target?.value)}
                         onKeyDown={(e) => { if (e?.key === 'Enter') { e?.preventDefault(); handleAddLabel(); } }}
                       />
-                      <button className="jm-btn accent sm" onClick={handleAddLabel}>
-                        <Icon name="Plus" size={14} />Add
-                      </button>
                     </div>
                   )}
                 </div>
               )}
 
-              {/* Notes — on its own line */}
+              {/* Notes — the thread, then a type line to add one */}
               {showNotesBtn && openFields.notes && (
-                <div className="jm-section cd-kv cd-fieldopen">
-                  <button type="button" className="k cd-kvhead" onClick={() => toggleField('notes')} aria-expanded="true">
+                <div className="cd-fieldopen">
+                  <button type="button" className="cd-fieldhead" onClick={() => toggleField('notes')}>
                     <Icon name="MessageSquare" size={12} />Notes
-                    <Icon name="Plus" size={13} className="cd-kvheadadd" />
+                    <Icon name="X" size={13} className="cd-fieldx" />
                   </button>
                   {notes?.map(note => (
                     <div key={note?.id} className="cd-note">
@@ -1034,16 +1025,15 @@ const CardDetailModal = ({
                   ))}
                   {notes?.length === 0 && !canNotes && <p className="cd-text">No notes yet.</p>}
                   {canNotes && (
-                    <div className="dsr-inlineadd">
+                    <div className="cd-typeline">
+                      <Icon name="MessageSquare" size={13} />
                       <input
                         type="text"
-                        className="jm-input"
                         placeholder="Add a note…"
                         value={newNote}
                         onChange={(e) => setNewNote(e?.target?.value)}
                         onKeyDown={(e) => { if (e?.key === 'Enter') { e?.preventDefault(); handleAddNote(); } }}
                       />
-                      <button className="jm-btn accent sm" onClick={handleAddNote} disabled={!newNote?.trim()}>Add</button>
                     </div>
                   )}
                 </div>

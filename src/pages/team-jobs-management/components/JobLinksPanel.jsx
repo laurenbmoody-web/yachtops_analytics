@@ -37,7 +37,7 @@ import PathLabel from '../../../components/ui/PathLabel';
  * well, because that is what comes off the shelf. Uses is live for those too;
  * it just needs the size before it will move anything.
  */
-const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true }) => {
+const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true, headless = false }) => {
   const [links, setLinks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -361,7 +361,21 @@ const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true 
 
   return (
     <div className="jl">
-      {canInteract ? (
+      {headless ? (
+        /* Rendered inside the "Linked to" field expansion, which already
+           provides the heading — so just offer the add control. */
+        canInteract && (
+          <button
+            type="button"
+            className={`jl-addlink${picking ? ' open' : ''}`}
+            onClick={() => setPicking(!picking)}
+            aria-expanded={picking}
+          >
+            <Icon name="Plus" size={13} />
+            Link stock or equipment
+          </button>
+        )
+      ) : canInteract ? (
         <button
           type="button"
           className={`jl-secthead-btn${picking ? ' open' : ''}`}
