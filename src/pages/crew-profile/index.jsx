@@ -36,7 +36,7 @@ import { getStatusLabel, getStatusBadgeClasses, getStatusDotClass } from '../../
 import { showToast } from '../../utils/toast';
 import { pushSupported, isPushEnabled, enablePush, disablePush } from '../laundry-management-dashboard/utils/pushSetup';
 import { isNative } from '../../lib/native/platform';
-import { addWorkEntries, getComplianceStatus, getMonthCalendarData, detectBreaches, calculateLatestLongestStretch, getCrewWorkEntries, deleteWorkEntriesForDate, runAllHORTests, confirmMonth, getMonthStatus, isMonthEditable, detectBreachedDatesAfterSave, hasBreachNoteForDate, syncRotaBaselineEntries, setHorDbContext, hydrateActualsForMonth } from './utils/horStorage';
+import { addWorkEntries, getComplianceStatus, getMonthCalendarData, detectBreaches, calculateLatestLongestStretch, getCrewWorkEntries, deleteWorkEntriesForDate, runAllHORTests, confirmMonth, getMonthStatus, detectBreachedDatesAfterSave, syncRotaBaselineEntries, setHorDbContext, hydrateActualsForMonth } from './utils/horStorage';
 import { fetchWorkEntriesForMonth } from './utils/horWorkEntries';
 import { fetchRotaBaselineForMonth } from './utils/horBaseline';
 import { fetchVesselHorSettings, fetchMonthStatus, fetchActiveMemberTiers, submitMonth as submitMonthDb, approveMonth as approveMonthDb, reopenMonth as reopenMonthDb, lockMonth as lockMonthDb } from './utils/horMonthStatus';
@@ -3206,7 +3206,7 @@ const canEdit = isOwnProfile || isVesselAdmin || currentUserPermissionTier === '
 
       // Filter out dates that already have notes
       const breachesNeedingNotes = breaches?.filter(breach =>
-        !hasBreachNoteForDate(crewId, breach?.date)
+        !breachReasonsByDate[breach?.date]?.note_text
       );
 
       if (breachesNeedingNotes?.length > 0) {
@@ -4627,7 +4627,10 @@ const canEdit = isOwnProfile || isVesselAdmin || currentUserPermissionTier === '
               const month = horCurrentMonth?.getMonth();
               
               // Check if month is editable
-              if (!isMonthEditable(crewId, year, month)) {
+              // The lock lives on the DB month status (the old local
+              // month-editable check was a stub returning null, so this always
+              // said "locked"). dbMonthStatus is for horCurrentMonth: this month.
+              if ((dbMonthStatus?.status || 'open') !== 'open') {
                 showToast('Cannot edit locked month', 'error');
                 return;
               }
@@ -4644,7 +4647,7 @@ const canEdit = isOwnProfile || isVesselAdmin || currentUserPermissionTier === '
               
               // Filter out dates that already have notes
               const breachesNeedingNotes = breaches?.filter(breach => 
-                !hasBreachNoteForDate(crewId, breach?.date)
+                !breachReasonsByDate[breach?.date]?.note_text
               );
               
               if (breachesNeedingNotes?.length > 0) {

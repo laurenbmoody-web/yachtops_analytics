@@ -33,7 +33,7 @@ const baseUnit = (item) => normalizeUnit(item?.unit) || 'each';
 // What you order / receive in — the purchase unit when packed, else the base.
 const orderUnit = (item) => packRatio(item) > 1 ? (normalizeUnit(item?.purchase_unit) || 'each') : baseUnit(item);
 import { logActivity } from '../../../utils/activityStorage';
-import { sendNotification, NOTIFICATION_TYPES, SEVERITY } from '../../team-jobs-management/utils/notifications';
+import { notifyUsers, notifyTenant, PROVISIONING_NOTIFICATION_TYPES as NOTIFICATION_TYPES } from '../utils/provisioningNotify';
 import '../delivery-inbox.css';
 import '../../../styles/editorial.css';
 import '../provisioning-dashboard.css';
@@ -1799,11 +1799,11 @@ const ReceiveDeliveryModal = ({ list, items, tenantId, onClose, onComplete, mult
               for (const [boardId, { title, userIds }] of Object.entries(byBoard)) {
                 const ids = [...userIds];
                 if (ids.length > 0) {
-                  sendNotification(ids, {
+                  notifyUsers(ids, {
                     type: NOTIFICATION_TYPES.DELIVERY_CROSS_MATCH,
                     title: 'Delivery items matched your board',
                     message: `${(newMatches || []).filter(m => m.matched_board_id === boardId).length} item${(newMatches || []).filter(m => m.matched_board_id === boardId).length !== 1 ? 's' : ''} from a scanned delivery match your "${title}" board`,
-                    severity: SEVERITY.INFO,
+                    severity: 'info',
                     actionUrl: `/provisioning/${boardId}`,
                   });
                 }
@@ -1816,17 +1816,13 @@ const ReceiveDeliveryModal = ({ list, items, tenantId, onClose, onComplete, mult
             try {
               const currentTenantId = tenantId || list?.tenant_id;
               if (currentTenantId) {
-                const { data: profiles } = await supabase?.from('profiles')?.select('id')?.eq('tenant_id', currentTenantId);
-                const userIds = (profiles || []).map(p => p.id).filter(Boolean);
-                if (userIds.length > 0) {
-                  sendNotification(userIds, {
-                    type: NOTIFICATION_TYPES.DELIVERY_INBOX_ITEM,
-                    title: 'Unclaimed delivery items',
-                    message: `${result.inboxed} item${result.inboxed !== 1 ? 's' : ''} from a scanned delivery couldn't be matched to any board`,
-                    severity: SEVERITY.WARN,
-                    actionUrl: '/provisioning/inbox',
-                  });
-                }
+                await notifyTenant(currentTenantId, {
+                  type: NOTIFICATION_TYPES.DELIVERY_INBOX_ITEM,
+                  title: 'Unclaimed delivery items',
+                  message: `${result.inboxed} item${result.inboxed !== 1 ? 's' : ''} from a scanned delivery couldn't be matched to any board`,
+                  severity: 'warn',
+                  actionUrl: '/provisioning/inbox',
+                });
               }
             } catch { /* non-fatal */ }
           }

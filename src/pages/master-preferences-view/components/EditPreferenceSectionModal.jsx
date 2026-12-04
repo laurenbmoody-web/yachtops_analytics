@@ -5,7 +5,7 @@ import Select from '../../../components/ui/Select';
 import Icon from '../../../components/AppIcon';
 import { showToast } from '../../../utils/toast';
 import { createPreference, updatePreference, deletePreference, PreferencePriority } from '../../../utils/preferencesStorage';
-import { createAuditLog, EntityType, AuditAction } from '../../../utils/auditLogger';
+import { logAudit, EntityType, AuditAction } from '../../../utils/auditLogger';
 import { supabase } from '../../../lib/supabaseClient';
 
 import ModalShell from '../../../components/ui/ModalShell';
@@ -196,7 +196,7 @@ const EditPreferenceSectionModal = ({ isOpen, onClose, onSave, guestId, tenantId
         }
 
         // Create audit log
-        createAuditLog({
+        logAudit({
           entityType: EntityType?.GUEST,
           entityId: guestId,
           entityName: `Guest Preference`,
@@ -288,7 +288,7 @@ const EditPreferenceSectionModal = ({ isOpen, onClose, onSave, guestId, tenantId
         if (pref?.value !== formData?.value) changes?.push({ field: 'value', before: pref?.value, after: formData?.value });
         if (pref?.priority !== formData?.priority) changes?.push({ field: 'priority', before: pref?.priority, after: formData?.priority });
 
-        createAuditLog({
+        logAudit({
           entityType: EntityType?.GUEST,
           entityId: guestId,
           entityName: `Guest Preference`,
@@ -325,7 +325,7 @@ const EditPreferenceSectionModal = ({ isOpen, onClose, onSave, guestId, tenantId
         const success = await deletePreference(pref?.id, tenantId);
         if (success) {
           // Create audit log
-          createAuditLog({
+          logAudit({
             entityType: EntityType?.GUEST,
             entityId: guestId,
             entityName: `Guest Preference`,

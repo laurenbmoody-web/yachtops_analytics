@@ -87,11 +87,11 @@ const AddPreferenceModal = ({ isOpen, onClose, onSave, tripId, guestId, editingP
     return Object.keys(newErrors)?.length === 0;
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validate()) return;
 
     if (editingPreference) {
-      const updated = updatePreference(editingPreference?.id, formData);
+      const updated = await updatePreference(editingPreference?.id, formData);
       if (updated) {
         showToast('Preference updated successfully', 'success');
         onSave();
@@ -99,7 +99,7 @@ const AddPreferenceModal = ({ isOpen, onClose, onSave, tripId, guestId, editingP
         showToast('Failed to update preference', 'error');
       }
     } else {
-      const newPreference = createPreference({
+      const newPreference = await createPreference({
         ...formData,
         tripId,
         guestId

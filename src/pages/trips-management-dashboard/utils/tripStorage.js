@@ -21,6 +21,12 @@ import { supabase } from '../../../lib/supabaseClient';
 import { showToast } from '../../../utils/toast';
 import { normalizeTier } from './tripPermissions';
 import { logActivity } from '../../../utils/activityStorage';
+import {
+  createPreference as createGuestPreference,
+  updatePreference as updateGuestPreference,
+  deletePreference as deleteGuestPreference,
+  getPreferencesByGuestAndTrip as getGuestPreferencesForTrip,
+} from '../../../utils/preferencesStorage';
 import { loadMigrationStatus, saveMigrationStatus } from '../../../utils/migrateTripsToSupabase';
 
 // Trip Status enum
@@ -340,6 +346,76 @@ const mergeItineraryDays = (supabaseDays, lsTrip) => {
 // `preferLs` flips top-level fields to the localStorage version when
 // the LS row's updatedAt is newer than the Supabase row's updated_at —
 // the stale-detection cache that handles the write-then-read window.
+// ── Trip extras (trips.extras jsonb) ─────────────────────────────────
+// Special dates, requests, broker details, charter docs, photos, the hero
+// image and the trip activity log. These were localStorage-only, so they
+// never left the device they were entered on. They now go to trips.extras
+// with an updatedAt inside; whichever copy (server or this device) is newer
+// wins on read, and the local copy is kept as the offline cache.
+const TRIP_EXTRAS_KEYS = [
+  'specialDates', 'specialRequests', 'brokerDetails', 'charterDocs', 'photos',
+  'heroImageUrl', 'heroImageUpdatedAt', 'heroImageUpdatedBy', 'tripActivityLog',
+];
+
+const pickTripExtras = (trip) => {
+  const out = {};
+  for (const k of TRIP_EXTRAS_KEYS) {
+    if (trip && trip[k] !== undefined) out[k] = trip[k];
+  }
+  return out;
+};
+
+const extrasTime = (v) => (v ? new Date(v).getTime() || 0 : 0);
+
+// The extras to show for a trip: the server's unless this device holds a newer
+// unsynced copy (e.g. written offline).
+const chooseTripExtras = (row, lsTrip) => {
+  const server = row?.extras && typeof row.extras === 'object' ? row.extras : {};
+  const serverAt = extrasTime(server.updatedAt);
+  const localAt = extrasTime(lsTrip?.extrasUpdatedAt);
+  if (lsTrip && (localAt > serverAt || !serverAt)) {
+    return { ...server, ...pickTripExtras(lsTrip) };
+  }
+  return { ...pickTripExtras(lsTrip), ...server };
+};
+
+const pendingExtrasSync = new Map(); // tripId -> timer
+
+const pushTripExtras = async (tripId) => {
+  const trips = loadLocalTrips();
+  const trip = trips?.find(t => t?.id === tripId || t?.supabaseId === tripId);
+  if (!trip) return;
+  const supabaseId = await resolveSupabaseTripId(trip);
+  if (!supabaseId) return; // pending-sync trip; pushed once it has a server row
+  const updatedAt = trip?.extrasUpdatedAt || new Date()?.toISOString();
+  const { error } = await supabase
+    ?.from('trips')
+    ?.update({ extras: { ...pickTripExtras(trip), updatedAt } })
+    ?.eq('id', supabaseId);
+  if (error) {
+    console.warn('[tripStorage] trip extras sync failed (kept on this device):', error?.message || error);
+  }
+};
+
+// Stamp the local copy now and push it shortly after. Batches the several
+// saves one action makes (e.g. a special date plus its activity entry).
+const queueTripExtrasSync = (tripId) => {
+  if (!tripId) return;
+  try {
+    const trips = loadLocalTrips();
+    const idx = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
+    if (idx !== -1) {
+      trips[idx] = { ...trips[idx], extrasUpdatedAt: new Date()?.toISOString() };
+      saveTrips(trips);
+    }
+  } catch { /* ignore */ }
+  clearTimeout(pendingExtrasSync.get(tripId));
+  pendingExtrasSync.set(tripId, setTimeout(() => {
+    pendingExtrasSync.delete(tripId);
+    pushTripExtras(tripId).catch((err) => console.warn('[tripStorage] trip extras sync error:', err));
+  }, 300));
+};
+
 const mapSupabaseTripToLegacyShape = (row, lsTrip, { preferLs = false } = {}) => {
   const tripGuests = Array.isArray(row?.trip_guests) ? row.trip_guests : [];
 
@@ -364,6 +440,7 @@ const mapSupabaseTripToLegacyShape = (row, lsTrip, { preferLs = false } = {}) =>
   // Top-level field source: Supabase canonical, unless the LS copy is
   // newer (preferLs flag). Either way the embedded arrays come from LS.
   const top = preferLs ? lsTrip : null;
+  const extras = chooseTripExtras(row, lsTrip);
   const startDate = top?.startDate ?? row?.start_date;
   const endDate   = top?.endDate   ?? row?.end_date;
 
@@ -404,16 +481,90 @@ const mapSupabaseTripToLegacyShape = (row, lsTrip, { preferLs = false } = {}) =>
     // a legacy-extras sidecar (keyEvents/guestMovements/mapImageUrl)
     // keyed by day id for overview-modal-created days.
     itineraryDays:        mergeItineraryDays(row?.trip_itinerary_days || [], lsTrip),
-    specialDates:         lsTrip?.specialDates         ?? [],
-    specialRequests:      lsTrip?.specialRequests      ?? [],
-    photos:               lsTrip?.photos               ?? [],
-    charterDocs:          lsTrip?.charterDocs          ?? [],
-    brokerDetails:        lsTrip?.brokerDetails        ?? null,
-    heroImageUrl:         lsTrip?.heroImageUrl         ?? null,
-    heroImageUpdatedAt:   lsTrip?.heroImageUpdatedAt   ?? null,
-    heroImageUpdatedBy:   lsTrip?.heroImageUpdatedBy   ?? null,
-    tripActivityLog:      lsTrip?.tripActivityLog      ?? [],
+    specialDates:         extras?.specialDates         ?? [],
+    specialRequests:      extras?.specialRequests      ?? [],
+    photos:               extras?.photos               ?? [],
+    charterDocs:          extras?.charterDocs          ?? [],
+    brokerDetails:        extras?.brokerDetails        ?? null,
+    heroImageUrl:         extras?.heroImageUrl         ?? null,
+    heroImageUpdatedAt:   extras?.heroImageUpdatedAt   ?? null,
+    heroImageUpdatedBy:   extras?.heroImageUpdatedBy   ?? null,
+    tripActivityLog:      extras?.tripActivityLog      ?? [],
+    extrasUpdatedAt:      extras?.updatedAt ?? lsTrip?.extrasUpdatedAt ?? null,
   };
+};
+
+// Keep this device's copy of each server trip current, so the local-first
+// writers (special dates, requests, activity log, guest toggles, edits) can
+// find trips created on another device and start from the server's extras
+// rather than overwriting them with a stale list.
+const refreshLocalTripCache = (updates) => {
+  if (!updates?.length) return;
+  try {
+    const trips = loadLocalTrips();
+    let changed = false;
+    let ledger = null;
+    const backfill = [];
+    for (const [lsTrip, mergedTrip] of updates) {
+      if (!mergedTrip?.supabaseId) continue;
+      // Extras entered before trips.extras existed: upload them once.
+      const hasLocalExtras = lsTrip && TRIP_EXTRAS_KEYS.some((k) => {
+        const v = lsTrip[k];
+        return Array.isArray(v) ? v.length > 0 : !!v;
+      });
+      if (hasLocalExtras && !mergedTrip?.extrasUpdatedAt && !lsTrip?.extrasUpdatedAt) backfill.push(lsTrip.id);
+      // Edited here while the push failed (offline): try again.
+      else if (lsTrip && extrasTime(lsTrip?.extrasUpdatedAt) > extrasTime(mergedTrip?.extrasUpdatedAt)) backfill.push(lsTrip.id);
+      const idx = lsTrip
+        ? trips.findIndex(t => t?.id === lsTrip.id)
+        : trips.findIndex(t => t?.supabaseId === mergedTrip.supabaseId || t?.id === mergedTrip.id);
+      const extras = pickTripExtras(mergedTrip);
+      if (idx === -1) {
+        // Seed: a trip that was created on another device.
+        trips.push({
+          ...mergedTrip,
+          ...extras,
+          itineraryDays: [],
+          extrasUpdatedAt: mergedTrip?.extrasUpdatedAt || null,
+        });
+        // Tell the localStorage→Supabase runner it already has a row.
+        ledger = ledger || loadMigrationStatus();
+        ledger.migratedTripIds = ledger.migratedTripIds || {};
+        ledger.migratedTripIds[mergedTrip.id] = { supabaseId: mergedTrip.supabaseId, migratedAt: new Date()?.toISOString() };
+        changed = true;
+      } else {
+        const cur = trips[idx];
+        const serverNewer = extrasTime(mergedTrip?.extrasUpdatedAt) > extrasTime(cur?.extrasUpdatedAt);
+        if (serverNewer || !cur?.supabaseId) {
+          trips[idx] = {
+            ...cur,
+            ...(serverNewer ? extras : {}),
+            supabaseId: cur?.supabaseId || mergedTrip.supabaseId,
+            extrasUpdatedAt: serverNewer ? mergedTrip.extrasUpdatedAt : cur?.extrasUpdatedAt,
+          };
+          changed = true;
+        }
+      }
+    }
+    if (changed) saveTrips(trips);
+    if (ledger) saveMigrationStatus(ledger);
+    backfill.forEach((id) => queueTripExtrasSync(id));
+  } catch (err) {
+    console.warn('[tripStorage] local trip cache refresh failed:', err);
+  }
+};
+
+// Local trips array plus the index of tripId, loading from the server first if
+// this device has never seen the trip (created on another device).
+const loadLocalTripsWith = async (tripId) => {
+  let trips = loadLocalTrips();
+  let index = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
+  if (index === -1) {
+    await loadTrips(); // refreshes the local cache
+    trips = loadLocalTrips();
+    index = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
+  }
+  return { trips, index };
 };
 
 // Load all trips. Async — Supabase + localStorage merge.
@@ -447,7 +598,7 @@ export const loadTrips = async () => {
       ?.select(`
         id, tenant_id, name, trip_type, start_date, end_date, billing_basis,
         itinerary_summary, notes, created_by, created_at, updated_at,
-        is_deleted, deleted_at, deleted_by_user_id, legacy_local_id,
+        is_deleted, deleted_at, deleted_by_user_id, legacy_local_id, extras,
         trip_guests ( guest_id, is_active_on_trip, added_at ),
         trip_itinerary_days (
           id, event_date, location, stop_type, stop_detail, notes,
@@ -468,16 +619,21 @@ export const loadTrips = async () => {
 
   // Build a lookup of LS trips by legacy id for O(1) merge.
   const lsTripsByLegacyId = new Map();
+  const lsTripsBySupabaseId = new Map();
   for (const lsTrip of lsTrips) {
     if (lsTrip?.id) lsTripsByLegacyId.set(lsTrip.id, lsTrip);
+    if (lsTrip?.supabaseId) lsTripsBySupabaseId.set(lsTrip.supabaseId, lsTrip);
   }
 
   const merged = [];
   const seenLegacyIds = new Set();
+  const cacheUpdates = []; // [lsTrip|null, mergedTrip]
 
   for (const row of supabaseRows) {
     const legacyId = row?.legacy_local_id;
-    const lsTrip = legacyId ? lsTripsByLegacyId.get(legacyId) : null;
+    const lsTrip = (legacyId ? lsTripsByLegacyId.get(legacyId) : null)
+      || lsTripsBySupabaseId.get(row?.id)
+      || null;
 
     // Stale-detection: if the LS row is newer, prefer its top-level
     // fields. The migration runner will catch up on the next page load.
@@ -485,9 +641,14 @@ export const loadTrips = async () => {
     const sbUpdated = row?.updated_at   ? new Date(row.updated_at).getTime()   : 0;
     const preferLs = !!lsTrip && lsUpdated > sbUpdated;
 
-    merged.push(mapSupabaseTripToLegacyShape(row, lsTrip, { preferLs }));
+    const mergedTrip = mapSupabaseTripToLegacyShape(row, lsTrip, { preferLs });
+    merged.push(mergedTrip);
     if (legacyId) seenLegacyIds.add(legacyId);
+    if (lsTrip?.id) seenLegacyIds.add(lsTrip.id);
+    cacheUpdates.push([lsTrip, mergedTrip]);
   }
+
+  refreshLocalTripCache(cacheUpdates);
 
   // Pending-sync trips: in localStorage but not yet in Supabase. Most
   // commonly this is a trip just created via the (still-localStorage)
@@ -686,7 +847,7 @@ export const createTrip = async (tripData) => {
 //   - embedded array (itineraryDays, specialDates, photos, etc. —
 //     localStorage-only until A3.7+)
 const SUPABASE_TRIP_TOP_LEVEL_FIELDS = new Set([
-  'name', 'tripType', 'startDate', 'endDate', 'notes', 'itinerarySummary',
+  'name', 'tripType', 'startDate', 'endDate', 'billingBasis', 'notes', 'itinerarySummary',
 ]);
 
 // localStorage→Supabase column mapping for the top-level fields.
@@ -741,9 +902,8 @@ export const updateTrip = async (tripId, updates) => {
       return null;
     }
 
-    const trips = loadLocalTrips();
     // Match by either legacy id or supabaseId — callers may hold either.
-    const index = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
+    const { trips, index } = await loadLocalTripsWith(tripId);
     if (index === -1) return null;
 
     const oldTrip = trips?.[index];
@@ -834,6 +994,9 @@ export const updateTrip = async (tripId, updates) => {
       updatedByUserId: userId
     };
     saveTrips(trips);
+    if (Object.keys(updates || {}).some((k) => TRIP_EXTRAS_KEYS.includes(k))) {
+      queueTripExtrasSync(trips?.[index]?.id);
+    }
 
     // Log status change separately if it changed
     if (statusChanged) {
@@ -878,8 +1041,8 @@ export const deleteTrip = async (tripId) => {
       return false;
     }
 
-    const trips = loadLocalTrips();
-    const tripToDelete = trips?.find(t => t?.id === tripId || t?.supabaseId === tripId);
+    const { trips, index: deleteIndex } = await loadLocalTripsWith(tripId);
+    const tripToDelete = deleteIndex === -1 ? null : trips?.[deleteIndex];
     if (!tripToDelete) return false;
 
     // Pre-PR3 LS rows don't carry supabaseId. Resolve via the
@@ -1007,8 +1170,7 @@ export const toggleGuestActiveStatus = async (tripId, guestId) => {
       return null;
     }
 
-    const trips = loadLocalTrips();
-    const index = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
+    const { trips, index } = await loadLocalTripsWith(tripId);
     if (index === -1) return null;
 
     const trip = trips?.[index];
@@ -1203,7 +1365,7 @@ export const addItineraryDay = (tripId, dayData) => {
     }
     
     const trips = loadLocalTrips();
-    const index = trips?.findIndex(t => t?.id === tripId);
+    const index = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
     if (index === -1) return null;
     
     const newDay = {
@@ -1226,10 +1388,10 @@ export const addItineraryDay = (tripId, dayData) => {
     trips[index].updatedByUserId = userId;
     
     // Log activity
+    saveTrips(trips);
+    queueTripExtrasSync(tripId);
     logTripActivity(tripId, TripActivityType?.ITINERARY_DAY_ADDED, 
       `${userName} added itinerary day for ${dayData?.locationTitle}`);
-    
-    saveTrips(trips);
     return trips?.[index];
   } catch (error) {
     console.error('Error adding itinerary day:', error);
@@ -1251,7 +1413,7 @@ export const updateItineraryDay = (tripId, dayId, updates) => {
     }
     
     const trips = loadLocalTrips();
-    const tripIndex = trips?.findIndex(t => t?.id === tripId);
+    const tripIndex = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
     if (tripIndex === -1) return null;
     
     const dayIndex = trips?.[tripIndex]?.itineraryDays?.findIndex(d => d?.id === dayId);
@@ -1268,10 +1430,10 @@ export const updateItineraryDay = (tripId, dayId, updates) => {
     trips[tripIndex].updatedByUserId = userId;
     
     // Log activity
+    saveTrips(trips);
+    queueTripExtrasSync(tripId);
     logTripActivity(tripId, TripActivityType?.ITINERARY_DAY_UPDATED, 
       `${userName} updated itinerary day`);
-    
-    saveTrips(trips);
     return trips?.[tripIndex];
   } catch (error) {
     console.error('Error updating itinerary day:', error);
@@ -1293,7 +1455,7 @@ export const deleteItineraryDay = (tripId, dayId) => {
     }
     
     const trips = loadLocalTrips();
-    const tripIndex = trips?.findIndex(t => t?.id === tripId);
+    const tripIndex = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
     if (tripIndex === -1) return null;
     
     trips[tripIndex].itineraryDays = trips?.[tripIndex]?.itineraryDays?.filter(d => d?.id !== dayId);
@@ -1301,10 +1463,10 @@ export const deleteItineraryDay = (tripId, dayId) => {
     trips[tripIndex].updatedByUserId = userId;
     
     // Log activity
+    saveTrips(trips);
+    queueTripExtrasSync(tripId);
     logTripActivity(tripId, TripActivityType?.ITINERARY_DAY_DELETED, 
       `${userName} deleted itinerary day`);
-    
-    saveTrips(trips);
     return trips?.[tripIndex];
   } catch (error) {
     console.error('Error deleting itinerary day:', error);
@@ -1328,7 +1490,7 @@ export const addSpecialDate = (tripId, dateData) => {
     }
     
     const trips = loadLocalTrips();
-    const index = trips?.findIndex(t => t?.id === tripId);
+    const index = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
     if (index === -1) return null;
     
     const newDate = {
@@ -1347,10 +1509,10 @@ export const addSpecialDate = (tripId, dateData) => {
     trips[index].updatedByUserId = userId;
     
     // Log activity
+    saveTrips(trips);
+    queueTripExtrasSync(tripId);
     logTripActivity(tripId, TripActivityType?.OCCASION_CREATED, 
       `${userName} added special occasion: ${dateData?.title}`);
-    
-    saveTrips(trips);
     return trips?.[index];
   } catch (error) {
     console.error('Error adding special date:', error);
@@ -1372,7 +1534,7 @@ export const updateSpecialDate = (tripId, dateId, updates) => {
     }
     
     const trips = loadLocalTrips();
-    const tripIndex = trips?.findIndex(t => t?.id === tripId);
+    const tripIndex = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
     if (tripIndex === -1) return null;
     
     const dateIndex = trips?.[tripIndex]?.specialDates?.findIndex(d => d?.id === dateId);
@@ -1389,10 +1551,10 @@ export const updateSpecialDate = (tripId, dateId, updates) => {
     trips[tripIndex].updatedByUserId = userId;
     
     // Log activity
+    saveTrips(trips);
+    queueTripExtrasSync(tripId);
     logTripActivity(tripId, TripActivityType?.OCCASION_UPDATED, 
       `${userName} updated special occasion`);
-    
-    saveTrips(trips);
     return trips?.[tripIndex];
   } catch (error) {
     console.error('Error updating special date:', error);
@@ -1414,7 +1576,7 @@ export const deleteSpecialDate = (tripId, dateId) => {
     }
     
     const trips = loadLocalTrips();
-    const tripIndex = trips?.findIndex(t => t?.id === tripId);
+    const tripIndex = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
     if (tripIndex === -1) return null;
     
     trips[tripIndex].specialDates = trips?.[tripIndex]?.specialDates?.filter(d => d?.id !== dateId);
@@ -1422,6 +1584,7 @@ export const deleteSpecialDate = (tripId, dateId) => {
     trips[tripIndex].updatedByUserId = userId;
     
     saveTrips(trips);
+    queueTripExtrasSync(tripId);
     return trips?.[tripIndex];
   } catch (error) {
     console.error('Error deleting special date:', error);
@@ -1445,7 +1608,7 @@ export const addSpecialRequest = (tripId, requestData) => {
     }
     
     const trips = loadLocalTrips();
-    const index = trips?.findIndex(t => t?.id === tripId);
+    const index = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
     if (index === -1) return null;
     
     const newRequest = {
@@ -1465,10 +1628,10 @@ export const addSpecialRequest = (tripId, requestData) => {
     trips[index].updatedByUserId = userId;
     
     // Log activity
+    saveTrips(trips);
+    queueTripExtrasSync(tripId);
     logTripActivity(tripId, TripActivityType?.REQUEST_CREATED, 
       `${userName} created request: ${requestData?.title}`);
-    
-    saveTrips(trips);
     return trips?.[index];
   } catch (error) {
     console.error('Error adding special request:', error);
@@ -1490,7 +1653,7 @@ export const updateSpecialRequest = (tripId, requestId, updates) => {
     }
     
     const trips = loadLocalTrips();
-    const tripIndex = trips?.findIndex(t => t?.id === tripId);
+    const tripIndex = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
     if (tripIndex === -1) return null;
     
     const requestIndex = trips?.[tripIndex]?.specialRequests?.findIndex(r => r?.id === requestId);
@@ -1511,10 +1674,10 @@ export const updateSpecialRequest = (tripId, requestId, updates) => {
     // Log activity
     const activityType = updates?.status === SpecialRequestStatus?.DONE ? 
       TripActivityType?.REQUEST_COMPLETED : TripActivityType?.REQUEST_UPDATED;
+    saveTrips(trips);
+    queueTripExtrasSync(tripId);
     logTripActivity(tripId, activityType, 
       `${userName} updated request status from ${oldStatus} to ${updates?.status || oldStatus}`);
-    
-    saveTrips(trips);
     return trips?.[tripIndex];
   } catch (error) {
     console.error('Error updating special request:', error);
@@ -1535,7 +1698,7 @@ export const deleteSpecialRequest = (tripId, requestId) => {
     }
     
     const trips = loadLocalTrips();
-    const tripIndex = trips?.findIndex(t => t?.id === tripId);
+    const tripIndex = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
     if (tripIndex === -1) return null;
     
     trips[tripIndex].specialRequests = trips?.[tripIndex]?.specialRequests?.filter(r => r?.id !== requestId);
@@ -1543,6 +1706,7 @@ export const deleteSpecialRequest = (tripId, requestId) => {
     trips[tripIndex].updatedByUserId = userId;
     
     saveTrips(trips);
+    queueTripExtrasSync(tripId);
     return trips?.[tripIndex];
   } catch (error) {
     console.error('Error deleting special request:', error);
@@ -1556,7 +1720,7 @@ export const deleteSpecialRequest = (tripId, requestId) => {
 export const logTripActivity = (tripId, activityType, message) => {
   try {
     const trips = loadLocalTrips();
-    const index = trips?.findIndex(t => t?.id === tripId);
+    const index = trips?.findIndex(t => t?.id === tripId || t?.supabaseId === tripId);
     if (index === -1) return;
     
     const userId = getCurrentUserId();
@@ -1574,6 +1738,7 @@ export const logTripActivity = (tripId, activityType, message) => {
     
     trips[index].tripActivityLog = [...(trips?.[index]?.tripActivityLog || []), activityEntry];
     saveTrips(trips);
+    queueTripExtrasSync(tripId);
 
     // Also push to Supabase activity_events so it appears on the /activity feed
     logActivity({
@@ -1620,43 +1785,76 @@ const savePreferences = (preferences) => {
   }
 };
 
+// ── Trip-scoped guest preferences ────────────────────────────────────
+// These lived only in localStorage ('cargo.preferences.v1'), so a preference
+// logged for a guest's trip on one device never reached the rest of the crew.
+// They now go to guest_preferences with trip_id set (the same table, offline
+// outbox and allergy sync as the guest's own preferences). The localStorage
+// key stays as this device's read cache for the dashboard's coverage figure,
+// and any old local-only entries are uploaded the first time their trip is
+// opened.
+
+const tripUuidFor = async (tripId) => {
+  if (!tripId) return null;
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(tripId))) return tripId;
+  const trip = await getTripById(tripId);
+  return trip?.supabaseId || null;
+};
+
+const isLocalOnlyPref = (p) => String(p?.id || '').startsWith('pref-');
+
+const canEditPreferences = (action) => {
+  const userTier = normalizeTier(getCurrentUser());
+  if (userTier !== 'COMMAND' && userTier !== 'CHIEF') {
+    showToast(`You don't have permission to ${action} preferences.`, 'error');
+    return false;
+  }
+  return true;
+};
+
+// Replace this device's cached copy of one trip+guest's preferences.
+const cacheTripGuestPrefs = (tripUuid, guestId, prefs) => {
+  const rest = (loadPreferences() || []).filter(
+    (p) => isLocalOnlyPref(p) || !(p?.tripId === tripUuid && p?.guestId === guestId)
+  );
+  savePreferences([...rest, ...(prefs || [])]);
+};
+
+// Upload old local-only preferences for this trip (and guest) once.
+const uploadLocalTripPrefs = async (tripId, tripUuid, guestId) => {
+  const all = loadPreferences() || [];
+  const mine = all.filter((p) => isLocalOnlyPref(p)
+    && (p?.tripId === tripId || p?.tripId === tripUuid)
+    && (!guestId || p?.guestId === guestId));
+  if (!mine.length) return;
+  const uploaded = new Set();
+  for (const p of mine) {
+    // eslint-disable-next-line no-await-in-loop
+    const saved = await createGuestPreference({
+      tripId: tripUuid, guestId: p.guestId, category: p.category, key: p.key,
+      value: p.value, priority: p.priority, tags: p.tags || [], source: p.source || 'trip',
+    });
+    if (saved) uploaded.add(p.id);
+  }
+  if (uploaded.size) savePreferences((loadPreferences() || []).filter((p) => !uploaded.has(p?.id)));
+};
+
 // Create new preference entry
-export const createPreference = (preferenceData) => {
+export const createPreference = async (preferenceData) => {
   try {
-    const currentUser = getCurrentUser();
-    const userId = getCurrentUserId();
-    const userName = getCurrentUserName();
-    const userTier = normalizeTier(currentUser);
-    
-    // Permission check
-    if (userTier !== 'COMMAND' && userTier !== 'CHIEF') {
-      showToast("You don't have permission to add preferences.", 'error');
+    if (!canEditPreferences('add')) return null;
+    const tripUuid = await tripUuidFor(preferenceData?.tripId);
+    if (!tripUuid) {
+      showToast('This trip has not finished saving yet. Try again in a moment.', 'error');
       return null;
     }
-    
-    const preferences = loadPreferences();
-    
-    const newPreference = {
-      id: `pref-${generateId()}`,
-      tripId: preferenceData?.tripId,
-      guestId: preferenceData?.guestId,
-      category: preferenceData?.category,
-      key: preferenceData?.key,
-      value: preferenceData?.value,
+    return await createGuestPreference({
+      ...preferenceData,
+      tripId: tripUuid,
       priority: preferenceData?.priority || PreferencePriority?.NORMAL,
       tags: preferenceData?.tags || [],
       source: preferenceData?.source || 'trip',
-      createdAt: new Date()?.toISOString(),
-      createdByUserId: userId,
-      createdByUserName: userName,
-      updatedAt: new Date()?.toISOString(),
-      updatedByUserId: userId,
-      updatedByUserName: userName
-    };
-    
-    preferences?.push(newPreference);
-    savePreferences(preferences);
-    return newPreference;
+    });
   } catch (error) {
     console.error('Error creating preference:', error);
     return null;
@@ -1664,33 +1862,10 @@ export const createPreference = (preferenceData) => {
 };
 
 // Update existing preference
-export const updatePreference = (preferenceId, updates) => {
+export const updatePreference = async (preferenceId, updates) => {
   try {
-    const currentUser = getCurrentUser();
-    const userId = getCurrentUserId();
-    const userName = getCurrentUserName();
-    const userTier = normalizeTier(currentUser);
-    
-    // Permission check
-    if (userTier !== 'COMMAND' && userTier !== 'CHIEF') {
-      showToast("You don't have permission to update preferences.", 'error');
-      return null;
-    }
-    
-    const preferences = loadPreferences();
-    const index = preferences?.findIndex(p => p?.id === preferenceId);
-    if (index === -1) return null;
-    
-    preferences[index] = {
-      ...preferences?.[index],
-      ...updates,
-      updatedAt: new Date()?.toISOString(),
-      updatedByUserId: userId,
-      updatedByUserName: userName
-    };
-    
-    savePreferences(preferences);
-    return preferences?.[index];
+    if (!canEditPreferences('update')) return null;
+    return await updateGuestPreference(preferenceId, updates);
   } catch (error) {
     console.error('Error updating preference:', error);
     return null;
@@ -1698,33 +1873,55 @@ export const updatePreference = (preferenceId, updates) => {
 };
 
 // Delete preference
-export const deletePreference = (preferenceId) => {
+export const deletePreference = async (preferenceId) => {
   try {
-    const currentUser = getCurrentUser();
-    const userTier = normalizeTier(currentUser);
-    
-    // Permission check
-    if (userTier !== 'COMMAND' && userTier !== 'CHIEF') {
-      showToast("You don't have permission to delete preferences.", 'error');
-      return false;
+    if (!canEditPreferences('delete')) return false;
+    if (isLocalOnlyPref({ id: preferenceId })) {
+      return savePreferences((loadPreferences() || []).filter((p) => p?.id !== preferenceId));
     }
-    
-    const preferences = loadPreferences();
-    const filtered = preferences?.filter(p => p?.id !== preferenceId);
-    return savePreferences(filtered);
+    const ok = await deleteGuestPreference(preferenceId);
+    if (ok) savePreferences((loadPreferences() || []).filter((p) => p?.id !== preferenceId));
+    return ok;
   } catch (error) {
     console.error('Error deleting preference:', error);
     return false;
   }
 };
 
-// Get preferences by trip ID
-export const getPreferencesByTrip = (tripId) => {
+// Trip preferences from this device's cache (sync, for the dashboard tiles).
+// Accepts a trip object or either id format. Call refreshTripPreferencesCache
+// first to bring the cache up to date.
+export const getPreferencesByTrip = (tripOrId) => {
+  const ids = typeof tripOrId === 'object' && tripOrId
+    ? [tripOrId.id, tripOrId.supabaseId].filter(Boolean)
+    : [tripOrId];
   const preferences = loadPreferences();
-  return preferences?.filter(p => p?.tripId === tripId);
+  return preferences?.filter(p => ids.includes(p?.tripId));
 };
 
-// Get preferences by guest ID
+// Pull every trip-scoped preference on the vessel into the cache.
+export const refreshTripPreferencesCache = async () => {
+  const tid = getActiveTenantId();
+  if (!tid) return;
+  try {
+    const { data, error } = await supabase
+      ?.from('guest_preferences')
+      ?.select('id, guest_id, trip_id, category, key, value, priority, tags, source, updated_at')
+      ?.eq('tenant_id', tid)
+      ?.not('trip_id', 'is', null);
+    if (error) throw error;
+    const server = (data || []).map((r) => ({
+      id: r.id, tripId: r.trip_id, guestId: r.guest_id, category: r.category, key: r.key,
+      value: r.value, priority: r.priority || 'normal', tags: r.tags || [], source: r.source || 'trip',
+      updatedAt: r.updated_at,
+    }));
+    savePreferences([...(loadPreferences() || []).filter(isLocalOnlyPref), ...server]);
+  } catch (err) {
+    console.warn('[tripStorage] trip preferences refresh failed (using cached):', err?.message || err);
+  }
+};
+
+// Get preferences by guest ID (this device's cache)
 export const getPreferencesByGuest = (guestId) => {
   const preferences = loadPreferences();
   return preferences?.filter(p => p?.guestId === guestId)?.sort((a, b) => 
@@ -1733,7 +1930,19 @@ export const getPreferencesByGuest = (guestId) => {
 };
 
 // Get preferences by trip and guest
-export const getPreferencesByTripAndGuest = (tripId, guestId) => {
-  const preferences = loadPreferences();
-  return preferences?.filter(p => p?.tripId === tripId && p?.guestId === guestId);
+export const getPreferencesByTripAndGuest = async (tripId, guestId) => {
+  const tripUuid = await tripUuidFor(tripId);
+  const localOnly = () => (loadPreferences() || []).filter(
+    (p) => (p?.tripId === tripId || (tripUuid && p?.tripId === tripUuid)) && p?.guestId === guestId
+  );
+  if (!tripUuid || !guestId) return localOnly();
+  try {
+    await uploadLocalTripPrefs(tripId, tripUuid, guestId);
+  } catch (err) {
+    console.warn('[tripStorage] uploading local trip preferences failed:', err?.message || err);
+  }
+  const server = await getGuestPreferencesForTrip(guestId, tripUuid);
+  cacheTripGuestPrefs(tripUuid, guestId, server);
+  const seen = new Set((server || []).map((p) => p?.id));
+  return [...(server || []), ...localOnly().filter((p) => isLocalOnlyPref(p) && !seen.has(p?.id))];
 };
