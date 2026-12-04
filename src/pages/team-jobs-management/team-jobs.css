@@ -338,6 +338,8 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 }
 .tj-pill.rotation { background: #EEF2F7; border-color: #F3D9CB; color: #C65A1A; }
 .tj-pill.private { background: #F4F5FA; border-color: #E7E9F2; color: #5B5A78; }
+/* Icon-only pill (rotation): a compact round badge, no label. */
+.tj-pill.icononly { gap: 0; padding: 3px; }
 
 /* priority dot + tiny check control */
 .tj-dot { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; margin-top: 6px; }
@@ -621,13 +623,16 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
    (.persist) is always visible so you can see who a job is on at a glance. */
 .tj-qa-btn { width: 26px; height: 26px; padding: 0; border-radius: 7px;
   border: 1px solid transparent; background: none; color: #AEB4C2; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; transition: all 0.12s;
-  opacity: 0; pointer-events: none; }
+  display: none; align-items: center; justify-content: center;
+  transition: color 0.12s, border-color 0.12s, background 0.12s; }
+/* Hidden actions take NO width at rest, so a static card gives the title the
+   most room; hovering brings them in and nudges the title back. The assignee
+   avatar (.persist) is always shown. */
 .tj-card:hover .tj-qa-btn,
 .tj-qa:focus-within .tj-qa-btn,
 .tj-qa.is-open .tj-qa-btn,
 .tj-qa.revealed .tj-qa-btn,
-.tj-qa-btn.persist { opacity: 1; pointer-events: auto; }
+.tj-qa-btn.persist { display: inline-flex; }
 .tj-qa-btn:hover { color: #C65A1A; border-color: #E5E7EB; background: #FFFFFF; }
 .tj-qa-btn.active { color: #C65A1A; border-color: #F3D9CB; background: #EEF2F7; }
 .tj-qa-btn.has { color: #6B7280; }

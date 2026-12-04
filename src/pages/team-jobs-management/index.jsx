@@ -2399,9 +2399,8 @@ const TeamJobsManagement = () => {
                   </span>
                 )}
                 {item?.source === 'rotation' && (
-                  <span className="tj-pill rotation">
-                    <Icon name="RefreshCw" size={9} />
-                    Rotation
+                  <span className="tj-pill rotation icononly" title="Rotation job" aria-label="Rotation job">
+                    <Icon name="RefreshCw" size={11} />
                   </span>
                 )}
                 {item?.is_private && (
