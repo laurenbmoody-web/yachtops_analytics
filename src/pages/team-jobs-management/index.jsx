@@ -2503,6 +2503,7 @@ const TeamJobsManagement = () => {
             <JobQuickActions
               job={item}
               teamMembers={teamMembers}
+              departments={departments}
               onUpdate={handleCardUpdate}
             />
           )}

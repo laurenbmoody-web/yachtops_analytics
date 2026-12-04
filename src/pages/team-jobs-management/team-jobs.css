@@ -641,7 +641,14 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-qa-stack { display: inline-flex; align-items: center; }
 .tj-qa-ava.xs { width: 21px; height: 21px; font-size: 9px; border: 1.5px solid #FFFFFF; }
 .tj-qa-stack .tj-qa-ava.xs + .tj-qa-ava.xs { margin-left: -7px; }
-.tj-qa-count { font-size: 9px; font-weight: 700; color: #6B7280; margin-left: 3px; }
+/* The overflow bubble sits in the stack as another avatar — "+N" rather than a
+   face — so three or more people read as two avatars and a count. */
+.tj-qa-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 21px; height: 21px; border-radius: 999px; flex: none;
+  background: #EEF2F7; color: #6B7280; border: 1.5px solid #FFFFFF;
+  font-size: 8.5px; font-weight: 700; margin-left: -7px;
+}
 .tj-qa-add { margin-left: auto; color: #C9CED6; display: inline-flex; }
 .tj-qa-row:hover .tj-qa-add { color: #C65A1A; }
 
@@ -650,6 +657,8 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 .tj-qa-ph { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
   color: #8B8478; padding: 3px 6px 7px; margin: 0; }
+.tj-qa-ph.sub { padding-top: 9px; border-top: 1px solid #F0F1F5; margin-top: 4px; }
+.tj-qa-ava.sm.team { background: #EEF2F7; color: #6B7280; }
 .tj-qa-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
 .tj-qa-row { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 8px;
   border: none; border-radius: 8px; background: none; cursor: pointer; text-align: left;
