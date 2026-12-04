@@ -186,7 +186,7 @@ const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true, onSt
             ref={inputRef}
             type="text"
             className="cd-stepinput"
-            placeholder=""
+            placeholder="Add step"
             aria-label="New step"
             value={draft}
             onChange={(e) => setDraft(e?.target?.value)}
