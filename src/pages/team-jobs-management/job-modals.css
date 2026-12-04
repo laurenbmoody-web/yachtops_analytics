@@ -977,7 +977,7 @@
 /* The add-step field reads like the rows below it (Due date, Remind me): no
    "+" button — Enter saves — and the placeholder sits in the same muted tone
    as a resting row label. */
-.cd-stepadd { display: flex; align-items: center; gap: 10px; padding: 0; }
+.cd-stepadd { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
 /* The new-step row's tick box — an empty circle (clicking it focuses the line).
    It isn't a real step until the line has text and is saved. */
 .cd-stepcheck.add { cursor: text; border-color: #D6D9E0; background: #FFFFFF; }
@@ -1639,14 +1639,15 @@ textarea.cd-descline::placeholder { color: #AEB4C2; }
   background: #1C1B3A; color: #FFFFFF; font-size: 8px; font-weight: 700;
 }
 .cd-note-ava.img { object-fit: cover; }
-/* Labels as quiet #tokens, not filled pills. */
-.cd-labels { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 12px 0 2px; }
+/* Added labels in a label shape — a terracotta-outlined rounded tag. */
+.cd-labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; }
 .cd-labeltok {
-  display: inline-flex; align-items: center; gap: 5px;
-  font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #C65A1A;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 11px; border-radius: 999px;
+  border: 1px solid rgba(198, 90, 26, 0.28); background: #FFFFFF; color: #C65A1A;
+  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif;
 }
-.cd-labeltok::before { content: '#'; color: #CBA48C; }
-.cd-labeltokx { display: inline-flex; cursor: pointer; color: #C9CED6; }
+.cd-labeltokx { display: inline-flex; cursor: pointer; color: #C9A692; }
 .cd-labeltokx:hover { color: #C0453C; }
 /* A type line: an icon and a borderless input — what Labels / Notes add on. */
 .cd-typeline {
