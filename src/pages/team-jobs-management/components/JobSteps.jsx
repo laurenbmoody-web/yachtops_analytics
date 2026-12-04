@@ -177,14 +177,17 @@ const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true, onSt
       )}
 
       {canInteract && (
+        /* The new-step row is a tick box and a blank line — no "Add a step"
+            text. It isn't counted in the total until it has text and is saved
+            (Enter), which keeps the field focused for the next one. */
         <div className="cd-stepadd">
-          {/* No "+" button — Enter saves the step and keeps the field focused,
-              so the row reads like Due date / Remind me below. */}
+          <span className="cd-stepcheck add" aria-hidden="true" onClick={() => inputRef?.current?.focus()} />
           <input
             ref={inputRef}
             type="text"
             className="cd-stepinput"
-            placeholder="Add a step"
+            placeholder=""
+            aria-label="New step"
             value={draft}
             onChange={(e) => setDraft(e?.target?.value)}
             onKeyDown={(e) => {
