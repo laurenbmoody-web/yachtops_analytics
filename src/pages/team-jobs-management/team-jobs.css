@@ -712,9 +712,8 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-upgroup.overdue .tj-upcount { color: #B4443B; background: #FBEDEC; }
 .tj-uplist { display: flex; flex-direction: column; gap: 8px; }
 
-/* ── The running list (default view) ─────────────────────────────── */
-.tj-list { max-width: 760px; }
-.tj-list-add { margin-bottom: 16px; }
+/* ── The running list (an expanded board's full view) ────────────── */
+.tj-runlist { max-width: 820px; }
 
 /* Collapsed Anytime band at the top — undated jobs, one line until opened, so
    they never push today down. */
