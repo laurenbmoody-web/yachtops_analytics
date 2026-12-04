@@ -1816,25 +1816,6 @@ const TeamJobsManagement = () => {
     }
   };
 
-  /**
-   * Push a job's due date on by a day, from the card.
-   *
-   * Deferring is the commonest edit there is on a list like this — at the end
-   * of a watch, half of what did not get done just moves to tomorrow — and
-   * making it cost an open, a row, a picker and a close is why lists go
-   * stale instead. From an undated job it means "due tomorrow".
-   */
-  const pushDueDateByADay = (card, e) => {
-    e?.stopPropagation();
-    const raw = card?.dueDate || card?.due_date || null;
-    const base = raw ? new Date(String(raw)?.split('T')?.[0]) : new Date();
-    if (Number.isNaN(base?.getTime())) return;
-    base?.setDate(base?.getDate() + 1);
-    const pad = (n) => String(n)?.padStart(2, '0');
-    const next = `${base?.getFullYear()}-${pad(base?.getMonth() + 1)}-${pad(base?.getDate())}`;
-    handleCardUpdate(card?.id, { dueDate: next });
-  };
-
   const handleCardClick = (card) => { setSelectedCard(card); };
 
 
@@ -2440,19 +2421,6 @@ const TeamJobsManagement = () => {
                   <span className={`due${isOverdue ? ' overdue' : ''}`}>
                     <Icon name={isOverdue ? 'AlertTriangle' : 'Calendar'} size={11} />
                     {isoToUK(due)}
-                    {/* One day on, without opening anything. Shows on hover so
-                        the card stays quiet until you reach for it. */}
-                    {showEditPen && !isCompleted && (
-                      <button
-                        type="button"
-                        className="tj-due-push"
-                        title="Push to the next day"
-                        aria-label="Push due date to the next day"
-                        onClick={(e) => pushDueDateByADay(item, e)}
-                      >
-                        <Icon name="ChevronsRight" size={11} />
-                      </button>
-                    )}
                   </span>
                 )}
                 {item?.source === 'rotation' && (
