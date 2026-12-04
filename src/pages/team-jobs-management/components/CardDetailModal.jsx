@@ -73,6 +73,8 @@ const CardDetailModal = ({
   // the collapsed read-out and hands back a clear-all for the row's ×.
   const [stepSummary, setStepSummary] = useState({ total: 0, done: 0 });
   const stepsClearRef = useRef(null);
+  // History reads as the job's metadata — collapsible, closed by default.
+  const [historyExpanded, setHistoryExpanded] = useState(false);
   const [checklist, setChecklist] = useState(card?.checklist || []);
   const [newChecklistItem, setNewChecklistItem] = useState('');
   const [notes, setNotes] = useState(card?.notes || []);
@@ -1222,25 +1224,30 @@ const CardDetailModal = ({
 
         <hr className="jm-rule" />
 
-        {/* ── History — one panel: who created the job, every change,
-            completion and comment, newest first. This is the job's metadata:
-            the old separate "Job metadata" box told the same story, so it's
-            gone. */}
-        <p className="jm-secthead">
-          <Icon name="Activity" size={14} />
-          History
-        </p>
-        <JobActivity
-          job={card}
-          activeTenantId={activeTenantId}
-          teamMembers={teamMembers}
-          refreshKey={activityKey}
-          creation={{
-            actorId: card?.created_by || card?.createdBy,
-            actorName: creatorInfo?.name,
-            timestamp: card?.createdAt,
-          }}
-        />
+        {/* ── History (collapsible) — who created the job, every change,
+            completion and comment, newest first. This is the job's metadata. */}
+        <div className="cd-meta">
+          <button type="button" className="cd-meta-head" onClick={() => setHistoryExpanded(v => !v)} aria-expanded={historyExpanded}>
+            <span className="jm-secthead" style={{ margin: 0 }}>
+              <Icon name="Activity" size={14} />
+              History
+            </span>
+            <Icon name={historyExpanded ? 'ChevronUp' : 'ChevronDown'} size={15} />
+          </button>
+          {historyExpanded && (
+            <JobActivity
+              job={card}
+              activeTenantId={activeTenantId}
+              teamMembers={teamMembers}
+              refreshKey={activityKey}
+              creation={{
+                actorId: card?.created_by || card?.createdBy,
+                actorName: creatorInfo?.name,
+                timestamp: card?.createdAt,
+              }}
+            />
+          )}
+        </div>
 
         {/* ── Legacy activity log (local-only cards from before job_activity) ── */}
         {filteredAuditTrail?.length > 0 && (
