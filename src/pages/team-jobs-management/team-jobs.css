@@ -720,14 +720,13 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 
 /* Collapsed Anytime band at the top — undated jobs, one line until opened, so
    they never push today down. */
-/* Anytime — the undated pile. Styled as a quiet section marker to match the
-   day markers below it (Today, Tomorrow, Overdue); the only extra is a chevron,
-   because this is the one marker that folds. No box, no fill, no accent wash,
-   no icon — just the label, a hairline, a faint count. */
+/* Anytime — the undated pile. A compact toggle tucked at the left: the label,
+   a faint count, a chevron. No box, no fill, no accent wash, no icon, no rule
+   across — it reads as a control you open, distinct from the dated markers. */
 .tj-anytimebar {
-  display: flex; align-items: center; gap: 10px; width: 100%;
+  display: inline-flex; align-items: center; gap: 8px;
   border: none; background: transparent; border-radius: 0;
-  padding: 4px 2px 9px; margin: 0 0 4px; cursor: pointer; text-align: left;
+  padding: 4px 2px 9px; margin: 0 0 2px; cursor: pointer; text-align: left;
   font: 700 10.5px 'Inter', system-ui, sans-serif; letter-spacing: 0.08em;
   text-transform: uppercase; color: #8B8478; transition: color 0.12s;
 }

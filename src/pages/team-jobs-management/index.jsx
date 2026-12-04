@@ -2561,7 +2561,6 @@ const TeamJobsManagement = () => {
               aria-expanded={open}
             >
               Anytime
-              <span className="tj-dayline" />
               <span className="tj-anytimecnt">{anytime.length}</span>
               <Icon name="ChevronDown" size={14} className="tj-anytimechev" />
             </button>
