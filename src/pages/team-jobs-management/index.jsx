@@ -1951,15 +1951,18 @@ const TeamJobsManagement = () => {
     next.delete('board');
     setSearchParams(next);
   };
-  // Today's board (the snapshot) vs an Upcoming planning list of everything
-  // ahead, in date order. In the URL so it survives a refresh.
-  const planView = searchParams?.get('view') === 'upcoming' ? 'upcoming' : 'today';
+  // The running list (default) vs the boards layout (the old column board). In
+  // the URL so it survives a refresh.
+  const planView = searchParams?.get('view') === 'boards' ? 'boards' : 'list';
   const setPlanView = (v) => {
     const next = new URLSearchParams(searchParams);
-    if (v === 'upcoming') next.set('view', 'upcoming'); else next.delete('view');
+    if (v === 'boards') next.set('view', 'boards'); else next.delete('view');
     next.delete('board');
     setSearchParams(next);
   };
+  // The Anytime band (undated jobs) is collapsed by default so it never pushes
+  // today down the running list.
+  const [anytimeOpen, setAnytimeOpen] = useState(false);
   // With one board open the page has a whole empty half to its right, so the
   // job detail docks into it as part of the page rather than sliding over it.
   const hasSideRoom = useHasSideRoom();
@@ -2347,15 +2350,14 @@ const TeamJobsManagement = () => {
   const getMyJobsForDept = (deptId) => applyToolbar(getMyJobsForDeptRaw(deptId));
   const getOpenJobsForDept = (deptId) => applyToolbar(getOpenJobsForDeptRaw(deptId));
 
-  // Upcoming — a running, date-ordered plan of every open job ahead (not just
-  // today's snapshot), grouped so you can see the week at a glance. Honours the
-  // Dept filter, search and other filters; completed and archived are left out.
-  const upcomingGroups = useMemo(() => {
+  // The running list (the new default): a collapsed Anytime band for undated
+  // jobs, then one marker per date (Overdue, Today, Tomorrow, then each day) in
+  // order, so the whole plan reads top to bottom. Same filtered set as above.
+  const listGroups = useMemo(() => {
     const pad = (n) => String(n)?.padStart(2, '0');
     const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const baseDate = new Date(`${todayLocal}T00:00:00`);
     const tomorrow = iso(new Date(baseDate.getTime() + 86400000));
-    const weekEnd = iso(new Date(baseDate.getTime() + 7 * 86400000));
 
     const filtered = applyToolbar((allItems || [])?.filter((item) => {
       if (item?.archived === true) return false;
@@ -2368,33 +2370,33 @@ const TeamJobsManagement = () => {
       return true;
     }));
 
-    const groups = [
-      { key: 'overdue', label: 'Overdue', items: [] },
-      { key: 'today', label: 'Today', items: [] },
-      { key: 'tomorrow', label: 'Tomorrow', items: [] },
-      { key: 'week', label: 'This week', items: [] },
-      { key: 'later', label: 'Later', items: [] },
-      { key: 'nodate', label: 'No date', items: [] },
-    ];
-    const by = Object.fromEntries(groups.map((g) => [g.key, g]));
+    const anytime = [];
+    const overdue = [];
+    const byDate = new Map();
     (filtered || []).forEach((it) => {
       const d = jobDueDate(it);
-      if (!d) by.nodate.items.push(it);
-      else if (d < todayLocal) by.overdue.items.push(it);
-      else if (d === todayLocal) by.today.items.push(it);
-      else if (d === tomorrow) by.tomorrow.items.push(it);
-      else if (d <= weekEnd) by.week.items.push(it);
-      else by.later.items.push(it);
+      if (!d) { anytime.push(it); return; }
+      if (d < todayLocal) { overdue.push(it); return; }
+      if (!byDate.has(d)) byDate.set(d, []);
+      byDate.get(d).push(it);
     });
-    const byDate = (a, b) => {
-      const da = jobDueDate(a); const db = jobDueDate(b);
-      if (!da && !db) return 0; if (!da) return 1; if (!db) return -1;
-      return da.localeCompare(db);
+
+    const dayLabel = (d) => {
+      if (d === todayLocal) return 'Today';
+      if (d === tomorrow) return 'Tomorrow';
+      const dt = new Date(`${d}T00:00:00`);
+      const wd = dt.toLocaleDateString(undefined, { weekday: 'short' });
+      return `${wd} · ${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}`;
     };
-    by.overdue.items.sort(byDate); by.week.items.sort(byDate); by.later.items.sort(byDate);
-    return groups;
+
+    const groups = [];
+    if (overdue.length) groups.push({ key: 'overdue', label: 'Overdue', overdue: true, items: overdue });
+    [...byDate.keys()].sort().forEach((d) => {
+      groups.push({ key: d, label: dayLabel(d), items: byDate.get(d) });
+    });
+    return { anytime, groups };
   }, [allItems, departmentFilter, applyToolbar, todayLocal]);
-  const upcomingTotal = upcomingGroups.reduce((n, g) => n + g.items.length, 0);
+  const listDatedTotal = listGroups.groups.reduce((n, g) => n + g.items.length, 0);
 
   // My personal lists on this vessel. loadBoardsFromSupabase already drops
   // everyone else's, but boards can also come from localStorage on this
@@ -2964,53 +2966,92 @@ const TeamJobsManagement = () => {
           </div>
         )}
 
-        {/* Today (the snapshot) vs Upcoming (a running plan ahead) */}
+        {/* The running list (default) vs the boards layout (the old columns) */}
         <div className="tj-viewtoggle" role="tablist" aria-label="Job view">
-          <button type="button" role="tab" aria-selected={planView === 'today'}
-            className={`tj-viewbtn${planView === 'today' ? ' on' : ''}`}
-            onClick={() => setPlanView('today')}>
-            <Icon name="LayoutGrid" size={14} />Today
+          <button type="button" role="tab" aria-selected={planView === 'list'}
+            className={`tj-viewbtn${planView === 'list' ? ' on' : ''}`}
+            onClick={() => setPlanView('list')}>
+            <Icon name="List" size={14} />List
           </button>
-          <button type="button" role="tab" aria-selected={planView === 'upcoming'}
-            className={`tj-viewbtn${planView === 'upcoming' ? ' on' : ''}`}
-            onClick={() => setPlanView('upcoming')}>
-            <Icon name="CalendarRange" size={14} />Upcoming
+          <button type="button" role="tab" aria-selected={planView === 'boards'}
+            className={`tj-viewbtn${planView === 'boards' ? ' on' : ''}`}
+            onClick={() => setPlanView('boards')}>
+            <Icon name="LayoutGrid" size={14} />Boards
           </button>
         </div>
 
-        {/* Upcoming — a date-ordered plan of every open job ahead */}
-        {planView === 'upcoming' && (
-          <div className="tj-upcoming">
+        {/* The running list — undated jobs fold into a collapsed Anytime band at
+            the top so they never push today down, then every dated job in order
+            under a day marker (Overdue, Today, Tomorrow, then each day). */}
+        {planView === 'list' && (
+          <div className="tj-list">
             {jobsLoading ? (
               renderColumnLoading()
-            ) : upcomingTotal === 0 ? (
-              <div className="tj-empty">
-                <div className="tj-empty-ico"><Icon name="CalendarCheck" size={17} /></div>
-                <p className="tj-empty-t">Nothing ahead</p>
-                <p className="tj-empty-s">{hasToolbarQuery ? 'No jobs match your search or filters.' : 'No open jobs scheduled yet.'}</p>
-              </div>
             ) : (
-              upcomingGroups.map((g) => g.items.length > 0 && (
-                <section key={g.key} className={`tj-upgroup${g.key === 'overdue' ? ' overdue' : ''}`}>
-                  <div className="tj-uphead">
-                    <span className="tj-uptitle">{g.label}</span>
-                    <span className="tj-upcount">{g.items.length}</span>
+              <>
+                {canQuickAddToDept(selectedDeptId) && (
+                  <div className="tj-list-add">
+                    <QuickAddJobInput
+                      target={{
+                        departmentId: departmentFilter?.id && departmentFilter?.id !== 'ALL' ? departmentFilter?.id : null,
+                        assignToMe: !(departmentFilter?.id && departmentFilter?.id !== 'ALL'),
+                      }}
+                      onAdd={handleQuickAddJob}
+                      placeholder="Add a job…"
+                    />
                   </div>
-                  <div className="tj-uplist">{g.items.map(renderJobCard)}</div>
-                </section>
-              ))
+                )}
+
+                {listGroups.anytime.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      className={`tj-anytimebar${anytimeOpen ? ' open' : ''}`}
+                      onClick={() => setAnytimeOpen((v) => !v)}
+                      aria-expanded={anytimeOpen}
+                    >
+                      <Icon name="Diamond" size={13} className="tj-anytimeico" />
+                      Anytime
+                      <span className="tj-anytimecnt">{listGroups.anytime.length}</span>
+                      <Icon name="ChevronDown" size={15} className="tj-anytimechev" />
+                    </button>
+                    {anytimeOpen && (
+                      <div className="tj-anytimebody">{listGroups.anytime.map(renderJobCard)}</div>
+                    )}
+                  </>
+                )}
+
+                {listGroups.groups.map((g) => (
+                  <section key={g.key} className={`tj-daygroup${g.overdue ? ' overdue' : ''}`}>
+                    <div className="tj-daymarker">
+                      <span className="tj-daylbl">{g.label}</span>
+                      <span className="tj-dayline" />
+                      <span className="tj-daynum">{g.items.length}</span>
+                    </div>
+                    <div className="tj-daylist">{g.items.map(renderJobCard)}</div>
+                  </section>
+                ))}
+
+                {listGroups.anytime.length === 0 && listDatedTotal === 0 && (
+                  <div className="tj-empty">
+                    <div className="tj-empty-ico"><Icon name="CalendarCheck" size={17} /></div>
+                    <p className="tj-empty-t">Nothing open</p>
+                    <p className="tj-empty-s">{hasToolbarQuery ? 'No jobs match your search or filters.' : 'No open jobs yet — add one above.'}</p>
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}
 
         {/* Boards Layout */}
-        {focusKey && planView !== 'upcoming' && (
+        {focusKey && planView === 'boards' && (
           <button type="button" className="tj-focusback" onClick={clearFocus}>
             <Icon name="ChevronLeft" size={14} />
             All boards
           </button>
         )}
-        <div className={`tj-boards${focusKey ? ' focused' : ''}${planView === 'upcoming' ? ' is-hidden' : ''}`}>
+        <div className={`tj-boards${focusKey ? ' focused' : ''}${planView !== 'boards' ? ' is-hidden' : ''}`}>
           {departmentFilter?.id === 'ALL' ? (
             /* ALL view: My Jobs + Open Jobs columns per department */
             (departments?.length === 0 ? (
