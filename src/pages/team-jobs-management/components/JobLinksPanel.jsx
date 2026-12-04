@@ -270,10 +270,9 @@ const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true 
                   >
                     Reference
                   </button>
-                  <span className="jl-purposesep" aria-hidden="true">·</span>
                   <button
                     type="button"
-                    className={`jl-purposeopt${link?.purpose === USES ? ' on' : ''}`}
+                    className={`jl-purposeopt uses${link?.purpose === USES ? ' on' : ''}`}
                     disabled={!canInteract}
                     onClick={() => handlePurpose(link, USES)}
                     title="The job uses this up — completing it takes the quantity out of stock"
@@ -299,20 +298,28 @@ const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true 
                   </select>
                 )}
                 {link?.purpose === USES && (
-                  <>
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
-                      className="jm-input jl-qtyfield"
-                      placeholder="Qty"
-                      defaultValue={link?.qty ?? ''}
+                  /* Quantity as a stepper: the number sits centred at rest, and
+                     the − / + reveal on hover. No number pad needed on a phone. */
+                  <div className="jl-stepper" title="How many this job uses">
+                    <button
+                      type="button"
+                      className="jl-stepbtn"
+                      disabled={!canInteract || (Number(link?.qty) || 1) <= 1}
+                      onClick={() => handleQty(link, Math.max(1, (Number(link?.qty) || 1) - 1))}
+                      aria-label="One fewer"
+                    >−</button>
+                    <span className="jl-stepn">{Number(link?.qty) || 1}</span>
+                    <button
+                      type="button"
+                      className="jl-stepbtn"
                       disabled={!canInteract}
-                      title="How many this job uses"
-                      onBlur={(e) => handleQty(link, e?.target?.value)}
-                    />
-                    <span className="jl-unit">{link?.item?.unit || ''}</span>
-                  </>
+                      onClick={() => handleQty(link, (Number(link?.qty) || 1) + 1)}
+                      aria-label="One more"
+                    >+</button>
+                  </div>
+                )}
+                {link?.purpose === USES && link?.item?.unit && link?.item?.unit !== 'each' && (
+                  <span className="jl-unit">{link?.item?.unit}</span>
                 )}
               </>
             )}

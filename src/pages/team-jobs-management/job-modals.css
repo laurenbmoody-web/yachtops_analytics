@@ -933,7 +933,7 @@
   background: none; color: #1C1B3A;
 }
 .cd-row.block:hover { background: none; }
-.cd-row.block .cd-rowico { margin-top: 3px; }
+.cd-row.block .cd-rowico { margin-top: 1px; }
 .cd-rowbody { flex: 1; min-width: 0; }
 
 /* the editor a row opens, sitting under it inside the stack */
@@ -974,17 +974,17 @@
 }
 .cd-step:hover .cd-stepx { opacity: 1; }
 .cd-stepx:hover { background: #FCF1F0; color: #C0453C; }
-.cd-stepadd { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
-.cd-stepaddico {
-  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-  width: 17px; height: 17px; color: #C65A1A;
-}
+/* The add-step field reads like the rows below it (Due date, Remind me): no
+   "+" button — Enter saves — and the placeholder sits in the same muted tone
+   as a resting row label. */
+.cd-stepadd { display: flex; align-items: center; gap: 8px; padding: 0; }
 .cd-stepinput {
-  flex: 1; min-width: 0; border: none; background: none; padding: 4px 2px;
+  flex: 1; min-width: 0; border: none; background: none; padding: 2px 0;
   font: 500 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
 }
-.cd-stepinput::placeholder { color: #AEB4C2; }
+.cd-stepinput::placeholder { color: #8B8478; }
 .cd-stepinput:focus { outline: none; }
+.cd-stepadding { flex: none; }
 .cd-stepcount {
   margin: 6px 0 0; font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif;
   color: #8B8478; font-variant-numeric: tabular-nums;
@@ -1176,20 +1176,42 @@
 .jm-drawer .jl-x { order: 2; }
 .jm-drawer .jl-qty { order: 3; flex: 1 1 100%; justify-content: flex-end; }
 
-/* Reference · Uses — what the link is for. A quiet text toggle, not pills: the
-   active word is underlined (Uses in terracotta, as it is the one that moves
-   stock), the other muted — so you choose it by name, never fall into it. */
+/* Reference / Uses — two outlined buttons. The active one fills: navy for
+   Reference, terracotta for Uses, so the choice that moves stock is the one
+   that stands out and is never fallen into. */
 .jl-purpose { display: inline-flex; align-items: center; gap: 8px; }
 .jl-purposeopt {
-  border: none; background: none; cursor: pointer; padding: 1px 0 2px;
-  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #AEB4C2;
-  border-bottom: 1.5px solid transparent; transition: color 0.12s, border-color 0.12s;
+  height: 34px; border: 1.4px solid #E5E7EB; border-radius: 9px; background: #FFFFFF;
+  cursor: pointer; padding: 0 14px;
+  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
 }
-.jl-purposeopt:hover:not(:disabled):not(.on) { color: #1C1B3A; }
-.jl-purposeopt.on:first-of-type { color: #1C1B3A; border-bottom-color: #1C1B3A; }
-.jl-purposeopt.on:last-of-type { color: #C65A1A; border-bottom-color: #C65A1A; }
-.jl-purposeopt:disabled { opacity: 0.45; cursor: not-allowed; }
-.jl-purposesep { color: #D7DBE2; font-weight: 700; }
+.jl-purposeopt:hover:not(:disabled):not(.on) { color: #1C1B3A; border-color: #CDD2DB; }
+.jl-purposeopt.on { border-color: #1C1B3A; color: #1C1B3A; }
+.jl-purposeopt.uses.on { border-color: #C65A1A; background: #C65A1A; color: #FFFFFF; }
+.jl-purposeopt:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Quantity stepper: the number sits centred at rest; − / + reveal on hover
+   (or keyboard focus), so a phone never needs a number pad. */
+.jl-stepper {
+  display: inline-flex; align-items: center; height: 34px;
+  border: 1px solid #E5E7EB; border-radius: 9px; background: #FFFFFF; overflow: hidden;
+}
+.jl-stepbtn {
+  width: 0; padding: 0; height: 100%; border: 0; background: #FFFFFF; cursor: pointer;
+  color: #C65A1A; font-size: 16px; font-weight: 600; line-height: 1;
+  opacity: 0; overflow: hidden; transition: width 0.12s ease, opacity 0.12s;
+}
+.jl-stepper:hover .jl-stepbtn:not(:disabled),
+.jl-stepper:focus-within .jl-stepbtn:not(:disabled) { width: 30px; opacity: 1; }
+.jl-stepbtn:first-child { border-right: 1px solid #F0F1F5; }
+.jl-stepbtn:last-child { border-left: 1px solid #F0F1F5; }
+.jl-stepbtn:hover:not(:disabled) { background: #F6F8FB; }
+.jl-stepbtn:disabled { color: #D7DBE2; cursor: not-allowed; }
+.jl-stepn {
+  min-width: 44px; text-align: center; color: #1C1B3A;
+  font: 700 13px 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
 
 .jl-qtyfield { width: 72px; padding: 7px 9px; text-align: center; }
 /* Which size comes off the shelf, for a size-tracked item. Sits before the
@@ -1532,9 +1554,30 @@
 .cd-kvhead[aria-expanded="true"] .cd-kvheadadd { opacity: 1; }
 .cd-kvhead[aria-expanded="true"] .cd-kvheadadd { transform: rotate(45deg); }
 @media (hover: none) { .jm-drawer .cd-kv > .k.cd-kvhead .cd-kvheadadd { opacity: 1; } }
-/* Description leads the pane under the title, so its text reads left-aligned
-   rather than tucked to the right like the one-line read-outs. */
+/* Description leads the pane directly under the title: no rule line boxing it
+   off, and its text reads left-aligned rather than tucked to the right. */
+.jm-drawer .cd-descfirst { border-bottom: none; padding-top: 2px; }
 .jm-drawer .cd-descfirst > *:not(.k) { text-align: left; }
+
+/* Department / Labels / Notes: a row of buttons that each expand onto their
+   own line when clicked. */
+.cd-fields { margin: 2px 0; }
+.cd-fieldbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.cd-fieldbtn {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 34px; padding: 0 13px; border: 1px solid #E5E7EB; border-radius: 9px;
+  background: #FFFFFF; cursor: pointer;
+  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
+  transition: background 0.12s, border-color 0.12s;
+}
+.cd-fieldbtn:hover { background: #F6F8FB; border-color: #CDD2DB; }
+.cd-fieldbtn svg { color: #8B8478; }
+.cd-fieldcount {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+  background: #EEF2F7; color: #C65A1A; font-size: 10px; font-weight: 700;
+}
+.cd-fieldopen { margin-top: 10px; }
 .jm-drawer .cd-kv .cd-text,
 .jm-drawer .cd-kv .cd-detailedit {
   font: 500 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;

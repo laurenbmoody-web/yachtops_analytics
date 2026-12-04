@@ -152,14 +152,13 @@ const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true }) =>
 
       {canInteract && (
         <div className="cd-stepadd">
-          <span className="cd-stepaddico">
-            {adding ? <span className="jm-spin sm" /> : <Icon name="Plus" size={14} />}
-          </span>
+          {/* No "+" button — Enter saves the step and keeps the field focused,
+              so the row reads like Due date / Remind me below. */}
           <input
             ref={inputRef}
             type="text"
             className="cd-stepinput"
-            placeholder="Add step"
+            placeholder="Add a step"
             value={draft}
             onChange={(e) => setDraft(e?.target?.value)}
             onKeyDown={(e) => {
@@ -167,6 +166,7 @@ const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true }) =>
               if (e?.key === 'Escape') setDraft('');
             }}
           />
+          {adding && <span className="jm-spin sm cd-stepadding" />}
         </div>
       )}
 
