@@ -303,13 +303,16 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-addjob:hover { color: #C65A1A; border-color: #F3D9CB; background: #EEF2F7; }
 
 /* ── job cards ──────────────────────────────────────────────── */
+/* Editorial list, not boxed widgets: each job is a row separated from the
+   next by a hairline and whitespace — no border box around every one. */
 .tj-card {
   display: block; width: 100%; text-align: left;
-  background: #FFFFFF; border: 1px solid #EEF0F4; border-radius: 12px;
-  padding: 12px 13px; margin-bottom: 9px; cursor: pointer;
-  transition: border-color 0.14s, box-shadow 0.14s, transform 0.14s;
+  background: transparent; border: none; border-bottom: 1px solid #F0F1F5;
+  border-radius: 8px; padding: 11px 8px; margin-bottom: 0; cursor: pointer;
+  transition: background 0.14s;
 }
-.tj-card:hover { border-color: #DCDFE6; box-shadow: 0 6px 16px -10px rgba(28,27,58,0.28); }
+.tj-card:last-child { border-bottom: none; }
+.tj-card:hover { background: #F1F5F9; }
 .tj-card.done { opacity: 0.55; }
 .tj-card-row { display: flex; align-items: flex-start; gap: 8px; }
 .tj-card-main { flex: 1; min-width: 0; }

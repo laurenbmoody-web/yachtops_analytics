@@ -1965,7 +1965,16 @@ const TeamJobsManagement = () => {
   };
   // The Anytime band (undated jobs) in the expanded-board list is collapsed by
   // default so it never pushes today down.
-  const [anytimeOpen, setAnytimeOpen] = useState(false);
+  // Which columns have their Anytime band expanded. Keyed per column so opening
+  // one board's undated pile does not open every other board's at once. Starts
+  // empty — Anytime is collapsed by default, on the kanban and when expanded.
+  const [anytimeOpenKeys, setAnytimeOpenKeys] = useState(() => new Set());
+  const isAnytimeOpen = (key) => anytimeOpenKeys?.has(key);
+  const toggleAnytime = (key) => setAnytimeOpenKeys((prev) => {
+    const next = new Set(prev);
+    if (next.has(key)) next.delete(key); else next.add(key);
+    return next;
+  });
   // With one board open the page has a whole empty half to its right, so the
   // job detail docks into it as part of the page rather than sliding over it.
   const hasSideRoom = useHasSideRoom();
@@ -2530,29 +2539,33 @@ const TeamJobsManagement = () => {
     return { anytime, groups, completed };
   };
 
-  // The expanded-board view: the same jobs, listed better — an Anytime band for
-  // undated work, then every dated job in order under a day marker.
-  const renderRunningList = (items) => {
+  // The running list — the single way a column's jobs are laid out, whether the
+  // board is a narrow kanban column or expanded full-width. An Anytime band for
+  // undated work (collapsible, keyed per column so each board remembers its own
+  // state), then every dated job in order under a day marker, then anything
+  // completed today. `colKey` must be stable per column.
+  const renderRunningList = (items, colKey = 'focus') => {
     const { anytime, groups, completed } = groupByDay(items);
     if (anytime.length === 0 && groups.length === 0 && completed.length === 0) {
       return <div className="tj-empty" style={{ padding: '24px 12px' }}><p className="tj-empty-s">Nothing here yet.</p></div>;
     }
+    const open = isAnytimeOpen(colKey);
     return (
       <div className="tj-runlist">
         {anytime.length > 0 && (
           <>
             <button
               type="button"
-              className={`tj-anytimebar${anytimeOpen ? ' open' : ''}`}
-              onClick={() => setAnytimeOpen((v) => !v)}
-              aria-expanded={anytimeOpen}
+              className={`tj-anytimebar${open ? ' open' : ''}`}
+              onClick={() => toggleAnytime(colKey)}
+              aria-expanded={open}
             >
               <Icon name="Diamond" size={13} className="tj-anytimeico" />
               Anytime
               <span className="tj-anytimecnt">{anytime.length}</span>
               <Icon name="ChevronDown" size={15} className="tj-anytimechev" />
             </button>
-            {anytimeOpen && <div className="tj-anytimebody">{anytime.map(renderJobCard)}</div>}
+            {open && <div className="tj-anytimebody">{anytime.map(renderJobCard)}</div>}
           </>
         )}
         {groups.map((g) => (
@@ -2575,50 +2588,11 @@ const TeamJobsManagement = () => {
     );
   };
 
-  // A day column: today's work, then anything that rolled over under its own
-  // header so it is visible without pretending to be today's list. When a board
-  // is expanded (focusKey set) it switches to the fuller running list instead.
-  const renderDayColumn = (items) => {
-    if (focusKey) return renderRunningList(items);
-    const { today, earlier } = splitByDay(items);
-    if (today?.length === 0 && earlier?.length === 0) return null;
-    return (
-      <>
-        {today?.length > 0
-          ? renderColumnItems(today)
-          : (
-            <div className="tj-empty" style={{ padding: '20px 12px' }}>
-              <p className="tj-empty-s">Nothing due today.</p>
-            </div>
-          )}
-        {earlier?.length > 0 && (
-          <>
-            <div className="tj-donerule">Rolled over ({earlier?.length})</div>
-            {renderColumnItems(earlier)}
-          </>
-        )}
-      </>
-    );
-  };
-
-  // Render items in a column: open first, then a hairline rule, then completed.
-  // Expanded (focusKey) renders the fuller running list instead.
-  const renderColumnItems = (items) => {
-    if (focusKey) return renderRunningList(items);
-    const openJobs = items?.filter(i => i?.status !== 'completed');
-    const completedJobs = items?.filter(i => i?.status === 'completed');
-    return (
-      <>
-        <div>{openJobs?.map(renderJobCard)}</div>
-        {completedJobs?.length > 0 && (
-          <>
-            <div className="tj-donerule">Completed today ({completedJobs?.length})</div>
-            <div>{completedJobs?.map(renderJobCard)}</div>
-          </>
-        )}
-      </>
-    );
-  };
+  // Both of these now render the SAME running list as the expanded view, so a
+  // board reads identically whether it is a kanban column or opened full-width.
+  // Kept as two names only because call sites already use them.
+  const renderDayColumn = (items, colKey = 'focus') => renderRunningList(items, colKey);
+  const renderColumnItems = (items, colKey = 'focus') => renderRunningList(items, colKey);
 
   // Handle Accept with Edit — opens JobEditModal in acceptance mode
   const handleAcceptWithEdit = (card) => {
@@ -3052,7 +3026,7 @@ const TeamJobsManagement = () => {
                                 ? 'No jobs match your search or filters.'
                                 : 'Nothing due today and nothing overdue.')
                             ) : (
-                              renderColumnItems(myJobsDept)
+                              renderColumnItems(myJobsDept, `mine:${dept?.id}`)
                             )}
                           </div>
                           {canQuickAddToDept(dept?.id) && (
@@ -3087,7 +3061,7 @@ const TeamJobsManagement = () => {
                               ? 'No jobs match your search or filters.'
                               : `All caught up for ${dept?.name}.`)
                           ) : (
-                            renderColumnItems(openJobsDept)
+                            renderColumnItems(openJobsDept, `open:${dept?.id}`)
                           )}
                         </div>
                         {canQuickAddToDept(dept?.id) && (
@@ -3135,7 +3109,7 @@ const TeamJobsManagement = () => {
                               ? 'No jobs match your search or filters.'
                               : 'Yours alone — add the first thing below.')
                         ) : (
-                          renderColumnItems(boardItems)
+                          renderColumnItems(boardItems, `board:${board?.id}`)
                         )}
                       </div>
                       <div className="tj-col-foot">
@@ -3183,7 +3157,7 @@ const TeamJobsManagement = () => {
                         : 'Nothing due today and nothing overdue.'
                     )
                   ) : (
-                    renderDayColumn(isViewingOwnDept ? myJobsItems : openJobsForSelectedDept)
+                    renderDayColumn(isViewingOwnDept ? myJobsItems : openJobsForSelectedDept, `mine:${_effectiveDeptId || 'all'}`)
                   )}
                 </div>
                 {canQuickAddToDept(selectedDeptId) && (
@@ -3337,7 +3311,7 @@ const TeamJobsManagement = () => {
                                 ? 'No jobs match your search or filters.'
                                 : 'Add a job to get this board moving.')
                             ) : (
-                              renderColumnItems(boardItems)
+                              renderColumnItems(boardItems, `board:${board?.id}`)
                             )}
                             <div className="tj-col-foot">
                               <div className="tj-col-total">
@@ -3426,7 +3400,7 @@ const TeamJobsManagement = () => {
                               ? 'No jobs match your search or filters.'
                               : 'Yours alone — add the first thing below.')
                         ) : (
-                          renderColumnItems(boardItems)
+                          renderColumnItems(boardItems, `board:${board?.id}`)
                         )}
                       </div>
                       <div className="tj-col-foot">
