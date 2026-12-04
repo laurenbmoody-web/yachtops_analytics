@@ -114,6 +114,8 @@ const CardDetailModal = ({
   // Description editing in place, the way To Do lets you add a note without
   // opening anything. Separate from editMode, which is the whole form.
   const [editingDetail, setEditingDetail] = useState(false);
+  // Click-to-rename, so the title doesn't need the full edit form either.
+  const [editingTitle, setEditingTitle] = useState(false);
   
   const { userRole } = useRole();
 
@@ -446,6 +448,9 @@ const CardDetailModal = ({
   // and a completed job is a record — neither should be quietly reassigned.
   const showQuickActions = modalMode === 'FULL' && canFullEdit && !editMode
     && card?.source !== 'rotation' && card?.status !== 'completed';
+  // The title can be renamed in place, under the same conditions as the rows —
+  // so the common edits never need the full edit form (the pencil).
+  const titleInlineEditable = showQuickActions;
 
   const handleComplete = () => {
     if (showAssistedCompletion) {
@@ -513,6 +518,23 @@ const CardDetailModal = ({
               value={editedTitle}
               onChange={(e) => setEditedTitle(e?.target?.value)}
             />
+          ) : editingTitle ? (
+            /* Click-to-rename, saved on blur or Enter — no edit form needed. */
+            <input
+              autoFocus
+              type="text"
+              className="jm-titlefield"
+              defaultValue={card?.title || ''}
+              onBlur={(e) => {
+                const v = e?.target?.value?.trim();
+                setEditingTitle(false);
+                if (v && v !== card?.title) onUpdate(card?.id, { title: v });
+              }}
+              onKeyDown={(e) => {
+                if (e?.key === 'Enter') { e?.preventDefault(); e?.target?.blur(); }
+                else if (e?.key === 'Escape') { setEditingTitle(false); }
+              }}
+            />
           ) : (
             /* Complete is a circle beside the title, where To Do puts it —
                the one action you take most often should not be a button at
@@ -529,7 +551,21 @@ const CardDetailModal = ({
                   {card?.status === 'completed' && <Icon name="Check" size={14} />}
                 </button>
               )}
-              <h2 className="jm-title">{card?.title}</h2>
+              {titleInlineEditable ? (
+                <h2
+                  className="jm-title cd-titleedit"
+                  role="button"
+                  tabIndex={0}
+                  title="Tap to rename"
+                  onClick={() => setEditingTitle(true)}
+                  onKeyDown={(e) => { if (e?.key === 'Enter' || e?.key === ' ') { e?.preventDefault(); setEditingTitle(true); } }}
+                >
+                  {card?.title}
+                  <Icon name="Pencil" size={13} className="cd-titlepen" />
+                </h2>
+              ) : (
+                <h2 className="jm-title">{card?.title}</h2>
+              )}
             </div>
           )}
           <div className="cd-tags">
@@ -609,6 +645,7 @@ const CardDetailModal = ({
                   <Icon name="X" size={14} />
                 </span>
               )}
+              <Icon name="ChevronDown" size={15} className="cd-rowchev" />
             </button>
             {openQuick === 'due' && (
               <div className="cd-rowpanel">
@@ -676,6 +713,7 @@ const CardDetailModal = ({
                   <Icon name="X" size={14} />
                 </span>
               )}
+              <Icon name="ChevronDown" size={15} className="cd-rowchev" />
             </button>
             {openQuick === 'assign' && (
               <div className="cd-rowpanel">
@@ -717,6 +755,7 @@ const CardDetailModal = ({
                   <Icon name="X" size={14} />
                 </span>
               )}
+              <Icon name="ChevronDown" size={15} className="cd-rowchev" />
             </button>
             {openQuick === 'priority' && (
               <div className="cd-rowpanel">
