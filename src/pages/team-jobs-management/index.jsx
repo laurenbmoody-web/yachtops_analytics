@@ -2331,6 +2331,11 @@ const TeamJobsManagement = () => {
     // Show edit pen only when user can edit department AND job is not from rotation AND tier is COMMAND/CHIEF/HOD
     const isEditableTier = effectiveTier === 'COMMAND' || effectiveTier === 'CHIEF' || effectiveTier === 'HOD';
     const showEditPen = !isDutySet && _canEditDept && item?.source !== 'rotation' && isEditableTier;
+    // Quick-action rail: like the pen, but rotation jobs get it too. Each edit
+    // writes to that day's own job row, so it covers just that day (e.g. hand it
+    // to someone else when a crew member is sick) and never the rotation itself —
+    // past and future days are separate rows and stay as the rotation set them.
+    const showQuickActions = !isDutySet && _canEditDept && isEditableTier;
     const isCheckboxLoading = completingJobId === item?.id;
     const due = jobDueDate(item);
     const isOverdue = !isCompleted && !!due && due < todayLocal;
@@ -2410,8 +2415,8 @@ const TeamJobsManagement = () => {
           </div>
 
           {/* Quick actions — assign, due date, priority — straight from the
-              card, no drawer. Same edit gate as the pen. */}
-          {showEditPen && (
+              card, no drawer. Rotation jobs get these too (per-day only). */}
+          {showQuickActions && (
             <JobQuickActions
               job={item}
               teamMembers={teamMembers}
