@@ -553,8 +553,23 @@ const TeamJobsManagement = () => {
         rotationRows = rotData || [];
       }
 
+      // Jobs another team has SENT to the department being viewed. These keep
+      // the sender's department_id, so the department filter above never returns
+      // them — fetch them by target so they can appear in the "from other teams"
+      // band on the receiving team's list.
+      let incomingRows = [];
+      if (selectedDept && selectedDept?.id !== 'ALL') {
+        const { data: inRows } = await supabase
+          ?.from('team_jobs')
+          ?.select('*')
+          ?.eq('tenant_id', activeTenantId)
+          ?.eq('target_department_id', selectedDept?.id)
+          ?.eq('status', 'OPEN');
+        incomingRows = inRows || [];
+      }
+
       // Merge: deduplicate by id
-      const allRows = [...(jobRows || []), ...completedTodayRows, ...rotationRows];
+      const allRows = [...(jobRows || []), ...completedTodayRows, ...rotationRows, ...incomingRows];
       const seenIds = new Set();
       const dedupedRows = allRows?.filter(r => {
         if (seenIds?.has(r?.id)) return false;
@@ -575,6 +590,12 @@ const TeamJobsManagement = () => {
         priority: j?.priority || null,
         department: j?.department_id || null,
         department_id: j?.department_id || null,
+        // Cross-department send: target = the team it was sent to, source = the
+        // team that sent it. Drive the "from other teams" band and keep the
+        // creator's own list showing it.
+        target_department_id: j?.target_department_id || null,
+        source_department_id: j?.source_department_id || null,
+        cross_dept_status: j?.cross_dept_status || null,
         board: j?.board_id || null,
         assigned_to: j?.assigned_to || null,
         dueDate: j?.due_date || null,
@@ -1841,6 +1862,15 @@ const TeamJobsManagement = () => {
     if (Object.prototype.hasOwnProperty.call(patch, 'department')) {
       merged.department_id = patch?.department || null;
     }
+    // Sending a job to another team: target = that team, source = the job's own
+    // (creator's) department, status marks it shared. Clearing the target puts
+    // it back to a plain single-team job.
+    if (Object.prototype.hasOwnProperty.call(patch, 'target_department_id')) {
+      const tid = patch?.target_department_id || null;
+      merged.target_department_id = tid;
+      merged.source_department_id = tid ? (merged?.department_id || existing?.department_id || null) : null;
+      merged.cross_dept_status = tid ? 'SHARED' : 'NONE';
+    }
 
     const updatedCards = cards?.map(c => (c?.id === cardId ? { ...c, ...merged } : c));
     setCards(updatedCards);
@@ -1871,6 +1901,14 @@ const TeamJobsManagement = () => {
     }
     if ('department' in patch && patch?.department && isValidUUID(patch?.department)) {
       row.department_id = patch?.department;
+    }
+    if ('target_department_id' in patch) {
+      const tid = patch?.target_department_id;
+      row.target_department_id = (tid && isValidUUID(tid)) ? tid : null;
+      row.source_department_id = row.target_department_id
+        ? ((merged?.department_id && isValidUUID(merged?.department_id)) ? merged?.department_id : null)
+        : null;
+      row.cross_dept_status = row.target_department_id ? 'SHARED' : 'NONE';
     }
     if (Object.keys(row)?.length === 1) return; // nothing but the timestamp
 
@@ -2346,6 +2384,25 @@ const TeamJobsManagement = () => {
   const getMyJobsForDept = (deptId) => applyToolbar(getMyJobsForDeptRaw(deptId));
   const getOpenJobsForDept = (deptId) => applyToolbar(getOpenJobsForDeptRaw(deptId));
 
+  // Jobs another team has sent to the department being viewed — surfaced in the
+  // "from other teams" band, grouped by the team that sent each one. The job
+  // keeps the sender's department_id (so the sender still sees it); it lands
+  // here because its target_department_id is the team we are looking at.
+  const incomingFromTeamsRaw = (selectedDeptId && selectedDeptId !== 'ALL')
+    ? (mergedCards || [])?.filter(item => {
+        if (item?.archived || item?.status === 'completed') return false;
+        if (!item?.target_department_id || item?.target_department_id !== selectedDeptId) return false;
+        // If it is assigned to me by name it is already on my own list, so it
+        // doesn't need to repeat in the band — the band is the team's shared
+        // inbox for work that isn't yet on someone's personal list.
+        const onIt = Array.isArray(item?.assignees) && item?.assignees?.includes(me);
+        const assignedTo = item?.assigned_to ?? item?.assignedTo ?? null;
+        if (onIt || assignedTo === me) return false;
+        return true;
+      })
+    : [];
+  const incomingFromTeams = applyToolbar(incomingFromTeamsRaw);
+
 
   // My personal lists on this vessel. loadBoardsFromSupabase already drops
   // everyone else's, but boards can also come from localStorage on this
@@ -2566,6 +2623,47 @@ const TeamJobsManagement = () => {
   // Kept as two names only because call sites already use them.
   const renderDayColumn = (items, colKey = 'focus') => renderRunningList(items, colKey);
   const renderColumnItems = (items, colKey = 'focus') => renderRunningList(items, colKey);
+
+  // "From other teams" — the receiving team's inbox. A collapsible band (same
+  // compact toggle as Anytime) that sits at the top of the team's list and
+  // groups incoming jobs by the team that sent them ("Sent by Deck"). Nothing
+  // to accept or reject: the job simply shows here as well as on the sender's
+  // own list.
+  const renderFromTeams = (items, colKey) => {
+    if (!items || items.length === 0) return null;
+    const open = isAnytimeOpen(colKey);
+    const bySender = new Map();
+    items.forEach((it) => {
+      const sid = it?.source_department_id || 'other';
+      if (!bySender.has(sid)) bySender.set(sid, []);
+      bySender.get(sid).push(it);
+    });
+    const deptName = (id) => (departments?.find(d => d?.id === id)?.name) || 'Another team';
+    return (
+      <div className="tj-fromteams">
+        <button
+          type="button"
+          className={`tj-anytimebar${open ? ' open' : ''}`}
+          onClick={() => toggleAnytime(colKey)}
+          aria-expanded={open}
+        >
+          From other teams
+          <span className="tj-anytimecnt">{items.length}</span>
+          <Icon name="ChevronDown" size={14} className="tj-anytimechev" />
+        </button>
+        {open && (
+          <div className="tj-fromteams-body">
+            {[...bySender.entries()].map(([sid, jobs]) => (
+              <section key={sid} className="tj-fromteams-group">
+                <p className="tj-fromteams-sender">Sent by {deptName(sid)}</p>
+                <div className="tj-daylist">{jobs.map(renderJobCard)}</div>
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   // Handle Accept with Edit — opens JobEditModal in acceptance mode
   const handleAcceptWithEdit = (card) => {
@@ -3119,16 +3217,18 @@ const TeamJobsManagement = () => {
                   </button>
                 </div>
                 <div className="tj-col-body">
+                  {/* The team's inbox from other teams sits above its own work. */}
+                  {renderFromTeams(incomingFromTeams, `fromteams:${selectedDeptId}`)}
                   {jobsLoading ? (
                     renderColumnLoading()
                   ) : (isViewingOwnDept ? myJobsItems : openJobsForSelectedDept)?.length === 0 ? (
-                    renderColumnEmpty(
+                    (incomingFromTeams?.length > 0 ? null : renderColumnEmpty(
                       isViewingOwnDept ? 'Check' : 'Inbox',
                       isViewingOwnDept ? 'Nothing on your list' : `No open jobs for ${departmentFilter?.label}`,
                       hasToolbarQuery
                         ? 'No jobs match your search or filters.'
                         : 'Nothing due today and nothing overdue.'
-                    )
+                    ))
                   ) : (
                     renderDayColumn(isViewingOwnDept ? myJobsItems : openJobsForSelectedDept, `mine:${_effectiveDeptId || 'all'}`)
                   )}

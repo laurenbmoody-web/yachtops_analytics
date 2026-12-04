@@ -445,6 +445,14 @@ const CardDetailModal = ({
   const quickAssigneeLabel = quickAssigneeMembers?.length
     ? quickAssigneeMembers?.map(m => String(m?.name || '')?.split(' ')?.[0])?.join(', ')
     : null;
+  // When a job has been sent to a whole team (with or without named people).
+  const quickTeamLabel = card?.target_department_id
+    ? (getDepartmentName(card?.target_department_id) || 'another team')
+    : null;
+  const assignRowLabel = [
+    quickAssigneeLabel,
+    quickTeamLabel ? `→ ${quickTeamLabel}` : null,
+  ]?.filter(Boolean)?.join('  ') || 'Assign to';
   const initialsOf = (name) => String(name || '')
     ?.split(' ')?.map(n => n?.[0])?.filter(Boolean)?.slice(0, 2)?.join('')?.toUpperCase();
 
@@ -743,7 +751,7 @@ const CardDetailModal = ({
             {/* Assign */}
             <button
               type="button"
-              className={`cd-row${openQuick === 'assign' ? ' open' : ''}${quickAssigneeLabel ? ' set' : ''}`}
+              className={`cd-row${openQuick === 'assign' ? ' open' : ''}${(quickAssigneeLabel || quickTeamLabel) ? ' set' : ''}`}
               onClick={() => setOpenQuick(openQuick === 'assign' ? null : 'assign')}
             >
               {quickAssigneeMembers?.length > 0 ? (
@@ -757,15 +765,15 @@ const CardDetailModal = ({
               ) : (
                 <span className="cd-rowico"><Icon name="UserPlus" size={15} /></span>
               )}
-              <span className="cd-rowlabel">{quickAssigneeLabel || 'Assign to'}</span>
-              {quickAssigneeIds?.length > 0 && (
+              <span className="cd-rowlabel">{assignRowLabel}</span>
+              {(quickAssigneeIds?.length > 0 || quickTeamLabel) && (
                 <span
                   role="button"
                   tabIndex={0}
                   className="cd-rowclear"
                   title="Unassign"
-                  onClick={(e) => { e?.stopPropagation(); applyQuick({ assignees: [] }); }}
-                  onKeyDown={(e) => { if (e?.key === 'Enter') { e?.stopPropagation(); applyQuick({ assignees: [] }); } }}
+                  onClick={(e) => { e?.stopPropagation(); applyQuick({ assignees: [], target_department_id: null }); }}
+                  onKeyDown={(e) => { if (e?.key === 'Enter') { e?.stopPropagation(); applyQuick({ assignees: [], target_department_id: null }); } }}
                 >
                   <Icon name="X" size={14} />
                 </span>
@@ -776,18 +784,31 @@ const CardDetailModal = ({
               <div className="cd-rowpanel">
                 <AssigneePicker
                   multiple
+                  allowTeams
                   options={(teamMembers || [])?.map(m => ({
                     value: m?.id || m?.user_id,
                     label: m?.name,
                     description: getDepartmentName(m?.department_id) || undefined,
                     dept: m?.department_id || m?.department || null,
                   }))}
-                  value={quickAssigneeIds}
+                  value={[
+                    ...(quickAssigneeIds || []),
+                    ...(card?.target_department_id ? [`team:${card?.target_department_id}`] : []),
+                  ]}
                   ownDeptId={jobDeptId || currentUser?.department_id || null}
                   allByDefault={assignEveryone}
                   /* Saves without closing, so you can tick several people in one
-                     go — a watch job often takes more than one. */
-                  onChange={(next) => onUpdate(card?.id, { assignees: next || [] })}
+                     go — a watch job often takes more than one. Ticking a team
+                     header sends the whole job to that team instead. */
+                  onChange={(next) => {
+                    const arr = next || [];
+                    const teamTok = arr?.find(v => typeof v === 'string' && v?.startsWith('team:'));
+                    const ids = arr?.filter(v => !(typeof v === 'string' && v?.startsWith('team:')));
+                    onUpdate(card?.id, {
+                      assignees: ids,
+                      target_department_id: teamTok ? teamTok?.slice(5) : null,
+                    });
+                  }}
                   placeholder="Search crew…"
                 />
               </div>
