@@ -3,8 +3,8 @@ import './PathLabel.css';
 
 /**
  * A materialized location/category path shown compactly: just the last segment,
- * with the full path on hover (native tooltip). A faint "…/" marks that there's
- * more above it. Keeps long paths like
+ * with the full path on hover (native tooltip). A faint dotted underline marks
+ * that there's more above it. Keeps long paths like
  *   Crew > Uniform > Womens > General > Off Charter > Top
  * from cluttering a row — you see "Top", hover for the rest.
  *
@@ -23,10 +23,9 @@ export default function PathLabel({ path, segments, className = '', title: title
 
   return (
     <span
-      className={`pathlabel${className ? ` ${className}` : ''}`}
+      className={`pathlabel${hasMore ? ' has-more' : ''}${className ? ` ${className}` : ''}`}
       title={titleProp || (hasMore ? pretty : undefined)}
     >
-      {hasMore && <span className="pathlabel-more" aria-hidden="true">…/</span>}
       {last}
     </span>
   );

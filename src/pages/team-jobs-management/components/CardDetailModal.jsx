@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { dateLocale } from '../../../utils/dateFormat';
 import Icon from '../../../components/AppIcon';
 import DateInput from '../../../components/ui/DateInput';
@@ -13,7 +13,7 @@ import '../../duty-sets-rotation-management/duty-sets.css';
 
 import { exportAuditTrailCSV } from '../utils/cardStorage';
 import { useRole } from '../../../contexts/RoleContext';
-import { hasCommandAccess, hasChiefAccess, loadUsers } from '../../../utils/authStorage';
+import { hasCommandAccess, hasChiefAccess, hasHODAccess, loadUsers } from '../../../utils/authStorage';
 import { format } from 'date-fns';
 import { canPerformAction, getDisabledTooltip } from '../utils/tierPermissions';
 import { loadJobNotes, addJobNote, mergeNotes, jobHasServerNotes } from '../utils/jobNotes';
@@ -21,15 +21,9 @@ import { loadJobNotes, addJobNote, mergeNotes, jobHasServerNotes } from '../util
 const isUUIDish = (v) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i?.test(String(v || ''));
 
-// Priority / status → the shared jm-tag tones used across the Jobs modals
-const priorityTagTone = (priority) => {
-  switch (priority) {
-    case 'high': return 'danger';
-    case 'medium': return 'warn';
-    case 'low': return 'success';
-    default: return '';
-  }
-};
+// Status → the shared jm-tag tones used across the Jobs modals. (Priority no
+// longer renders as a chip here — it reads back on its own row, where the flag
+// takes the priority's colour.)
 const statusTagTone = (status) => {
   switch (status) {
     case 'active': return 'success';
@@ -134,6 +128,14 @@ const CardDetailModal = ({
   const canEditCoreFields = modalMode === 'FULL' && canPerformAction(currentUser, card, 'editCoreFields');
   const canAddNotes = modalMode === 'FULL' && canPerformAction(currentUser, card, 'addNotes');
   const canCompleteAction = modalMode === 'FULL' && canPerformAction(currentUser, card, 'complete');
+
+  // Department is set from whoever creates the job and shown as a fact; only
+  // command / chief / HOD can move a job to another department — crew cannot.
+  const canEditDept = modalMode === 'FULL' && hasHODAccess(currentUser);
+  // Command tier (captain / purser) assign across the whole boat, so their
+  // picker opens on everyone; everyone else opens on their own department and
+  // can still widen with "Add from another team" or by searching.
+  const assignEveryone = hasCommandAccess(currentUser);
 
   // Helper function to get department name.
   // Jobs store department_id as a uuid. The old lookup only knew the four
@@ -427,13 +429,16 @@ const CardDetailModal = ({
     ? card?.assignees
     : (card?.assigned_to ? [card?.assigned_to] : []);
 
-  const quickAssigneeLabel = (() => {
-    const names = quickAssigneeIds
-      ?.map(id => teamMembers?.find(m => m?.id === id || m?.user_id === id)?.name)
-      ?.filter(Boolean);
-    if (!names?.length) return null;
-    return names?.length > 1 ? `${names?.[0]} +${names?.length - 1}` : names?.[0];
-  })();
+  // The collapsed assign row shows the actual avatars (the same faces as the
+  // board card), not a "Name +1" string — you recognise a watch by its people.
+  const quickAssigneeMembers = (quickAssigneeIds
+    ?.map(id => teamMembers?.find(m => m?.id === id || m?.user_id === id))
+    ?.filter(Boolean)) || [];
+  const quickAssigneeLabel = quickAssigneeMembers?.length
+    ? quickAssigneeMembers?.map(m => String(m?.name || '')?.split(' ')?.[0])?.join(', ')
+    : null;
+  const initialsOf = (name) => String(name || '')
+    ?.split(' ')?.map(n => n?.[0])?.filter(Boolean)?.slice(0, 2)?.join('')?.toUpperCase();
 
   const quickDueLabel = card?.dueDate
     ? new Date(card?.dueDate)?.toLocaleDateString(dateLocale())
@@ -491,20 +496,11 @@ const CardDetailModal = ({
 
   const filteredAuditTrail = getFilteredAuditTrail();
 
-  // Assigning is scoped to the job's own department. The picker was offered
-  // the whole vessel, so an Interior job listed Engineering, Bridge and Deck
-  // — and the one assignment that is nearly always wrong is the one to
-  // somebody who does not work on that job. A job with no department falls
-  // back to everyone rather than to an empty list.
+  // The assign picker opens on the job's own department (the usual case) and
+  // the AssigneePicker itself handles widening — search reaches everyone on
+  // board, and "Add from another team" opens the other departments for the
+  // collaborate / handover cases.
   const jobDeptId = card?.department_id || card?.department || null;
-  const assignableMembers = useMemo(() => {
-    const all = teamMembers || [];
-    if (!jobDeptId) return all;
-    const inDept = all?.filter(m => (m?.department_id || m?.department) === jobDeptId);
-    return inDept?.length > 0 ? inDept : all;
-  }, [teamMembers, jobDeptId]);
-
-  const displayPriority = editMode ? editedPriority : card?.priority;
 
   return (
     <ModalShell onClose={onClose} variant="drawer" docked={docked} panelClassName="jm-panel jm-drawer">
@@ -569,13 +565,15 @@ const CardDetailModal = ({
               )}
             </div>
           )}
-          <div className="cd-tags">
-            {displayPriority && (
-              <span className={`jm-tag ${priorityTagTone(displayPriority)}`}>{displayPriority} priority</span>
-            )}
-            {card?.status === 'completed' && <span className="jm-tag success">Completed</span>}
-            {modalMode === 'VIEW_ONLY' && <span className="jm-tag">View only</span>}
-          </div>
+          {/* Priority is no longer a chip here — it reads back on its own row
+              below, where the flag takes the priority's colour. Only the
+              status / view-only chips remain. */}
+          {(card?.status === 'completed' || modalMode === 'VIEW_ONLY') && (
+            <div className="cd-tags">
+              {card?.status === 'completed' && <span className="jm-tag success">Completed</span>}
+              {modalMode === 'VIEW_ONLY' && <span className="jm-tag">View only</span>}
+            </div>
+          )}
         </div>
         <div className="cd-headactions">
           {/* No edit-mode pencil: every field edits in place (title, due, assign,
@@ -603,6 +601,53 @@ const CardDetailModal = ({
       </div>
 
       <div className="jm-body">
+        {/* ── What the job is ──
+            Description sits directly under the title, where the priority chip
+            used to be — the first thing you read, editable in place. */}
+        <div className="jm-section cd-kv cd-descfirst">
+          <span className="k"><Icon name="AlignLeft" size={12} />Description</span>
+          {editMode && canEditCoreFields ? (
+            <textarea
+              className="jm-textarea"
+              rows={3}
+              placeholder="Add a description…"
+              value={editedDescription}
+              onChange={(e) => setEditedDescription(e?.target?.value)}
+            />
+          ) : editingDetail ? (
+            <textarea
+              autoFocus
+              className="jm-textarea cd-detailarea"
+              rows={1}
+              placeholder="What the crew will need to know…"
+              defaultValue={card?.description || ''}
+              ref={autoGrow}
+              onInput={(e) => autoGrow(e?.target)}
+              onBlur={(e) => {
+                const v = e?.target?.value;
+                setEditingDetail(false);
+                if (v !== (card?.description || '')) onUpdate(card?.id, { description: v || null });
+              }}
+              onKeyDown={(e) => { if (e?.key === 'Escape') setEditingDetail(false); }}
+            />
+          ) : showQuickActions ? (
+            <p
+              className={`cd-text cd-detailedit${card?.description ? '' : ' empty'}`}
+              role="button"
+              tabIndex={0}
+              onClick={() => setEditingDetail(true)}
+              onKeyDown={(e) => { if (e?.key === 'Enter' || e?.key === ' ') { e?.preventDefault(); setEditingDetail(true); } }}
+            >
+              {card?.description || 'Add detail…'}
+            </p>
+          ) : (
+            <p className="cd-text">{card?.description || 'No description.'}</p>
+          )}
+          {editMode && !canEditCoreFields && (
+            <p className="jm-hint">{getDisabledTooltip(currentUser, 'editCoreFields')}</p>
+          )}
+        </div>
+
         {/* ── The extras, as To Do lays them out ──
             One row per thing you can set, each opening in place. A row that
             is set reads its value back and carries a clear; a row that is not
@@ -698,7 +743,17 @@ const CardDetailModal = ({
               className={`cd-row${openQuick === 'assign' ? ' open' : ''}${quickAssigneeLabel ? ' set' : ''}`}
               onClick={() => setOpenQuick(openQuick === 'assign' ? null : 'assign')}
             >
-              <span className="cd-rowico"><Icon name="UserPlus" size={15} /></span>
+              {quickAssigneeMembers?.length > 0 ? (
+                <span className="cd-rowava">
+                  {quickAssigneeMembers?.slice(0, 5)?.map(m => (
+                    m?.avatar
+                      ? <img key={m?.id} src={m?.avatar} alt={m?.name} className="cd-rowava-img" title={m?.name} />
+                      : <span key={m?.id} className="cd-rowava-ini" title={m?.name}>{initialsOf(m?.name)}</span>
+                  ))}
+                </span>
+              ) : (
+                <span className="cd-rowico"><Icon name="UserPlus" size={15} /></span>
+              )}
               <span className="cd-rowlabel">{quickAssigneeLabel || 'Assign to'}</span>
               {quickAssigneeIds?.length > 0 && (
                 <span
@@ -718,13 +773,18 @@ const CardDetailModal = ({
               <div className="cd-rowpanel">
                 <AssigneePicker
                   multiple
-                  options={assignableMembers?.map(m => ({
+                  options={(teamMembers || [])?.map(m => ({
                     value: m?.id || m?.user_id,
                     label: m?.name,
                     description: getDepartmentName(m?.department_id) || undefined,
+                    dept: m?.department_id || m?.department || null,
                   }))}
                   value={quickAssigneeIds}
-                  onChange={(next) => applyQuick({ assignees: next || [] })}
+                  ownDeptId={jobDeptId || currentUser?.department_id || null}
+                  allByDefault={assignEveryone}
+                  /* Saves without closing, so you can tick several people in one
+                     go — a watch job often takes more than one. */
+                  onChange={(next) => onUpdate(card?.id, { assignees: next || [] })}
                   placeholder="Search crew…"
                 />
               </div>
@@ -736,7 +796,7 @@ const CardDetailModal = ({
               className={`cd-row${openQuick === 'priority' ? ' open' : ''}${card?.priority ? ' set' : ''}`}
               onClick={() => setOpenQuick(openQuick === 'priority' ? null : 'priority')}
             >
-              <span className="cd-rowico"><Icon name="Flag" size={15} /></span>
+              <span className={`cd-rowico${card?.priority ? ` prio-${card?.priority}` : ''}`}><Icon name="Flag" size={15} /></span>
               <span className="cd-rowlabel">
                 {card?.priority
                   ? `${card?.priority?.charAt(0)?.toUpperCase()}${card?.priority?.slice(1)} priority`
@@ -847,87 +907,6 @@ const CardDetailModal = ({
         />
         <hr className="jm-rule" />
 
-        {/* ── Metadata (collapsible) ── */}
-        <div className="cd-meta">
-          <button onClick={() => setMetadataExpanded(!metadataExpanded)} className="cd-meta-head">
-            <span className="jm-secthead" style={{ margin: 0 }}>
-              <Icon name="Info" size={14} />
-              Job metadata
-            </span>
-            {!metadataExpanded && (
-              <span className="cd-meta-summary">
-                {creatorInfo?.name} · {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || '—'} · {card?.status?.replace(/_/g, ' ') || '—'}
-              </span>
-            )}
-            <Icon name={metadataExpanded ? 'ChevronUp' : 'ChevronDown'} size={15} />
-          </button>
-
-          {metadataExpanded && (
-            <div className="cd-meta-body">
-              <div className="cd-fact">
-                <span className="k">Created by</span>
-                <span className="v">
-                  {creatorInfo?.name}
-                  {creatorInfo?.tier && (
-                    <span className="sub">
-                      {creatorInfo?.tier}
-                      {creatorInfo?.department && ` · ${creatorInfo?.department}`}
-                    </span>
-                  )}
-                </span>
-              </div>
-              <div className="cd-fact">
-                <span className="k">Created at</span>
-                <span className="v">{card?.createdAt ? formatDate(card?.createdAt) : '—'}</span>
-              </div>
-              <div className="cd-fact">
-                <span className="k">Department</span>
-                <span className="v">
-                  {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || '—'}
-                </span>
-              </div>
-              <div className="cd-fact">
-                <span className="k">Status</span>
-                <span className="v">
-                  {card?.status ? (
-                    <span className={`jm-tag ${statusTagTone(card?.status)}`}>
-                      {card?.status?.replace(/_/g, ' ')}
-                    </span>
-                  ) : '—'}
-                </span>
-              </div>
-              {card?.status === 'pending_acceptance' && card?.pendingForDepartment && (
-                <div className="cd-fact">
-                  <span className="k">Pending for</span>
-                  <span className="v">{card?.pendingForDepartment}</span>
-                </div>
-              )}
-              {(card?.status === 'active' || card?.status === 'declined') && card?.decidedByUserId && (
-                <div className="cd-fact">
-                  <span className="k">Decision</span>
-                  <span className="v">
-                    {card?.status === 'active' ? 'Accepted' : 'Declined'} by{' '}
-                    <strong>{getUserNameById(card?.decidedByUserId) || '—'}</strong>
-                    {card?.decidedAt && <span className="sub">{formatDate(card?.decidedAt)}</span>}
-                    {card?.decisionNotes && <span className="cd-decision-note">{card?.decisionNotes}</span>}
-                  </span>
-                </div>
-              )}
-              {card?.withdrawnByUserId && (
-                <div className="cd-fact">
-                  <span className="k">Decision</span>
-                  <span className="v">
-                    Withdrawn by <strong>{getUserNameById(card?.withdrawnByUserId) || '—'}</strong>
-                    {card?.withdrawnAt && <span className="sub">{formatDate(card?.withdrawnAt)}</span>}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        <hr className="jm-rule" />
-
         {/* Plain sections, not collapsible rows. These are mostly short and
             mostly read-only; giving each one a chevron added lines and
             furniture to a pane whose whole job is to be glanceable. The rows
@@ -938,58 +917,8 @@ const CardDetailModal = ({
             one div, as the heading-plus-section did, so the tag balance of a
             1,200-line file cannot drift. */}
         <div className="jm-section cd-kv">
-          <span className="k"><Icon name="AlignLeft" size={12} />Description</span>
-          {editMode && canEditCoreFields ? (
-            <textarea
-              className="jm-textarea"
-              rows={3}
-              placeholder="Add a description…"
-              value={editedDescription}
-              onChange={(e) => setEditedDescription(e?.target?.value)}
-            />
-          ) : editingDetail ? (
-            /* Click-to-edit, saved on blur. A job typed onto a board is a
-               title and nothing else, and the detail usually arrives a moment
-               later — that should not mean opening the whole edit form. */
-            <textarea
-              autoFocus
-              className="jm-textarea cd-detailarea"
-              rows={1}
-              placeholder="What the crew will need to know…"
-              defaultValue={card?.description || ''}
-              /* Opens at the height of what is in it and grows as you type,
-                 rather than a three-row box of empty space above a job that
-                 needs one line of detail. */
-              ref={autoGrow}
-              onInput={(e) => autoGrow(e?.target)}
-              onBlur={(e) => {
-                const v = e?.target?.value;
-                setEditingDetail(false);
-                if (v !== (card?.description || '')) onUpdate(card?.id, { description: v || null });
-              }}
-              onKeyDown={(e) => { if (e?.key === 'Escape') setEditingDetail(false); }}
-            />
-          ) : showQuickActions ? (
-            <p
-              className={`cd-text cd-detailedit${card?.description ? '' : ' empty'}`}
-              role="button"
-              tabIndex={0}
-              onClick={() => setEditingDetail(true)}
-              onKeyDown={(e) => { if (e?.key === 'Enter' || e?.key === ' ') { e?.preventDefault(); setEditingDetail(true); } }}
-            >
-              {card?.description || 'Add detail…'}
-            </p>
-          ) : (
-            <p className="cd-text">{card?.description || 'No description.'}</p>
-          )}
-          {editMode && !canEditCoreFields && (
-            <p className="jm-hint">{getDisabledTooltip(currentUser, 'editCoreFields')}</p>
-          )}
-        </div>
-
-        <div className="jm-section cd-kv">
           <span className="k"><Icon name="Building2" size={12} />Department</span>
-          {canEditCoreFields && showQuickActions ? (
+          {canEditDept ? (
             editingDept ? (
               <div className="jm-pills">
                 {(departments || []).filter(d => d?.id && d?.name).map(d => (
@@ -1142,12 +1071,13 @@ const CardDetailModal = ({
         )}
 
         <div className="jm-section cd-kv">
-          <span className="k"><Icon name="Tag" size={12} />Labels</span>
-          {canInteract && !showLabelAdd && (
-            <button type="button" className="cd-addmini" onClick={() => setShowLabelAdd(true)}>
-              <Icon name="Plus" size={12} />
-              Add
+          {canInteract ? (
+            <button type="button" className="k cd-kvhead" onClick={() => setShowLabelAdd(v => !v)} aria-expanded={showLabelAdd}>
+              <Icon name="Tag" size={12} />Labels
+              <Icon name="Plus" size={13} className="cd-kvheadadd" />
             </button>
+          ) : (
+            <span className="k"><Icon name="Tag" size={12} />Labels</span>
           )}
           {editedLabels?.length > 0 && (
             <div className="jm-pills" style={{ marginBottom: canInteract ? 10 : 0 }}>
@@ -1219,12 +1149,13 @@ const CardDetailModal = ({
 
         {/* ── Notes ── */}
         <div className="jm-section cd-kv">
-          <span className="k"><Icon name="MessageSquare" size={12} />Notes</span>
-          {modalMode === 'FULL' && canAddNotes && !showNoteAdd && (
-            <button type="button" className="cd-addmini" onClick={() => setShowNoteAdd(true)}>
-              <Icon name="Plus" size={12} />
-              Add
+          {modalMode === 'FULL' && canAddNotes ? (
+            <button type="button" className="k cd-kvhead" onClick={() => setShowNoteAdd(v => !v)} aria-expanded={showNoteAdd}>
+              <Icon name="MessageSquare" size={12} />Notes
+              <Icon name="Plus" size={13} className="cd-kvheadadd" />
             </button>
+          ) : (
+            <span className="k"><Icon name="MessageSquare" size={12} />Notes</span>
           )}
           {notes?.map(note => (
             <div key={note?.id} className="cd-note">
@@ -1252,6 +1183,88 @@ const CardDetailModal = ({
           )}
           {modalMode === 'VIEW_ONLY' && notes?.length === 0 && (
             <p className="cd-text">No notes yet.</p>
+          )}
+        </div>
+
+        {/* ── Job metadata ──
+            At the bottom: it is reference, not something you set. Collapsed
+            by default so it costs one line. */}
+        <hr className="jm-rule" />
+        <div className="cd-meta">
+          <button onClick={() => setMetadataExpanded(!metadataExpanded)} className="cd-meta-head">
+            <span className="jm-secthead" style={{ margin: 0 }}>
+              <Icon name="Info" size={14} />
+              Job metadata
+            </span>
+            {!metadataExpanded && (
+              <span className="cd-meta-summary">
+                {creatorInfo?.name} · {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || '—'} · {card?.status?.replace(/_/g, ' ') || '—'}
+              </span>
+            )}
+            <Icon name={metadataExpanded ? 'ChevronUp' : 'ChevronDown'} size={15} />
+          </button>
+
+          {metadataExpanded && (
+            <div className="cd-meta-body">
+              <div className="cd-fact">
+                <span className="k">Created by</span>
+                <span className="v">
+                  {creatorInfo?.name}
+                  {creatorInfo?.tier && (
+                    <span className="sub">
+                      {creatorInfo?.tier}
+                      {creatorInfo?.department && ` · ${creatorInfo?.department}`}
+                    </span>
+                  )}
+                </span>
+              </div>
+              <div className="cd-fact">
+                <span className="k">Created at</span>
+                <span className="v">{card?.createdAt ? formatDate(card?.createdAt) : '—'}</span>
+              </div>
+              <div className="cd-fact">
+                <span className="k">Department</span>
+                <span className="v">
+                  {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || '—'}
+                </span>
+              </div>
+              <div className="cd-fact">
+                <span className="k">Status</span>
+                <span className="v">
+                  {card?.status ? (
+                    <span className={`jm-tag ${statusTagTone(card?.status)}`}>
+                      {card?.status?.replace(/_/g, ' ')}
+                    </span>
+                  ) : '—'}
+                </span>
+              </div>
+              {card?.status === 'pending_acceptance' && card?.pendingForDepartment && (
+                <div className="cd-fact">
+                  <span className="k">Pending for</span>
+                  <span className="v">{card?.pendingForDepartment}</span>
+                </div>
+              )}
+              {(card?.status === 'active' || card?.status === 'declined') && card?.decidedByUserId && (
+                <div className="cd-fact">
+                  <span className="k">Decision</span>
+                  <span className="v">
+                    {card?.status === 'active' ? 'Accepted' : 'Declined'} by{' '}
+                    <strong>{getUserNameById(card?.decidedByUserId) || '—'}</strong>
+                    {card?.decidedAt && <span className="sub">{formatDate(card?.decidedAt)}</span>}
+                    {card?.decisionNotes && <span className="cd-decision-note">{card?.decisionNotes}</span>}
+                  </span>
+                </div>
+              )}
+              {card?.withdrawnByUserId && (
+                <div className="cd-fact">
+                  <span className="k">Decision</span>
+                  <span className="v">
+                    Withdrawn by <strong>{getUserNameById(card?.withdrawnByUserId) || '—'}</strong>
+                    {card?.withdrawnAt && <span className="sub">{formatDate(card?.withdrawnAt)}</span>}
+                  </span>
+                </div>
+              )}
+            </div>
           )}
         </div>
 

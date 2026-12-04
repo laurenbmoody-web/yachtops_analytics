@@ -10,11 +10,21 @@ import '../job-modals.css';
  * every control in a panel reads as one system. Selected people show as
  * removable chips; the menu filters as you type.
  *
+ * Department-first (optional): pass `ownDeptId` and give each option a `dept`
+ * (its department id) and the menu shows YOUR team first, keeps the search
+ * reaching everyone on board, and offers an "Add from another team" row that
+ * opens the other departments grouped — the collaborate / handover case,
+ * without a toggle. Command tier (`allByDefault`) sees the whole crew grouped
+ * from the start. With no `ownDeptId` it stays the old flat list, so the
+ * other callers are unchanged.
+ *
  * Props:
- *   options   - [{ value, label, description? }]
- *   value     - array of selected `value`s (or a single value / null)
- *   onChange  - fn(nextValueArray) — always called with an array
- *   multiple  - allow more than one selection (default true)
+ *   options      - [{ value, label, description?, dept? }]
+ *   value        - array of selected `value`s (or a single value / null)
+ *   onChange     - fn(nextValueArray) — always called with an array
+ *   multiple     - allow more than one selection (default true)
+ *   ownDeptId    - the viewer's / job's department id → enables grouping
+ *   allByDefault - show the whole crew grouped up front (command tier)
  *   placeholder, disabled, emptyLabel
  */
 const AssigneePicker = ({
@@ -22,6 +32,8 @@ const AssigneePicker = ({
   value,
   onChange,
   multiple = true,
+  ownDeptId = null,
+  allByDefault = false,
   placeholder = 'Select crew…',
   disabled = false,
   emptyLabel = 'No crew match that search',
@@ -33,8 +45,13 @@ const AssigneePicker = ({
   const [rect, setRect] = useState(null);
   const [flipUp, setFlipUp] = useState(false);
   const [query, setQuery] = useState('');
+  // "Add from another team" — stays folded until asked for, so the common
+  // case (assign within your own department) is the whole list.
+  const [expandOther, setExpandOther] = useState(false);
   const wrapRef = useRef(null);
   const inputRef = useRef(null);
+
+  const grouped = !!ownDeptId;
 
   const selected = useMemo(() => {
     if (Array.isArray(value)) return value;
@@ -52,6 +69,27 @@ const AssigneePicker = ({
       `${o?.label || ''} ${o?.description || ''}`?.toLowerCase()?.includes(q)
     );
   }, [options, query]);
+
+  // Your team vs everyone else, for the grouped view.
+  const ownTeam = useMemo(
+    () => (grouped ? options?.filter(o => o?.dept && o?.dept === ownDeptId) : []),
+    [grouped, options, ownDeptId],
+  );
+  const otherByDept = useMemo(() => {
+    if (!grouped) return [];
+    const map = new Map();
+    options?.forEach(o => {
+      if (o?.dept && o?.dept === ownDeptId) return;
+      const key = o?.description || 'Other';
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(o);
+    });
+    return [...map.entries()];
+  }, [grouped, options, ownDeptId]);
+  const otherCount = useMemo(
+    () => otherByDept.reduce((n, [, arr]) => n + arr.length, 0),
+    [otherByDept],
+  );
 
   // Close on outside click
   useEffect(() => {
@@ -72,7 +110,7 @@ const AssigneePicker = ({
   }, [open]);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open) { setExpandOther(false); return undefined; }
     const onDown = (e) => {
       if (wrapRef?.current && !wrapRef?.current?.contains(e?.target)) {
         setOpen(false);
@@ -101,6 +139,72 @@ const AssigneePicker = ({
   };
 
   const remove = (optValue) => onChange?.(selected?.filter(v => v !== optValue));
+
+  const renderOption = (o) => {
+    const on = selected?.includes(o?.value);
+    return (
+      <button
+        type="button"
+        key={o?.value}
+        className={`jm-option${on ? ' on' : ''}`}
+        onClick={() => toggle(o?.value)}
+      >
+        <span style={{ flex: 1, minWidth: 0 }}>
+          {o?.label}
+          {o?.description && <span className="jm-combo-desc">{o?.description}</span>}
+        </span>
+        {on && <Icon name="Check" size={14} />}
+      </button>
+    );
+  };
+
+  const renderGroup = (head, opts) => (
+    <React.Fragment key={head}>
+      <p className="jm-optgroup">{head}</p>
+      {opts?.map(renderOption)}
+    </React.Fragment>
+  );
+
+  // What fills the menu, depending on query / grouping.
+  const renderMenuBody = () => {
+    const q = query?.trim();
+    if (q) {
+      return filtered?.length === 0
+        ? <p className="jm-combo-empty">{emptyLabel}</p>
+        : filtered?.map(renderOption);
+    }
+    if (grouped && allByDefault) {
+      return (
+        <>
+          {ownTeam?.length > 0 && renderGroup('Your team', ownTeam)}
+          {otherByDept.map(([dept, opts]) => renderGroup(dept, opts))}
+        </>
+      );
+    }
+    if (grouped) {
+      return (
+        <>
+          {ownTeam?.length > 0
+            ? ownTeam.map(renderOption)
+            : <p className="jm-combo-empty">No one in your team yet</p>}
+          {otherCount > 0 && (
+            expandOther
+              ? otherByDept.map(([dept, opts]) => renderGroup(dept, opts))
+              : (
+                <button type="button" className="jm-addteam" onClick={() => setExpandOther(true)}>
+                  <span className="jm-addteam-ico"><Icon name="Plus" size={13} /></span>
+                  Add from another team
+                  <Icon name="ChevronRight" size={14} className="jm-addteam-ch" />
+                </button>
+              )
+          )}
+        </>
+      );
+    }
+    return filtered?.length === 0
+      ? <p className="jm-combo-empty">{emptyLabel}</p>
+      : filtered?.map(renderOption);
+  };
 
   return (
     <div className="jm-combo" ref={wrapRef}>
@@ -153,31 +257,11 @@ const AssigneePicker = ({
               ref={inputRef}
               type="text"
               value={query}
-              placeholder="Search crew…"
+              placeholder={grouped ? 'Search anyone on board…' : 'Search crew…'}
               onChange={(e) => setQuery(e?.target?.value)}
             />
           </div>
-          {filtered?.length === 0 ? (
-            <p className="jm-combo-empty">{emptyLabel}</p>
-          ) : (
-            filtered?.map(o => {
-              const on = selected?.includes(o?.value);
-              return (
-                <button
-                  type="button"
-                  key={o?.value}
-                  className={`jm-option${on ? ' on' : ''}`}
-                  onClick={() => toggle(o?.value)}
-                >
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    {o?.label}
-                    {o?.description && <span className="jm-combo-desc">{o?.description}</span>}
-                  </span>
-                  {on && <Icon name="Check" size={14} />}
-                </button>
-              );
-            })
-          )}
+          {renderMenuBody()}
         </div>,
         document.body,
       )}

@@ -244,12 +244,7 @@ const JobReminder = ({
             </label>
           )}
 
-          <p className="jm-hint">
-            {timezone
-              ? `Fires on ${timezone.replace('_', ' ')} time, from the server — it lands even with the app shut.`
-              : 'Fires from the server, so it lands even with the app shut.'}
-            {' '}Held if the job is done first, or if you are inside your quiet hours.
-          </p>
+          <p className="jm-hint">Won't disturb your quiet hours.</p>
 
           {others?.length > 0 && mine && (
             <p className="jm-hint">
