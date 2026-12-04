@@ -69,7 +69,7 @@ function Popover({ anchorRef, onClose, children }) {
   );
 }
 
-export default function JobQuickActions({ job, teamMembers = [], onUpdate }) {
+export default function JobQuickActions({ job, teamMembers = [], departments = [], onUpdate }) {
   const [open, setOpen] = useState(null); // 'assign' | 'due' | 'priority'
   const [revealed, setRevealed] = useState(false); // touch: ⋯ expands the rail
   const assignRef = useRef(null);
@@ -83,6 +83,10 @@ export default function JobQuickActions({ job, teamMembers = [], onUpdate }) {
   const memberOf = (id) => teamMembers.find((m) => m?.id === id || m?.user_id === id) || null;
   const assignedMembers = assigneeIds.map(memberOf); // may contain nulls (not loaded)
   const assignedCount = assigneeIds.length;
+  // Other teams you can hand the whole job to (not the job's own department).
+  const otherDepts = (departments || []).filter((d) => d?.id && d?.id !== job?.department_id);
+  const targetTeamId = job?.target_department_id || null;
+  const toggleTeam = (id) => onUpdate?.(job?.id, { target_department_id: targetTeamId === id ? null : id });
   const priority = ['high', 'medium', 'low'].includes(job?.priority) ? job.priority : null;
   const prioMeta = PRIORITIES.find((p) => p.key === priority) || null;
   const due = job?.dueDate || job?.due_date || null;
@@ -199,9 +203,30 @@ export default function JobQuickActions({ job, teamMembers = [], onUpdate }) {
               );
             })}
           </div>
-          {assignedCount > 0 && (
-            <button type="button" className="tj-qa-clear" onClick={() => pick({ assignees: [] })}>
-              <Icon name="UserMinus" size={13} />Clear everyone
+          {otherDepts.length > 0 && (
+            <>
+              <p className="tj-qa-ph sub">Send to a team</p>
+              <div className="tj-qa-list">
+                {otherDepts.map((d) => {
+                  const on = targetTeamId === d.id;
+                  return (
+                    <button key={d.id} type="button" className={`tj-qa-row${on ? ' on' : ''}`}
+                      onClick={() => toggleTeam(d.id)}>
+                      <span className="tj-qa-ava sm team"><Icon name="Users" size={12} /></span>
+                      <span className="tj-qa-name">{d.name} team</span>
+                      {on
+                        ? <Icon name="Check" size={14} />
+                        : <span className="tj-qa-add"><Icon name="Plus" size={13} /></span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+          {(assignedCount > 0 || targetTeamId) && (
+            <button type="button" className="tj-qa-clear"
+              onClick={() => pick({ assignees: [], target_department_id: null })}>
+              <Icon name="UserMinus" size={13} />Clear all
             </button>
           )}
         </Popover>
