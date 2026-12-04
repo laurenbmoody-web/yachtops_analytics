@@ -916,7 +916,11 @@ const CardDetailModal = ({
           const canLabels = canInteract;
           const canNotes = modalMode === 'FULL' && canAddNotes;
           const showLabelsBtn = canLabels || editedLabels?.length > 0;
-          const showNotesBtn = canNotes || notes?.length > 0;
+          // Comments stay on their own line whenever the job has any — they
+          // only collapse to a button when there are none to show.
+          const hasNotes = notes?.length > 0;
+          const showNotesBtn = canNotes && !hasNotes;
+          const notesOpen = hasNotes || openFields.notes;
           const deptName = getDepartmentName(card?.department) || getDepartmentName(card?.department_id);
           return (
             <div className="cd-fields">
@@ -940,7 +944,6 @@ const CardDetailModal = ({
                 {showNotesBtn && !openFields.notes && (
                   <button type="button" className="cd-fieldbtn" onClick={() => toggleField('notes')}>
                     <Icon name="MessageSquare" size={12} />Comments
-                    {notes?.length > 0 && <span className="cd-fieldcount">{notes.length}</span>}
                   </button>
                 )}
               </div>
@@ -1030,9 +1033,10 @@ const CardDetailModal = ({
                 </div>
               )}
 
-              {/* Comments — the word is the type line; thread below, each
-                  comment showing who left it and a × only its author sees. */}
-              {showNotesBtn && openFields.notes && (
+              {/* Comments — on their own line whenever the job has any (only
+                  collapse to a button when there are none). Each shows its
+                  author's avatar and name, with a × only its author sees. */}
+              {notesOpen && (
                 <div className="cd-fieldopen">
                   <div className="cd-fieldlead">
                     <Icon name="MessageSquare" size={13} className="cd-fieldleadico" />
@@ -1048,16 +1052,24 @@ const CardDetailModal = ({
                     ) : (
                       <span className="cd-fieldlabel">Comments</span>
                     )}
-                    <button type="button" className="cd-fieldx" title="Close" onClick={() => toggleField('notes')}>
-                      <Icon name="X" size={14} />
-                    </button>
+                    {/* Only collapses when empty; with comments it stays open. */}
+                    {!hasNotes && (
+                      <button type="button" className="cd-fieldx" title="Close" onClick={() => toggleField('notes')}>
+                        <Icon name="X" size={14} />
+                      </button>
+                    )}
                   </div>
                   {notes?.map(note => {
                     const mine = note?.authorId && currentUser?.id && String(note.authorId) === String(currentUser.id);
+                    const member = getTeamMember(note?.authorId);
+                    const authorName = member?.name || note?.author || 'Crew member';
                     return (
                       <div key={note?.id} className="cd-note">
                         <div className="cd-note-top">
-                          <span className="who">{note?.author}</span>
+                          {member?.avatar
+                            ? <img src={member?.avatar} alt={authorName} className="cd-note-ava img" />
+                            : <span className="cd-note-ava">{initialsOf(authorName)}</span>}
+                          <span className="who">{authorName}</span>
                           <span className="when">{formatDate(note?.timestamp)}</span>
                           {mine && (
                             <button type="button" className="cd-note-x" title="Delete your comment" onClick={() => handleDeleteNote(note)}>
