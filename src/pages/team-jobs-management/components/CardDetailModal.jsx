@@ -446,13 +446,14 @@ const CardDetailModal = ({
     ? quickAssigneeMembers?.map(m => String(m?.name || '')?.split(' ')?.[0])?.join(', ')
     : null;
   // When a job has been sent to a whole team (with or without named people).
-  const quickTeamLabel = card?.target_department_id
+  const quickTeamName = card?.target_department_id
     ? (getDepartmentName(card?.target_department_id) || 'another team')
     : null;
+  const quickTeamLabel = quickTeamName ? `${quickTeamName} team` : null;
   const assignRowLabel = [
     quickAssigneeLabel,
-    quickTeamLabel ? `→ ${quickTeamLabel}` : null,
-  ]?.filter(Boolean)?.join('  ') || 'Assign to';
+    quickTeamLabel,
+  ]?.filter(Boolean)?.join(', ') || 'Assign to';
   const initialsOf = (name) => String(name || '')
     ?.split(' ')?.map(n => n?.[0])?.filter(Boolean)?.slice(0, 2)?.join('')?.toUpperCase();
 

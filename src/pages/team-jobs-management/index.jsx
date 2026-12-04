@@ -1863,13 +1863,13 @@ const TeamJobsManagement = () => {
       merged.department_id = patch?.department || null;
     }
     // Sending a job to another team: target = that team, source = the job's own
-    // (creator's) department, status marks it shared. Clearing the target puts
-    // it back to a plain single-team job.
+    // (creator's) department. We leave cross_dept_status alone — it is governed
+    // by a CHECK constraint for the (unused) accept/reject flow, and the band
+    // keys off target_department_id, not that status.
     if (Object.prototype.hasOwnProperty.call(patch, 'target_department_id')) {
       const tid = patch?.target_department_id || null;
       merged.target_department_id = tid;
       merged.source_department_id = tid ? (merged?.department_id || existing?.department_id || null) : null;
-      merged.cross_dept_status = tid ? 'SHARED' : 'NONE';
     }
 
     const updatedCards = cards?.map(c => (c?.id === cardId ? { ...c, ...merged } : c));
@@ -1908,7 +1908,6 @@ const TeamJobsManagement = () => {
       row.source_department_id = row.target_department_id
         ? ((merged?.department_id && isValidUUID(merged?.department_id)) ? merged?.department_id : null)
         : null;
-      row.cross_dept_status = row.target_department_id ? 'SHARED' : 'NONE';
     }
     if (Object.keys(row)?.length === 1) return; // nothing but the timestamp
 
@@ -2392,12 +2391,15 @@ const TeamJobsManagement = () => {
     ? (mergedCards || [])?.filter(item => {
         if (item?.archived || item?.status === 'completed') return false;
         if (!item?.target_department_id || item?.target_department_id !== selectedDeptId) return false;
-        // If it is assigned to me by name it is already on my own list, so it
-        // doesn't need to repeat in the band — the band is the team's shared
-        // inbox for work that isn't yet on someone's personal list.
-        const onIt = Array.isArray(item?.assignees) && item?.assignees?.includes(me);
-        const assignedTo = item?.assigned_to ?? item?.assignedTo ?? null;
-        if (onIt || assignedTo === me) return false;
+        // Only de-dupe when My jobs is actually on screen beside the band — that
+        // is the own-department view. There, a job assigned to me already shows
+        // in My jobs, so keep it out of the band. In another team's view there
+        // is no My jobs column, so the band is where it belongs.
+        if (isViewingOwnDept) {
+          const onIt = Array.isArray(item?.assignees) && item?.assignees?.includes(me);
+          const assignedTo = item?.assigned_to ?? item?.assignedTo ?? null;
+          if (onIt || assignedTo === me) return false;
+        }
         return true;
       })
     : [];
