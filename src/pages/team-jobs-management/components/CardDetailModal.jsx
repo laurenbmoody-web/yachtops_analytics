@@ -116,6 +116,7 @@ const CardDetailModal = ({
   const [editingDetail, setEditingDetail] = useState(false);
   // Click-to-rename, so the title doesn't need the full edit form either.
   const [editingTitle, setEditingTitle] = useState(false);
+  const [editingDept, setEditingDept] = useState(false);
   
   const { userRole } = useRole();
 
@@ -577,11 +578,9 @@ const CardDetailModal = ({
           </div>
         </div>
         <div className="cd-headactions">
-          {modalMode === 'FULL' && canFullEdit && !editMode && card?.status !== 'completed' && card?.source !== 'rotation' && (
-            <button onClick={() => setEditMode(true)} className="jm-x" title="Edit job">
-              <Icon name="Pencil" size={16} />
-            </button>
-          )}
+          {/* No edit-mode pencil: every field edits in place (title, due, assign,
+              priority, recurrence, description, department, labels, notes, steps,
+              linked items), so there's no separate form to switch into. */}
           {modalMode === 'FULL' && canDelete && (
             <button onClick={handleDelete} className="jm-x danger" title="Delete job">
               <Icon name="Trash2" size={16} />
@@ -773,6 +772,49 @@ const CardDetailModal = ({
                 </div>
               </div>
             )}
+
+            {/* Recurrence — set it in place, no edit form */}
+            <button
+              type="button"
+              className={`cd-row${openQuick === 'recurrence' ? ' open' : ''}${(card?.recurrence && card?.recurrence !== 'none') ? ' set' : ''}`}
+              onClick={() => setOpenQuick(openQuick === 'recurrence' ? null : 'recurrence')}
+            >
+              <span className="cd-rowico"><Icon name="RefreshCw" size={15} /></span>
+              <span className="cd-rowlabel">
+                {(card?.recurrence && card?.recurrence !== 'none')
+                  ? `Repeats ${card?.recurrence}`
+                  : 'Repeat'}
+              </span>
+              {(card?.recurrence && card?.recurrence !== 'none') && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  className="cd-rowclear"
+                  title="Stop repeating"
+                  onClick={(e) => { e?.stopPropagation(); applyQuick({ recurrence: 'none' }); }}
+                  onKeyDown={(e) => { if (e?.key === 'Enter') { e?.stopPropagation(); applyQuick({ recurrence: 'none' }); } }}
+                >
+                  <Icon name="X" size={14} />
+                </span>
+              )}
+              <Icon name="ChevronDown" size={15} className="cd-rowchev" />
+            </button>
+            {openQuick === 'recurrence' && (
+              <div className="cd-rowpanel">
+                <div className="jm-pills">
+                  {['none', 'daily', 'weekly', 'monthly'].map(r => (
+                    <button
+                      key={r}
+                      type="button"
+                      className={`jm-pill${(card?.recurrence || 'none') === r ? ' on' : ''}`}
+                      onClick={() => applyQuick({ recurrence: r })}
+                    >
+                      {r === 'none' ? 'None' : r.charAt(0).toUpperCase() + r.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -947,24 +989,37 @@ const CardDetailModal = ({
 
         <div className="jm-section cd-kv">
           <span className="k"><Icon name="Building2" size={12} />Department</span>
-          {editMode && canEditCoreFields ? (
-            <select
-              className="jm-select"
-              value={editedDepartment}
-              onChange={(e) => setEditedDepartment(e?.target?.value)}
-            >
-              <option value="INTERIOR">Interior</option>
-              <option value="DECK">Deck</option>
-              <option value="ENGINEERING">Engineering</option>
-              <option value="GALLEY">Galley</option>
-            </select>
+          {canEditCoreFields && showQuickActions ? (
+            editingDept ? (
+              <div className="jm-pills">
+                {(departments || []).filter(d => d?.id && d?.name).map(d => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    className={`jm-pill${(card?.department === d.id || card?.department_id === d.id) ? ' on' : ''}`}
+                    onClick={() => { onUpdate(card?.id, { department: d.id }); setEditingDept(false); }}
+                  >
+                    {d.name}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p
+                className="cd-text cd-detailedit"
+                role="button"
+                tabIndex={0}
+                title="Tap to change department"
+                onClick={() => setEditingDept(true)}
+                onKeyDown={(e) => { if (e?.key === 'Enter' || e?.key === ' ') { e?.preventDefault(); setEditingDept(true); } }}
+              >
+                {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || 'Set department'}
+                <Icon name="ChevronDown" size={13} className="cd-detailchev" />
+              </p>
+            )
           ) : (
             <p className="cd-text">
               {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || 'No department'}
             </p>
-          )}
-          {editMode && !canEditCoreFields && (
-            <p className="jm-hint">{getDisabledTooltip(currentUser, 'editCoreFields')}</p>
           )}
         </div>
 
