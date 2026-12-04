@@ -1642,6 +1642,8 @@ textarea.cd-descline::placeholder { color: #AEB4C2; }
 
 /* ── History (job_activity) ── one line per change, with the actor's avatar. */
 .cd-activity { display: flex; flex-direction: column; }
+/* Inside the collapsible History box, inset the rows from the border. */
+.cd-meta .cd-activity { padding: 2px 13px 10px; }
 .cd-actrow {
   display: flex; align-items: flex-start; gap: 9px;
   padding: 8px 0; border-bottom: 1px solid #F4F5F8;
