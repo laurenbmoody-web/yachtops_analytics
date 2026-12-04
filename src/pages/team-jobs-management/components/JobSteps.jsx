@@ -25,6 +25,7 @@ const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true, onSt
   const [error, setError] = useState(null);
   const [draft, setDraft] = useState('');
   const [adding, setAdding] = useState(false);
+  const [addFocused, setAddFocused] = useState(false);
   const inputRef = useRef(null);
 
   const jobId = job?.supabase_id || job?.id || null;
@@ -186,9 +187,13 @@ const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true, onSt
             ref={inputRef}
             type="text"
             className="cd-stepinput"
-            placeholder="Add step"
+            /* The ghost text clears the moment the line is clicked into, not
+                only once a letter is typed. */
+            placeholder={addFocused ? '' : 'Add step'}
             aria-label="New step"
             value={draft}
+            onFocus={() => setAddFocused(true)}
+            onBlur={() => setAddFocused(false)}
             onChange={(e) => setDraft(e?.target?.value)}
             onKeyDown={(e) => {
               if (e?.key === 'Enter') { e?.preventDefault(); handleAdd(); }

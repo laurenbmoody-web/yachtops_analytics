@@ -17,6 +17,8 @@ import { hasCommandAccess, hasChiefAccess, hasHODAccess, loadUsers } from '../..
 import { format } from 'date-fns';
 import { canPerformAction, getDisabledTooltip } from '../utils/tierPermissions';
 import { loadJobNotes, addJobNote, deleteJobNote, mergeNotes, jobHasServerNotes } from '../utils/jobNotes';
+import { logActivity } from '../utils/jobActivity';
+import JobActivity from './JobActivity';
 
 const isUUIDish = (v) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i?.test(String(v || ''));
@@ -367,6 +369,10 @@ const CardDetailModal = ({
         });
         if (saved) setNotes(prev => [...prev, saved]);
         setNewNote('');
+        logActivity({
+          job: card, tenantId: activeTenantId, kind: 'comment_added', summary: 'left a comment',
+          userId: currentUser?.id, userName: currentUser?.name || currentUser?.fullName,
+        });
       } catch (err) {
         console.error('[CardDetailModal] add note failed:', err);
         alert('That note did not save. Check your connection and try again.');
@@ -397,6 +403,10 @@ const CardDetailModal = ({
     if (jobHasServerNotes(card) && activeTenantId) {
       try {
         await deleteJobNote({ note, tenantId: activeTenantId });
+        logActivity({
+          job: card, tenantId: activeTenantId, kind: 'comment_deleted', summary: 'deleted a comment',
+          userId: currentUser?.id, userName: currentUser?.name || currentUser?.fullName,
+        });
       } catch (err) {
         console.error('[CardDetailModal] delete note failed:', err);
         setNotes(prev);
@@ -517,6 +527,10 @@ const CardDetailModal = ({
   const progress = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
   const filteredAuditTrail = getFilteredAuditTrail();
+
+  // Bumps whenever something the history records changes, so the activity list
+  // reloads while the drawer stays open.
+  const activityKey = `${notes?.length || 0}|${card?.priority || ''}|${card?.dueDate || ''}|${card?.department_id || card?.department || ''}|${card?.title || ''}|${card?.status || ''}|${(card?.assignees || []).join(',')}|${(editedLabels || []).join(',')}`;
 
   // The assign picker opens on the job's own department (the usual case) and
   // the AssigneePicker itself handles widening — search reaches everyone on
@@ -1315,7 +1329,21 @@ const CardDetailModal = ({
           )}
         </div>
 
-        {/* ── Activity log ── */}
+        {/* ── History ── every edit, completion and comment, newest first,
+            stamped with who did it. Reads the job_activity table. */}
+        <hr className="jm-rule" />
+        <p className="jm-secthead">
+          <Icon name="Activity" size={14} />
+          History
+        </p>
+        <JobActivity
+          job={card}
+          activeTenantId={activeTenantId}
+          teamMembers={teamMembers}
+          refreshKey={activityKey}
+        />
+
+        {/* ── Legacy activity log (local-only cards from before job_activity) ── */}
         {filteredAuditTrail?.length > 0 && (
           <>
             <hr className="jm-rule" />
