@@ -1922,6 +1922,15 @@ const TeamJobsManagement = () => {
     next.delete('board');
     setSearchParams(next);
   };
+  // Today's board (the snapshot) vs an Upcoming planning list of everything
+  // ahead, in date order. In the URL so it survives a refresh.
+  const planView = searchParams?.get('view') === 'upcoming' ? 'upcoming' : 'today';
+  const setPlanView = (v) => {
+    const next = new URLSearchParams(searchParams);
+    if (v === 'upcoming') next.set('view', 'upcoming'); else next.delete('view');
+    next.delete('board');
+    setSearchParams(next);
+  };
   // With one board open the page has a whole empty half to its right, so the
   // job detail docks into it as part of the page rather than sliding over it.
   const hasSideRoom = useHasSideRoom();
@@ -2309,6 +2318,55 @@ const TeamJobsManagement = () => {
   const getMyJobsForDept = (deptId) => applyToolbar(getMyJobsForDeptRaw(deptId));
   const getOpenJobsForDept = (deptId) => applyToolbar(getOpenJobsForDeptRaw(deptId));
 
+  // Upcoming — a running, date-ordered plan of every open job ahead (not just
+  // today's snapshot), grouped so you can see the week at a glance. Honours the
+  // Dept filter, search and other filters; completed and archived are left out.
+  const upcomingGroups = useMemo(() => {
+    const pad = (n) => String(n)?.padStart(2, '0');
+    const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const baseDate = new Date(`${todayLocal}T00:00:00`);
+    const tomorrow = iso(new Date(baseDate.getTime() + 86400000));
+    const weekEnd = iso(new Date(baseDate.getTime() + 7 * 86400000));
+
+    const filtered = applyToolbar((allItems || [])?.filter((item) => {
+      if (item?.archived === true) return false;
+      if (item?.status === 'completed') return false;
+      if (item?.board && item?.source !== 'rotation') return false;
+      if (departmentFilter?.id && departmentFilter?.id !== 'ALL') {
+        const deptId = item?.department_id ?? item?.departmentId ?? null;
+        if (deptId !== departmentFilter?.id) return false;
+      }
+      return true;
+    }));
+
+    const groups = [
+      { key: 'overdue', label: 'Overdue', items: [] },
+      { key: 'today', label: 'Today', items: [] },
+      { key: 'tomorrow', label: 'Tomorrow', items: [] },
+      { key: 'week', label: 'This week', items: [] },
+      { key: 'later', label: 'Later', items: [] },
+      { key: 'nodate', label: 'No date', items: [] },
+    ];
+    const by = Object.fromEntries(groups.map((g) => [g.key, g]));
+    (filtered || []).forEach((it) => {
+      const d = jobDueDate(it);
+      if (!d) by.nodate.items.push(it);
+      else if (d < todayLocal) by.overdue.items.push(it);
+      else if (d === todayLocal) by.today.items.push(it);
+      else if (d === tomorrow) by.tomorrow.items.push(it);
+      else if (d <= weekEnd) by.week.items.push(it);
+      else by.later.items.push(it);
+    });
+    const byDate = (a, b) => {
+      const da = jobDueDate(a); const db = jobDueDate(b);
+      if (!da && !db) return 0; if (!da) return 1; if (!db) return -1;
+      return da.localeCompare(db);
+    };
+    by.overdue.items.sort(byDate); by.week.items.sort(byDate); by.later.items.sort(byDate);
+    return groups;
+  }, [allItems, departmentFilter, applyToolbar, todayLocal]);
+  const upcomingTotal = upcomingGroups.reduce((n, g) => n + g.items.length, 0);
+
   // My personal lists on this vessel. loadBoardsFromSupabase already drops
   // everyone else's, but boards can also come from localStorage on this
   // device, so ownership is checked here too rather than trusted.
@@ -2399,9 +2457,8 @@ const TeamJobsManagement = () => {
                   </span>
                 )}
                 {item?.source === 'rotation' && (
-                  <span className="tj-pill rotation">
-                    <Icon name="RefreshCw" size={9} />
-                    Rotation
+                  <span className="tj-pill rotation icononly" title="Rotation job" aria-label="Rotation job">
+                    <Icon name="RefreshCw" size={11} />
                   </span>
                 )}
                 {item?.is_private && (
@@ -2878,14 +2935,53 @@ const TeamJobsManagement = () => {
           </div>
         )}
 
+        {/* Today (the snapshot) vs Upcoming (a running plan ahead) */}
+        <div className="tj-viewtoggle" role="tablist" aria-label="Job view">
+          <button type="button" role="tab" aria-selected={planView === 'today'}
+            className={`tj-viewbtn${planView === 'today' ? ' on' : ''}`}
+            onClick={() => setPlanView('today')}>
+            <Icon name="LayoutGrid" size={14} />Today
+          </button>
+          <button type="button" role="tab" aria-selected={planView === 'upcoming'}
+            className={`tj-viewbtn${planView === 'upcoming' ? ' on' : ''}`}
+            onClick={() => setPlanView('upcoming')}>
+            <Icon name="CalendarRange" size={14} />Upcoming
+          </button>
+        </div>
+
+        {/* Upcoming — a date-ordered plan of every open job ahead */}
+        {planView === 'upcoming' && (
+          <div className="tj-upcoming">
+            {jobsLoading ? (
+              renderColumnLoading()
+            ) : upcomingTotal === 0 ? (
+              <div className="tj-empty">
+                <div className="tj-empty-ico"><Icon name="CalendarCheck" size={17} /></div>
+                <p className="tj-empty-t">Nothing ahead</p>
+                <p className="tj-empty-s">{hasToolbarQuery ? 'No jobs match your search or filters.' : 'No open jobs scheduled yet.'}</p>
+              </div>
+            ) : (
+              upcomingGroups.map((g) => g.items.length > 0 && (
+                <section key={g.key} className={`tj-upgroup${g.key === 'overdue' ? ' overdue' : ''}`}>
+                  <div className="tj-uphead">
+                    <span className="tj-uptitle">{g.label}</span>
+                    <span className="tj-upcount">{g.items.length}</span>
+                  </div>
+                  <div className="tj-uplist">{g.items.map(renderJobCard)}</div>
+                </section>
+              ))
+            )}
+          </div>
+        )}
+
         {/* Boards Layout */}
-        {focusKey && (
+        {focusKey && planView !== 'upcoming' && (
           <button type="button" className="tj-focusback" onClick={clearFocus}>
             <Icon name="ChevronLeft" size={14} />
             All boards
           </button>
         )}
-        <div className={`tj-boards${focusKey ? ' focused' : ''}`}>
+        <div className={`tj-boards${focusKey ? ' focused' : ''}${planView === 'upcoming' ? ' is-hidden' : ''}`}>
           {departmentFilter?.id === 'ALL' ? (
             /* ALL view: My Jobs + Open Jobs columns per department */
             (departments?.length === 0 ? (
