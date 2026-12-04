@@ -54,6 +54,7 @@ import { showToast } from '../../utils/toast';
 
 import ModalShell from '../../components/ui/ModalShell';
 import { insertJobRow, updateJobRow } from './utils/jobWrites';
+import { logActivity, buildActivitySummaries } from './utils/jobActivity';
 const DEFAULT_SORT = 'due-asc';
 
 // Is there room beside a focused board for the job detail to dock into?
@@ -1710,6 +1711,12 @@ const TeamJobsManagement = () => {
           updated_at: new Date()?.toISOString(),
         }, 'Completing a job');
         if (error) console.warn('Failed to sync completion to Supabase:', error);
+        logActivity({
+          job, tenantId: activeTenantId,
+          kind: newStatus === 'completed' ? 'completed' : 'reopened',
+          summary: newStatus === 'completed' ? 'marked the job complete' : 'reopened the job',
+          userId: currentUserId, userName: currentUser?.name || currentUser?.fullName,
+        });
       } catch (err) {
         console.warn('Failed to sync completion to Supabase:', err);
       }
@@ -1770,6 +1777,10 @@ const TeamJobsManagement = () => {
         ?.then(({ error }) => {
           if (error) console.warn('[TeamJobs] Failed to sync completion to Supabase:', error);
         });
+      logActivity({
+        job, tenantId: activeTenantId, kind: 'completed', summary: 'marked the job complete',
+        userId: currentUserId, userName: currentUser?.name || currentUser?.fullName,
+      });
     }
 
     // Same as the card checkbox: completing a duty set job ticks its round.
@@ -1873,6 +1884,24 @@ const TeamJobsManagement = () => {
     try {
       const { error } = await updateJobRow(supabaseId, activeTenantId, row, 'A job edit');
       if (error) throw error;
+      // Record what changed for the job's history (best-effort; never blocks).
+      const entries = buildActivitySummaries({
+        patch,
+        before: existing,
+        members: teamMembers,
+        departments,
+        formatDate: (d) => isoToUK(String(d).split('T')[0]),
+      });
+      entries.forEach(e => logActivity({
+        job: merged,
+        tenantId: activeTenantId,
+        kind: e.kind,
+        field: e.field,
+        summary: e.summary,
+        detail: e.detail,
+        userId: currentUserId,
+        userName: currentUser?.name || currentUser?.fullName,
+      }));
     } catch (err) {
       console.warn('[TeamJobs] Failed to save job change:', err);
       showToast('That change did not save. Check your connection and try again.', 'error');

@@ -1639,16 +1639,47 @@ textarea.cd-descline::placeholder { color: #AEB4C2; }
   background: #1C1B3A; color: #FFFFFF; font-size: 8px; font-weight: 700;
 }
 .cd-note-ava.img { object-fit: cover; }
-/* Added labels in a label shape — a terracotta-outlined rounded tag. */
+
+/* ── History (job_activity) ── one line per change, with the actor's avatar. */
+.cd-activity { display: flex; flex-direction: column; }
+.cd-actrow {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 8px 0; border-bottom: 1px solid #F4F5F8;
+}
+.cd-actrow:last-child { border-bottom: none; }
+.cd-actava {
+  width: 22px; height: 22px; border-radius: 999px; flex: none; margin-top: 1px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #1C1B3A; color: #FFFFFF; font-size: 8px; font-weight: 700;
+}
+.cd-actava.img { object-fit: cover; }
+.cd-acttext {
+  flex: 1; min-width: 0; line-height: 1.5;
+  font: 400 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #4A5568;
+}
+.cd-acttext strong { color: #1C1B3A; font-weight: 600; }
+.cd-actwhen {
+  flex: none; margin-top: 2px; white-space: nowrap;
+  font: 500 10.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #AEB4C2;
+  font-variant-numeric: tabular-nums;
+}
+/* Added labels in an actual tag shape — a luggage-tag silhouette with a pointed
+   end and a punched hole, like the label icon (not a pill). */
 .cd-labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; }
 .cd-labeltok {
+  position: relative;
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 11px; border-radius: 999px;
-  border: 1px solid rgba(198, 90, 26, 0.28); background: #FFFFFF; color: #C65A1A;
+  padding: 4px 12px 4px 20px; color: #FFFFFF; background: #C65A1A;
   font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif;
+  clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 50%);
 }
-.cd-labeltokx { display: inline-flex; cursor: pointer; color: #C9A692; }
-.cd-labeltokx:hover { color: #C0453C; }
+/* the punched hole near the point */
+.cd-labeltok::before {
+  content: ''; position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+  width: 4px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.9);
+}
+.cd-labeltokx { display: inline-flex; cursor: pointer; color: rgba(255, 255, 255, 0.78); }
+.cd-labeltokx:hover { color: #FFFFFF; }
 /* A type line: an icon and a borderless input — what Labels / Notes add on. */
 .cd-typeline {
   display: flex; align-items: center; gap: 9px; padding: 9px 0 2px;
