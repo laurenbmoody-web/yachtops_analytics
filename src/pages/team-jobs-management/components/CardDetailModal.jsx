@@ -23,19 +23,6 @@ import JobActivity from './JobActivity';
 const isUUIDish = (v) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i?.test(String(v || ''));
 
-// Status → the shared jm-tag tones used across the Jobs modals. (Priority no
-// longer renders as a chip here — it reads back on its own row, where the flag
-// takes the priority's colour.)
-const statusTagTone = (status) => {
-  switch (status) {
-    case 'active': return 'success';
-    case 'pending_acceptance': return 'warn';
-    case 'declined': return 'danger';
-    case 'completed': return 'navy';
-    default: return '';
-  }
-};
-
 // Size a textarea to its content, to a sensible ceiling.
 const autoGrow = (el) => {
   if (!el) return;
@@ -106,7 +93,6 @@ const CardDetailModal = ({
   const [selectedCompletedBy, setSelectedCompletedBy] = useState(currentUser?.id);
   const [recurrence, setRecurrence] = useState(card?.recurrence || 'none');
   const [expandedAuditEntry, setExpandedAuditEntry] = useState(null);
-  const [metadataExpanded, setMetadataExpanded] = useState(false);
   const [editedDepartment, setEditedDepartment] = useState(card?.department || '');
   // Which quick action is open, To Do style: one panel at a time, saves as you
   // pick rather than making you open the whole edit form for a due date.
@@ -206,18 +192,6 @@ const CardDetailModal = ({
 
   // Get resolved creator info
   const creatorInfo = getCreatorInfo();
-
-  // Helper function to get user name from ID
-  // teamMembers is the vessel's crew (keyed by user id); loadUsers() only ever
-  // held locally-created accounts, which is why Supabase crew showed as
-  // "Unknown User".
-  const getUserNameById = (userId) => {
-    if (!userId) return null;
-    const member = teamMembers?.find(m => m?.id === userId || m?.user_id === userId);
-    if (member?.name) return member?.name;
-    const user = loadUsers()?.find(u => u?.id === userId);
-    return user?.name || null;
-  };
 
   // Helper function to format date
   const formatDate = (dateString) => {
@@ -1247,91 +1221,10 @@ const CardDetailModal = ({
 
         <hr className="jm-rule" />
 
-        {/* ── Job metadata ──
-            At the bottom: it is reference, not something you set. Collapsed
-            by default so it costs one line. */}
-        <hr className="jm-rule" />
-        <div className="cd-meta">
-          <button onClick={() => setMetadataExpanded(!metadataExpanded)} className="cd-meta-head">
-            <span className="jm-secthead" style={{ margin: 0 }}>
-              <Icon name="Info" size={14} />
-              Job metadata
-            </span>
-            {!metadataExpanded && (
-              <span className="cd-meta-summary">
-                {creatorInfo?.name} · {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || '—'} · {card?.status?.replace(/_/g, ' ') || '—'}
-              </span>
-            )}
-            <Icon name={metadataExpanded ? 'ChevronUp' : 'ChevronDown'} size={15} />
-          </button>
-
-          {metadataExpanded && (
-            <div className="cd-meta-body">
-              <div className="cd-fact">
-                <span className="k">Created by</span>
-                <span className="v">
-                  {creatorInfo?.name}
-                  {creatorInfo?.tier && (
-                    <span className="sub">
-                      {creatorInfo?.tier}
-                      {creatorInfo?.department && ` · ${creatorInfo?.department}`}
-                    </span>
-                  )}
-                </span>
-              </div>
-              <div className="cd-fact">
-                <span className="k">Created at</span>
-                <span className="v">{card?.createdAt ? formatDate(card?.createdAt) : '—'}</span>
-              </div>
-              <div className="cd-fact">
-                <span className="k">Department</span>
-                <span className="v">
-                  {getDepartmentName(card?.department) || getDepartmentName(card?.department_id) || '—'}
-                </span>
-              </div>
-              <div className="cd-fact">
-                <span className="k">Status</span>
-                <span className="v">
-                  {card?.status ? (
-                    <span className={`jm-tag ${statusTagTone(card?.status)}`}>
-                      {card?.status?.replace(/_/g, ' ')}
-                    </span>
-                  ) : '—'}
-                </span>
-              </div>
-              {card?.status === 'pending_acceptance' && card?.pendingForDepartment && (
-                <div className="cd-fact">
-                  <span className="k">Pending for</span>
-                  <span className="v">{card?.pendingForDepartment}</span>
-                </div>
-              )}
-              {(card?.status === 'active' || card?.status === 'declined') && card?.decidedByUserId && (
-                <div className="cd-fact">
-                  <span className="k">Decision</span>
-                  <span className="v">
-                    {card?.status === 'active' ? 'Accepted' : 'Declined'} by{' '}
-                    <strong>{getUserNameById(card?.decidedByUserId) || '—'}</strong>
-                    {card?.decidedAt && <span className="sub">{formatDate(card?.decidedAt)}</span>}
-                    {card?.decisionNotes && <span className="cd-decision-note">{card?.decisionNotes}</span>}
-                  </span>
-                </div>
-              )}
-              {card?.withdrawnByUserId && (
-                <div className="cd-fact">
-                  <span className="k">Decision</span>
-                  <span className="v">
-                    Withdrawn by <strong>{getUserNameById(card?.withdrawnByUserId) || '—'}</strong>
-                    {card?.withdrawnAt && <span className="sub">{formatDate(card?.withdrawnAt)}</span>}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* ── History ── every edit, completion and comment, newest first,
-            stamped with who did it. Reads the job_activity table. */}
-        <hr className="jm-rule" />
+        {/* ── History — one panel: who created the job, every change,
+            completion and comment, newest first. This is the job's metadata:
+            the old separate "Job metadata" box told the same story, so it's
+            gone. */}
         <p className="jm-secthead">
           <Icon name="Activity" size={14} />
           History
@@ -1341,6 +1234,11 @@ const CardDetailModal = ({
           activeTenantId={activeTenantId}
           teamMembers={teamMembers}
           refreshKey={activityKey}
+          creation={{
+            actorId: card?.created_by || card?.createdBy,
+            actorName: creatorInfo?.name,
+            timestamp: card?.createdAt,
+          }}
         />
 
         {/* ── Legacy activity log (local-only cards from before job_activity) ── */}

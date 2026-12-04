@@ -16,8 +16,10 @@ const jobIdOf = (job) => job?.supabase_id || job?.id || null;
 
 const isUuid = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ''));
 
-/** Only jobs that exist in team_jobs can carry server notes. */
-export const jobHasServerNotes = (job) => isUuid(jobIdOf(job)) && !String(job?.id || '').startsWith('card-');
+/** Only jobs that exist in team_jobs can carry server notes: a uuid
+ *  supabase_id qualifies even if the client id is a local "card-…" id. */
+export const jobHasServerNotes = (job) =>
+  isUuid(job?.supabase_id) || (isUuid(jobIdOf(job)) && !String(job?.id || '').startsWith('card-'));
 
 const toNote = (r) => ({
   id: r?.id,

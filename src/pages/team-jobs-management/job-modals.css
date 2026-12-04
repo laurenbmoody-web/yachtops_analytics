@@ -1663,23 +1663,24 @@ textarea.cd-descline::placeholder { color: #AEB4C2; }
   font: 500 10.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #AEB4C2;
   font-variant-numeric: tabular-nums;
 }
-/* Added labels in an actual tag shape — a luggage-tag silhouette with a pointed
-   end and a punched hole, like the label icon (not a pill). */
+/* Added labels as an outlined tag — a tag outline + hole, terracotta on white,
+   not a block of colour. (Final style pending the options mock.) */
 .cd-labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; }
 .cd-labeltok {
   position: relative;
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 12px 4px 20px; color: #FFFFFF; background: #C65A1A;
+  padding: 3px 11px 3px 18px; color: #C65A1A; background: #FFFFFF;
+  border: 1px solid rgba(198, 90, 26, 0.5); border-radius: 5px;
   font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif;
-  clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 50%);
 }
-/* the punched hole near the point */
+/* the tag hole */
 .cd-labeltok::before {
-  content: ''; position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
-  width: 4px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.9);
+  content: ''; position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+  width: 4px; height: 4px; border-radius: 999px;
+  border: 1px solid rgba(198, 90, 26, 0.6); background: #FFFFFF;
 }
-.cd-labeltokx { display: inline-flex; cursor: pointer; color: rgba(255, 255, 255, 0.78); }
-.cd-labeltokx:hover { color: #FFFFFF; }
+.cd-labeltokx { display: inline-flex; cursor: pointer; color: #C9A692; }
+.cd-labeltokx:hover { color: #C0453C; }
 /* A type line: an icon and a borderless input — what Labels / Notes add on. */
 .cd-typeline {
   display: flex; align-items: center; gap: 9px; padding: 9px 0 2px;
