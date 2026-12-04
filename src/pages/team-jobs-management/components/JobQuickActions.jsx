@@ -37,7 +37,7 @@ function Popover({ anchorRef, onClose, children }) {
     const el = anchorRef?.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    const width = 220;
+    const width = 240;
     let left = r.right - width;
     left = Math.max(10, Math.min(left, window.innerWidth - width - 10));
     const top = Math.min(r.bottom + 6, window.innerHeight - 20);
@@ -76,8 +76,13 @@ export default function JobQuickActions({ job, teamMembers = [], onUpdate }) {
   const dueRef = useRef(null);
   const prioRef = useRef(null);
 
-  const assigneeId = (Array.isArray(job?.assignees) && job.assignees[0]) || job?.assigned_to || null;
-  const assignee = teamMembers.find((m) => m?.id === assigneeId || m?.user_id === assigneeId) || null;
+  // A job can be on more than one person (it may take a few to get it done).
+  const assigneeIds = (Array.isArray(job?.assignees) && job.assignees.length)
+    ? job.assignees
+    : (job?.assigned_to ? [job.assigned_to] : []);
+  const memberOf = (id) => teamMembers.find((m) => m?.id === id || m?.user_id === id) || null;
+  const assignedMembers = assigneeIds.map(memberOf); // may contain nulls (not loaded)
+  const assignedCount = assigneeIds.length;
   const priority = ['high', 'medium', 'low'].includes(job?.priority) ? job.priority : null;
   const prioMeta = PRIORITIES.find((p) => p.key === priority) || null;
   const due = job?.dueDate || job?.due_date || null;
@@ -86,6 +91,15 @@ export default function JobQuickActions({ job, teamMembers = [], onUpdate }) {
   const toggle = (which) => (e) => { e.stopPropagation(); setOpen((o) => (o === which ? null : which)); };
 
   const pick = (patch) => { onUpdate?.(job?.id, patch); close(); };
+
+  // Assign is multi-select: tapping a name adds or removes them, and the
+  // popover stays open so you can put a job on a few people at once.
+  const toggleAssignee = (id) => {
+    const next = assigneeIds.includes(id)
+      ? assigneeIds.filter((x) => x !== id)
+      : [...assigneeIds, id];
+    onUpdate?.(job?.id, { assignees: next });
+  };
 
   // Department crew first, then everyone else — the people you'd reach for.
   const sortedMembers = [...teamMembers].sort((a, b) => {
@@ -117,18 +131,27 @@ export default function JobQuickActions({ job, teamMembers = [], onUpdate }) {
         <Icon name="MoreHorizontal" size={16} />
       </button>
 
-      {/* Assign */}
+      {/* Assign — shows who's on the job (stays visible without hovering) */}
       <button
         ref={assignRef}
         type="button"
-        className={`tj-qa-btn${open === 'assign' ? ' active' : ''}`}
-        title={assignee ? `Assigned to ${assignee.name}` : 'Assign'}
-        aria-label={assignee ? `Assigned to ${assignee.name}` : 'Assign'}
+        className={`tj-qa-btn${open === 'assign' ? ' active' : ''}${assignedCount ? ' persist ava' : ''}`}
+        title={assignedCount
+          ? `Assigned to ${assignedMembers.map((m) => m?.name || 'someone').join(', ')}`
+          : 'Assign'}
+        aria-label={assignedCount ? 'Change who this is assigned to' : 'Assign'}
         onClick={toggle('assign')}
       >
-        {assignee
-          ? <span className="tj-qa-ava">{initialsOf(assignee.name)}</span>
-          : <Icon name="UserPlus" size={14} />}
+        {assignedCount === 0
+          ? <Icon name="UserPlus" size={14} />
+          : (
+            <span className="tj-qa-stack">
+              {assignedMembers.slice(0, 2).map((m, i) => (
+                <span key={i} className="tj-qa-ava xs">{m ? initialsOf(m.name) : '?'}</span>
+              ))}
+              {assignedCount > 2 && <span className="tj-qa-count">+{assignedCount - 2}</span>}
+            </span>
+          )}
       </button>
 
       {/* Due date */}
@@ -158,24 +181,27 @@ export default function JobQuickActions({ job, teamMembers = [], onUpdate }) {
 
       {open === 'assign' && (
         <Popover anchorRef={assignRef} onClose={close}>
-          <p className="tj-qa-ph">Assign to</p>
+          <p className="tj-qa-ph">Assign to{assignedCount > 0 ? ` · ${assignedCount} on it` : ''}</p>
           <div className="tj-qa-list">
             {sortedMembers.length === 0 && <p className="tj-qa-empty">No crew found</p>}
             {sortedMembers.map((m) => {
-              const on = m?.id === assigneeId || m?.user_id === assigneeId;
+              const id = m?.id || m?.user_id;
+              const on = assigneeIds.includes(id);
               return (
-                <button key={m?.id || m?.user_id} type="button" className={`tj-qa-row${on ? ' on' : ''}`}
-                  onClick={() => pick({ assignees: [m?.id || m?.user_id] })}>
+                <button key={id} type="button" className={`tj-qa-row${on ? ' on' : ''}`}
+                  onClick={() => toggleAssignee(id)}>
                   <span className="tj-qa-ava sm">{initialsOf(m?.name)}</span>
                   <span className="tj-qa-name">{m?.name}</span>
-                  {on && <Icon name="Check" size={14} />}
+                  {on
+                    ? <Icon name="Check" size={14} />
+                    : <span className="tj-qa-add"><Icon name="Plus" size={13} /></span>}
                 </button>
               );
             })}
           </div>
-          {assigneeId && (
+          {assignedCount > 0 && (
             <button type="button" className="tj-qa-clear" onClick={() => pick({ assignees: [] })}>
-              <Icon name="UserMinus" size={13} />Unassign
+              <Icon name="UserMinus" size={13} />Clear everyone
             </button>
           )}
         </Popover>
