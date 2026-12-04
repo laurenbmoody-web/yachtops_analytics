@@ -2187,8 +2187,11 @@ const TeamJobsManagement = () => {
     const dueDate = rawDue ? String(rawDue)?.split('T')?.[0] : null;
     // No due date = always show (job is open and assigned to me)
     if (!dueDate) return true;
-    // Only show if due today or overdue (applies to ALL jobs including rotation)
-    if (dueDate > todayLocal) return false;
+    // Future-dated jobs stay — they show under their own day marker (Tomorrow,
+    // etc.) in the running list, so moving a job forward no longer hides it.
+    // Rotation rounds are the one exception: they can pre-generate far ahead,
+    // so a recurring job only appears once it is actually due.
+    if (dueDate > todayLocal && item?.source === 'rotation') return false;
     // My jobs spans EVERY department, not just your own. A job is on your list
     // because it is assigned to you — whoever's team issued it. This is what
     // lets a job another team sends you land on your own My jobs rather than
@@ -2215,14 +2218,15 @@ const TeamJobsManagement = () => {
     }
     // Only jobs not on a board (unboarded open jobs)
     if (item?.board && item?.source !== 'rotation') return false;
-    // Exclude future-dated jobs — only show due today or overdue
+    // Future-dated jobs stay — they appear under their day marker in the
+    // running list. Only future rotation rounds are held back until due.
     const rawDue =
       item?.due_date ??
       item?.dueDate ??
       item?.due_date_str ??
       null;
     const dueDate = rawDue ? String(rawDue)?.split('T')?.[0] : null;
-    if (dueDate && dueDate > todayLocal) return false;
+    if (dueDate && dueDate > todayLocal && item?.source === 'rotation') return false;
     return true;
   });
 
@@ -2293,8 +2297,9 @@ const TeamJobsManagement = () => {
       const dueDate = rawDue ? String(rawDue)?.split('T')?.[0] : null;
       // No due date = always show (job is open and assigned to me)
       if (!dueDate) return true;
-      // Only show if due today or overdue (applies to ALL jobs including rotation)
-      if (dueDate > todayLocal) return false;
+      // Future-dated jobs stay (shown under their day marker); only future
+      // rotation rounds are held back until they are actually due.
+      if (dueDate > todayLocal && item?.source === 'rotation') return false;
       // Resolve department id — support both snake_case and camelCase
       const itemDeptId =
         item?.department_id ??
@@ -2324,14 +2329,15 @@ const TeamJobsManagement = () => {
         const assignedTo = item?.assigned_to ?? item?.assignedTo ?? null;
         if (onIt || (assignedTo && assignedTo === me)) return false;
       }
-      // Only show jobs due today or overdue (exclude future-dated jobs)
+      // Future-dated jobs stay (shown under their day marker); only future
+      // rotation rounds are held back until they are actually due.
       const rawDue =
         item?.due_date ??
         item?.dueDate ??
         item?.due_date_str ??
         null;
       const dueDate = rawDue ? String(rawDue)?.split('T')?.[0] : null;
-      if (dueDate && dueDate > todayLocal) return false;
+      if (dueDate && dueDate > todayLocal && item?.source === 'rotation') return false;
       return true;
     });
   };
