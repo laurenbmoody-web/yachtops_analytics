@@ -18,6 +18,7 @@ import {
   suggestsConsumption,
 } from '../utils/jobLinks';
 import '../job-modals.css';
+import PathLabel from '../../../components/ui/PathLabel';
 
 /**
  * What this job is about: the stock it uses and the equipment it services.
@@ -216,13 +217,17 @@ const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true 
         <div className="jl-main">
           <p className="jl-name">{link?.name}</p>
           <p className="jl-sub">
-            {isStock
-              ? [
-                  link?.item?.sub_location || link?.item?.location,
-                  `${stockOf(link?.item)} ${link?.item?.unit || 'in stock'}`,
-                ]?.filter(Boolean)?.join(' · ')
-              : [link?.equipment?.code, link?.equipment?.manufacturer, link?.equipment?.location_label]
-                  ?.filter(Boolean)?.join(' · ') || 'Equipment'}
+            {isStock ? (
+              <>
+                {(link?.item?.sub_location || link?.item?.location) && (
+                  <><PathLabel path={link?.item?.sub_location || link?.item?.location} /> · </>
+                )}
+                {`${stockOf(link?.item)} ${link?.item?.unit || 'in stock'}`}
+              </>
+            ) : (
+              [link?.equipment?.code, link?.equipment?.manufacturer, link?.equipment?.location_label]
+                ?.filter(Boolean)?.join(' · ') || 'Equipment'
+            )}
           </p>
         </div>
 
@@ -348,18 +353,25 @@ const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true 
 
   return (
     <div className="jl">
-      <div className="jm-secthead-row">
+      {canInteract ? (
+        <button
+          type="button"
+          className={`jl-secthead-btn${picking ? ' open' : ''}`}
+          onClick={() => setPicking(!picking)}
+          aria-expanded={picking}
+        >
+          <span className="jm-secthead" style={{ margin: 0 }}>
+            <Icon name="Link2" size={14} />
+            Linked to
+          </span>
+          <Icon name="ChevronDown" size={15} className="jl-secthead-chev" />
+        </button>
+      ) : (
         <p className="jm-secthead">
           <Icon name="Link2" size={14} />
           Linked to
         </p>
-        {canInteract && (
-          <button type="button" className="dc-bulk" onClick={() => setPicking(!picking)}>
-            <Icon name={picking ? 'X' : 'Plus'} size={13} />
-            {picking ? 'Cancel' : 'Link an item'}
-          </button>
-        )}
-      </div>
+      )}
 
       {error && (
         <div className="jm-notice danger" style={{ marginBottom: 12 }}>
@@ -440,8 +452,10 @@ const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true 
                     <span className="jl-main">
                       <span className="jl-name">{item?.name}</span>
                       <span className="jl-sub">
-                        {[item?.sub_location || item?.location, `${stockOf(item)} ${item?.unit || ''}`.trim()]
-                          ?.filter(Boolean)?.join(' · ')}
+                        {(item?.sub_location || item?.location) && (
+                          <><PathLabel path={item?.sub_location || item?.location} /> · </>
+                        )}
+                        {`${stockOf(item)} ${item?.unit || ''}`.trim()}
                       </span>
                     </span>
                     {linkedIds?.has(item?.id)

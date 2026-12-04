@@ -1516,3 +1516,18 @@
 .dc-headfoot { display: flex; justify-content: flex-start; margin: 8px 0 2px; }
 .dc-headfoot .dc-headside { display: flex; align-items: center; gap: 10px; }
 .dc-bar { height: 3px; margin: 6px 0 10px; }
+
+/* "Linked to" heading is itself the toggle for the add-item picker — no
+   separate "Link an item" button. */
+.jl-secthead-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; border: none; background: none; cursor: pointer; padding: 2px 0; margin-bottom: 10px; }
+.jl-secthead-chev { color: #AEB4C2; transition: transform 0.15s ease, color 0.12s; }
+.jl-secthead-btn:hover .jl-secthead-chev { color: #C65A1A; }
+.jl-secthead-btn.open .jl-secthead-chev { transform: rotate(180deg); color: #C65A1A; }
+
+/* Uses controls on one tidy, left-aligned row with equal heights. */
+.jm-drawer .jl-qty { justify-content: flex-start; align-items: center; gap: 8px; }
+.jl-sizefield, .jl-qtyfield { height: 34px; box-sizing: border-box; }
+.jl-qtyfield { width: 64px; }
+.jl-sizefield { width: 104px; }
+.jl-modebtn { padding: 6px 12px; }
