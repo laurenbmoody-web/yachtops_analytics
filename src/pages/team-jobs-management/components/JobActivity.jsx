@@ -14,7 +14,7 @@ import { format } from 'date-fns';
 const initialsOf = (name) => String(name || '')
   ?.split(' ')?.map(n => n?.[0])?.filter(Boolean)?.slice(0, 2)?.join('')?.toUpperCase();
 
-const JobActivity = ({ job, activeTenantId, teamMembers = [], refreshKey }) => {
+const JobActivity = ({ job, activeTenantId, teamMembers = [], refreshKey, creation }) => {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -31,16 +31,23 @@ const JobActivity = ({ job, activeTenantId, teamMembers = [], refreshKey }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [job?.id, job?.supabase_id, activeTenantId, refreshKey]);
 
-  if (loading) return null;
-  if (!entries?.length) {
-    return <p className="cd-text" style={{ marginTop: 6 }}>No changes logged yet.</p>;
-  }
-
   const fmt = (t) => { try { return format(new Date(t), 'dd/MM/yyyy HH:mm'); } catch { return ''; } };
+
+  // The creation of the job is the oldest line, built from its metadata (it
+  // predates the activity table). Appended after the logged changes.
+  const genesis = creation?.timestamp
+    ? [{ id: '__created__', kind: 'created', summary: 'created the job', actorId: creation.actorId, actorName: creation.actorName, timestamp: creation.timestamp }]
+    : [];
+  const rows = [...(entries || []), ...genesis];
+
+  if (loading && rows.length === 0) return null;
+  if (rows.length === 0) {
+    return <p className="cd-text" style={{ marginTop: 6 }}>No history yet.</p>;
+  }
 
   return (
     <div className="cd-activity">
-      {entries.map(e => {
+      {rows.map(e => {
         const member = teamMembers?.find(m => m?.id === e.actorId || m?.user_id === e.actorId);
         const name = member?.name || e.actorName || 'Crew member';
         return (

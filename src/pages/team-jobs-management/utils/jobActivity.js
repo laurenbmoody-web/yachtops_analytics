@@ -11,8 +11,10 @@ const actKey = (id) => `job_activity|${id}`;
 const jobIdOf = (job) => job?.supabase_id || job?.id || null;
 const isUuid = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ''));
 
-/** Only real team_jobs rows (not a local-only card) carry server activity. */
-export const jobHasActivity = (job) => isUuid(jobIdOf(job)) && !String(job?.id || '').startsWith('card-');
+/** Only real team_jobs rows carry server activity: a job with a uuid
+ *  supabase_id qualifies even if its client id is a local "card-…" id. */
+export const jobHasActivity = (job) =>
+  isUuid(job?.supabase_id) || (isUuid(jobIdOf(job)) && !String(job?.id || '').startsWith('card-'));
 
 const toEntry = (r) => ({
   id: r?.id,
