@@ -40,8 +40,20 @@ function Popover({ anchorRef, onClose, children }) {
     const width = 240;
     let left = r.right - width;
     left = Math.max(10, Math.min(left, window.innerWidth - width - 10));
-    const top = Math.min(r.bottom + 6, window.innerHeight - 20);
-    setPos({ top, left, width });
+    // Bound the popover to the viewport and scroll inside it, so a long list
+    // (people + teams) is never clipped off the bottom of the screen. Flip it
+    // above the anchor when there's more room up there.
+    const gap = 6;
+    const margin = 12;
+    const spaceBelow = window.innerHeight - r.bottom - margin;
+    const spaceAbove = r.top - margin;
+    const flipUp = spaceBelow < 240 && spaceAbove > spaceBelow;
+    const maxH = Math.max(160, Math.min(440, (flipUp ? spaceAbove : spaceBelow) - gap));
+    if (flipUp) {
+      setPos({ bottom: window.innerHeight - r.top + gap, left, width, maxH });
+    } else {
+      setPos({ top: r.bottom + gap, left, width, maxH });
+    }
   }, [anchorRef]);
 
   useEffect(() => {
@@ -59,7 +71,10 @@ function Popover({ anchorRef, onClose, children }) {
     <div
       ref={popRef}
       className="tj-qa-pop"
-      style={{ top: pos.top, left: pos.left, width: pos.width }}
+      style={{
+        top: pos.top, bottom: pos.bottom, left: pos.left, width: pos.width,
+        maxHeight: pos.maxH, overflowY: 'auto',
+      }}
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
     >

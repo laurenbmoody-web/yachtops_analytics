@@ -659,7 +659,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   color: #8B8478; padding: 3px 6px 7px; margin: 0; }
 .tj-qa-ph.sub { padding-top: 9px; border-top: 1px solid #F0F1F5; margin-top: 4px; }
 .tj-qa-ava.sm.team { background: #EEF2F7; color: #6B7280; }
-.tj-qa-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+.tj-qa-list { display: flex; flex-direction: column; gap: 1px; }
 .tj-qa-row { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 8px;
   border: none; border-radius: 8px; background: none; cursor: pointer; text-align: left;
   color: #1C1B3A; font-size: 13px; }
