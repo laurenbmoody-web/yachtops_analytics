@@ -956,31 +956,27 @@ const TeamJobsManagement = () => {
 
   // Ordered boards for the current user/dept view.
   //
-  // A board is on YOUR page only once you have put it there. The page used to
-  // open on every board the vessel had ever made — Dailies, an unnamed one
-  // reading "Additional jobs" — none of which the person looking had asked
-  // for, which is the opposite of a quick list. My jobs is the default and
-  // the rest is opt-in, added from the New board tile.
-  //
-  // Nothing is deleted by this: a board left off is still in job_boards, its
-  // jobs are still there, and adding it back puts the column straight back.
+  // A team board is the TEAM's board: once anyone in a department makes one, it
+  // shows on every member of that department's page automatically — no opt-in.
+  // Each person's saved order still arranges the boards they have dragged; any
+  // the order doesn't mention are appended in creation order. Private lists are
+  // not here — they render in their own section, owner-only.
   const orderedBoards = useMemo(() => {
     const filtered = boards?.filter(board => {
+      if (board?.is_private || board?.is_personal) return false;
       const boardDept = board?.department_id || board?.department;
       if (!boardDept || boardDept === 'General') return true;
       return boardDept === _effectiveDeptId;
     });
-    // No saved order at all = a page nobody has arranged yet = just My jobs.
-    if (!boardOrder) return [];
-    return applyBoardOrder(filtered, boardOrder)
-      ?.filter(b => boardOrder?.includes(b?.id));
+    return applyBoardOrder(filtered, boardOrder || []);
   }, [boards, boardOrder, _effectiveDeptId]);
 
-  // Boards that exist but are not on this person's page — offered by the New
-  // board tile so hiding one is never a one-way door.
+  // Team boards now all auto-show, so there is nothing to re-add — this stays
+  // only so the "show a board you already have" section cleanly renders empty.
   const boardsNotShown = useMemo(() => {
     const shownIds = new Set(orderedBoards?.map(b => b?.id));
     return boards?.filter(board => {
+      if (board?.is_private || board?.is_personal) return false;
       if (shownIds?.has(board?.id)) return false;
       const boardDept = board?.department_id || board?.department;
       if (boardDept && boardDept !== 'General' && boardDept !== _effectiveDeptId) return false;
