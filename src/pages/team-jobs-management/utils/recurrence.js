@@ -7,11 +7,12 @@
 //
 // Stored forms:
 //   none                      — not repeating
-//   daily                     — every day
-//   weekly                    — every 7 days
-//   fortnightly               — every 14 days
+//   daily / weekly            — every 1 day / 1 week
+//   fortnightly               — every 2 weeks
 //   monthly                   — same day of the month, next month
-//   everyNdays:<n>            — every n days (n >= 1)
+//   everyNdays:<n>            — every n days
+//   everyNweeks:<n>           — every n weeks
+//   everyNmonths:<n>          — every n months, same day of the month
 //   nthweekday:<nth>:<wd>     — the nth weekday of each month
 //                               nth 1..5 (5 = last), wd 0..6 (Sun..Sat)
 //                               e.g. nthweekday:3:3 = the 3rd Wednesday
@@ -34,14 +35,15 @@ const ORDINALS = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: 'last' };
 export const parseRecurrence = (rec) => {
   const s = String(rec || 'none').trim();
   if (!s || s === 'none') return { type: 'none' };
-  if (s === 'daily') return { type: 'interval', days: 1 };
-  if (s === 'weekly') return { type: 'interval', days: 7 };
-  if (s === 'fortnightly') return { type: 'interval', days: 14 };
-  if (s === 'monthly') return { type: 'monthly' };
-  const em = s.match(/^everyNdays:(\d+)$/);
-  if (em) return { type: 'interval', days: Math.max(1, parseInt(em[1], 10)) };
-  const nm = s.match(/^nthweekday:([1-5]):([0-6])$/);
-  if (nm) return { type: 'nthweekday', nth: parseInt(nm[1], 10), weekday: parseInt(nm[2], 10) };
+  if (s === 'daily') return { type: 'days', n: 1 };
+  if (s === 'weekly') return { type: 'weeks', n: 1 };
+  if (s === 'fortnightly') return { type: 'weeks', n: 2 };
+  if (s === 'monthly') return { type: 'months', n: 1 };
+  let m;
+  if ((m = s.match(/^everyNdays:(\d+)$/))) return { type: 'days', n: Math.max(1, parseInt(m[1], 10)) };
+  if ((m = s.match(/^everyNweeks:(\d+)$/))) return { type: 'weeks', n: Math.max(1, parseInt(m[1], 10)) };
+  if ((m = s.match(/^everyNmonths:(\d+)$/))) return { type: 'months', n: Math.max(1, parseInt(m[1], 10)) };
+  if ((m = s.match(/^nthweekday:([1-5]):([0-6])$/))) return { type: 'nthweekday', nth: parseInt(m[1], 10), weekday: parseInt(m[2], 10) };
   return { type: 'none' };
 };
 
@@ -56,9 +58,7 @@ const addDays = (dt, n) => {
 };
 
 const addMonthsClamped = (dt, n) => {
-  const y = dt.getFullYear();
-  const mIdx = dt.getMonth() + n;
-  const anchor = new Date(y, mIdx, 1);
+  const anchor = new Date(dt.getFullYear(), dt.getMonth() + n, 1);
   const day = Math.min(dt.getDate(), daysInMonth(anchor.getFullYear(), anchor.getMonth()));
   return new Date(anchor.getFullYear(), anchor.getMonth(), day);
 };
@@ -86,14 +86,15 @@ export const nextDueDate = (rec, baseISO, afterISO = todayISO()) => {
   const after = fromISO(afterISO);
   const base = baseISO ? fromISO(baseISO) : fromISO(afterISO);
 
-  if (p.type === 'interval') {
-    let next = addDays(base, p.days);
-    while (next <= after) next = addDays(next, p.days);
+  if (p.type === 'days' || p.type === 'weeks') {
+    const step = p.type === 'weeks' ? p.n * 7 : p.n;
+    let next = addDays(base, step);
+    while (next <= after) next = addDays(next, step);
     return toISO(next);
   }
-  if (p.type === 'monthly') {
-    let next = addMonthsClamped(base, 1);
-    while (next <= after) next = addMonthsClamped(next, 1);
+  if (p.type === 'months') {
+    let next = addMonthsClamped(base, p.n);
+    while (next <= after) next = addMonthsClamped(next, p.n);
     return toISO(next);
   }
   if (p.type === 'nthweekday') {
@@ -113,13 +114,30 @@ export const nextDueDate = (rec, baseISO, afterISO = todayISO()) => {
 /** Human label for the card, e.g. "weekly", "every 3 days", "3rd Wednesday". */
 export const recurrenceLabel = (rec) => {
   const p = parseRecurrence(rec);
-  if (p.type === 'interval') {
-    if (p.days === 1) return 'daily';
-    if (p.days === 7) return 'weekly';
-    if (p.days === 14) return 'fortnightly';
-    return `every ${p.days} days`;
+  if (p.type === 'days') return p.n === 1 ? 'daily' : `every ${p.n} days`;
+  if (p.type === 'weeks') {
+    if (p.n === 1) return 'weekly';
+    if (p.n === 2) return 'fortnightly';
+    return `every ${p.n} weeks`;
   }
-  if (p.type === 'monthly') return 'monthly';
+  if (p.type === 'months') return p.n === 1 ? 'monthly' : `every ${p.n} months`;
   if (p.type === 'nthweekday') return `${ORDINALS[p.nth]} ${WEEKDAYS[p.weekday]}`;
   return '';
+};
+
+/**
+ * Build a recurrence string from the sentence-builder's state.
+ * unit: 'days' | 'weeks' | 'months'; nth 0 = same date each month.
+ */
+export const buildRecurrence = (n, unit, nth = 0, weekday = 1) => {
+  const count = Math.max(1, parseInt(n, 10) || 1);
+  if (unit === 'days') return count === 1 ? 'daily' : `everyNdays:${count}`;
+  if (unit === 'weeks') {
+    if (count === 1) return 'weekly';
+    if (count === 2) return 'fortnightly';
+    return `everyNweeks:${count}`;
+  }
+  // months
+  if (nth && nth >= 1) return `nthweekday:${nth}:${weekday}`;
+  return count === 1 ? 'monthly' : `everyNmonths:${count}`;
 };

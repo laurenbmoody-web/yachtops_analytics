@@ -18,7 +18,7 @@ import { format } from 'date-fns';
 import { canPerformAction, getDisabledTooltip } from '../utils/tierPermissions';
 import { loadJobNotes, addJobNote, deleteJobNote, mergeNotes, jobHasServerNotes } from '../utils/jobNotes';
 import { logActivity } from '../utils/jobActivity';
-import { recurrenceLabel, parseRecurrence, WEEKDAYS } from '../utils/recurrence';
+import { recurrenceLabel, parseRecurrence, buildRecurrence, WEEKDAYS } from '../utils/recurrence';
 import JobActivity from './JobActivity';
 
 const isUUIDish = (v) =>
@@ -95,15 +95,21 @@ const CardDetailModal = ({
   const [showAssistedCompletion, setShowAssistedCompletion] = useState(false);
   const [selectedCompletedBy, setSelectedCompletedBy] = useState(currentUser?.id);
   const [recurrence, setRecurrence] = useState(card?.recurrence || 'none');
-  // Custom repeat controls. A custom pattern is one that isn't a plain pill
-  // (every-N-days other than 1/7/14, or an nth-weekday-of-month rule).
+  // Repeat is set as a sentence you fill in: "Repeat every [n] [days/weeks/
+  // months]", with a second line for a weekday-of-the-month rule. No modes, no
+  // chips — every 1 week is weekly, every 2 weeks is fortnightly, and so on.
   const _pr = parseRecurrence(card?.recurrence);
-  const _isCustomRec = _pr.type === 'nthweekday'
-    || (_pr.type === 'interval' && ![1, 7, 14].includes(_pr.days));
-  const [showCustomRepeat, setShowCustomRepeat] = useState(_isCustomRec);
-  const [everyDays, setEveryDays] = useState(_pr.type === 'interval' && ![1, 7, 14].includes(_pr.days) ? _pr.days : 3);
-  const [nthN, setNthN] = useState(_pr.type === 'nthweekday' ? _pr.nth : 1);
-  const [nthWd, setNthWd] = useState(_pr.type === 'nthweekday' ? _pr.weekday : 1);
+  const _initUnit = _pr.type === 'days' ? 'days'
+    : _pr.type === 'weeks' ? 'weeks'
+    : (_pr.type === 'months' || _pr.type === 'nthweekday') ? 'months'
+    : 'weeks';
+  const [repN, setRepN] = useState(_pr.n || 1);
+  const [repUnit, setRepUnit] = useState(_initUnit);
+  const [repNth, setRepNth] = useState(_pr.type === 'nthweekday' ? _pr.nth : 0);
+  const [repWd, setRepWd] = useState(_pr.type === 'nthweekday' ? _pr.weekday : 1);
+  // Apply without closing the panel, so the sentence can be adjusted in place.
+  const applyRepeat = (n, unit, nth, wd) =>
+    onUpdate(card?.id, { recurrence: buildRecurrence(n, unit, nth, wd) });
   const [expandedAuditEntry, setExpandedAuditEntry] = useState(null);
   const [editedDepartment, setEditedDepartment] = useState(card?.department || '');
   // Which quick action is open, To Do style: one panel at a time, saves as you
@@ -872,7 +878,15 @@ const CardDetailModal = ({
             <button
               type="button"
               className={`cd-row${openQuick === 'recurrence' ? ' open' : ''}${(card?.recurrence && card?.recurrence !== 'none') ? ' set' : ''}`}
-              onClick={() => setOpenQuick(openQuick === 'recurrence' ? null : 'recurrence')}
+              onClick={() => {
+                const opening = openQuick !== 'recurrence';
+                setOpenQuick(opening ? 'recurrence' : null);
+                // Turning Repeat on defaults to weekly, so the sentence is live
+                // the moment it opens; adjust it from there, or turn it off.
+                if (opening && (!card?.recurrence || card?.recurrence === 'none')) {
+                  onUpdate(card?.id, { recurrence: 'weekly' });
+                }
+              }}
             >
               <span className="cd-rowico"><Icon name="RefreshCw" size={15} /></span>
               <span className="cd-rowlabel">
@@ -896,63 +910,67 @@ const CardDetailModal = ({
             </button>
             {openQuick === 'recurrence' && (
               <div className="cd-rowpanel">
-                <div className="jm-pills">
-                  {[['none', 'None'], ['daily', 'Daily'], ['weekly', 'Weekly'], ['fortnightly', 'Fortnightly'], ['monthly', 'Monthly']].map(([val, label]) => (
-                    <button
-                      key={val}
-                      type="button"
-                      className={`jm-pill${(card?.recurrence || 'none') === val ? ' on' : ''}`}
-                      onClick={() => { setShowCustomRepeat(false); applyQuick({ recurrence: val }); }}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className={`jm-pill${(showCustomRepeat || _isCustomRec) ? ' on' : ''}`}
-                    onClick={() => setShowCustomRepeat(v => !v)}
+                <div className="cd-repeat-sentence">
+                  <span className="cd-repeat-lead">Repeat every</span>
+                  <input
+                    type="number" min="1" max="365" className="cd-repeat-num"
+                    value={repN}
+                    onChange={(e) => {
+                      const v = Math.max(1, parseInt(e?.target?.value, 10) || 1);
+                      setRepN(v);
+                      applyRepeat(v, repUnit, repNth, repWd);
+                    }}
+                  />
+                  <select
+                    className="cd-repeat-sel" value={repUnit}
+                    onChange={(e) => {
+                      const u = e?.target?.value;
+                      setRepUnit(u);
+                      applyRepeat(repN, u, u === 'months' ? repNth : 0, repWd);
+                    }}
                   >
-                    Custom…
-                  </button>
+                    <option value="days">{repN === 1 ? 'day' : 'days'}</option>
+                    <option value="weeks">{repN === 1 ? 'week' : 'weeks'}</option>
+                    <option value="months">{repN === 1 ? 'month' : 'months'}</option>
+                  </select>
                 </div>
-                {showCustomRepeat && (
-                  <div className="cd-repeat-custom">
-                    <div className="cd-repeat-line">
-                      <span className="cd-repeat-lead">Every</span>
-                      <input
-                        type="number" min="1" max="365" className="cd-repeat-num"
-                        value={everyDays}
-                        onChange={(e) => setEveryDays(Math.max(1, parseInt(e?.target?.value, 10) || 1))}
-                      />
-                      <span className="cd-repeat-lead">days</span>
-                      <button
-                        type="button" className="cd-repeat-set"
-                        onClick={() => applyQuick({ recurrence: `everyNdays:${everyDays}` })}
-                      >
-                        Set
-                      </button>
-                    </div>
-                    <div className="cd-repeat-line">
-                      <span className="cd-repeat-lead">The</span>
-                      <select className="cd-repeat-sel" value={nthN} onChange={(e) => setNthN(parseInt(e?.target?.value, 10))}>
-                        <option value={1}>1st</option>
-                        <option value={2}>2nd</option>
-                        <option value={3}>3rd</option>
-                        <option value={4}>4th</option>
-                        <option value={5}>last</option>
-                      </select>
-                      <select className="cd-repeat-sel" value={nthWd} onChange={(e) => setNthWd(parseInt(e?.target?.value, 10))}>
-                        {WEEKDAYS.map((d, i) => <option key={i} value={i}>{d}</option>)}
-                      </select>
-                      <span className="cd-repeat-lead">each month</span>
-                      <button
-                        type="button" className="cd-repeat-set"
-                        onClick={() => applyQuick({ recurrence: `nthweekday:${nthN}:${nthWd}` })}
-                      >
-                        Set
-                      </button>
-                    </div>
+                {repUnit === 'months' && (
+                  <div className="cd-repeat-sentence">
+                    <span className="cd-repeat-lead">On the</span>
+                    <select
+                      className="cd-repeat-sel" value={repNth}
+                      onChange={(e) => {
+                        const v = parseInt(e?.target?.value, 10);
+                        setRepNth(v);
+                        applyRepeat(repN, 'months', v, repWd);
+                      }}
+                    >
+                      <option value={0}>same date</option>
+                      <option value={1}>1st</option>
+                      <option value={2}>2nd</option>
+                      <option value={3}>3rd</option>
+                      <option value={4}>4th</option>
+                      <option value={5}>last</option>
+                    </select>
+                    <select
+                      className="cd-repeat-sel" value={repWd} disabled={repNth === 0}
+                      onChange={(e) => {
+                        const v = parseInt(e?.target?.value, 10);
+                        setRepWd(v);
+                        applyRepeat(repN, 'months', repNth, v);
+                      }}
+                    >
+                      {WEEKDAYS.map((d, i) => <option key={i} value={i}>{d}</option>)}
+                    </select>
                   </div>
+                )}
+                {(card?.recurrence && card?.recurrence !== 'none') && (
+                  <button
+                    type="button" className="cd-repeat-off"
+                    onClick={() => applyQuick({ recurrence: 'none' })}
+                  >
+                    Turn off repeat
+                  </button>
                 )}
               </div>
             )}

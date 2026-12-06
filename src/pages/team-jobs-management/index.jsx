@@ -54,7 +54,7 @@ import { showToast } from '../../utils/toast';
 
 import ModalShell from '../../components/ui/ModalShell';
 import { insertJobRow, updateJobRow } from './utils/jobWrites';
-import { nextDueDate, isRepeating } from './utils/recurrence';
+import { nextDueDate, isRepeating, recurrenceLabel } from './utils/recurrence';
 import { logActivity, buildActivitySummaries } from './utils/jobActivity';
 const DEFAULT_SORT = 'due-asc';
 
@@ -2547,12 +2547,19 @@ const TeamJobsManagement = () => {
           <div className="tj-card-main">
             <p className="tj-card-title">{isDutySet ? item?.name : item?.title}</p>
 
-            {(due || item?.source === 'rotation' || item?.is_private) && (
+            {(due || item?.source === 'rotation' || item?.is_private || isRepeating(item?.recurrence)) && (
               <div className="tj-card-meta">
                 {due && (
                   <span className={`due${isOverdue ? ' overdue' : ''}`}>
                     <Icon name={isOverdue ? 'AlertTriangle' : 'Calendar'} size={11} />
                     {isoToUK(due)}
+                  </span>
+                )}
+                {/* A plain repeat glyph marks a recurring job at a glance.
+                    Rotation jobs already carry their own icon, so skip them. */}
+                {item?.source !== 'rotation' && isRepeating(item?.recurrence) && (
+                  <span className="tj-repeat" title={`Repeats ${recurrenceLabel(item?.recurrence)}`} aria-label="Repeats">
+                    <Icon name="RefreshCw" size={11} />
                   </span>
                 )}
                 {item?.source === 'rotation' && (
