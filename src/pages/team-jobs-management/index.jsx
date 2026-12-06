@@ -2701,11 +2701,47 @@ const TeamJobsManagement = () => {
     );
   };
 
-  // Both of these now render the SAME running list as the expanded view, so a
-  // board reads identically whether it is a kanban column or opened full-width.
-  // Kept as two names only because call sites already use them.
-  const renderDayColumn = (items, colKey = 'focus') => renderRunningList(items, colKey);
-  const renderColumnItems = (items, colKey = 'focus') => renderRunningList(items, colKey);
+  // The expanded board, while you're browsing it (no job open), spreads the
+  // days across the full width as lanes — a week of the board at a glance,
+  // instead of one narrow column hugging the left. Today's lane is marked in
+  // terracotta. Scrolls sideways when there are more days than fit.
+  const renderDayLanes = (items) => {
+    const { anytime, groups, completed } = groupByDay(items);
+    const lanes = [];
+    groups.forEach(g => lanes.push({
+      key: g.key, label: g.label, items: g.items,
+      today: g.key === todayLocal, overdue: g.overdue,
+    }));
+    if (anytime.length) lanes.push({ key: 'anytime', label: 'Anytime', items: anytime });
+    if (completed.length) lanes.push({ key: 'done', label: 'Done today', items: completed, done: true });
+    if (lanes.length === 0) {
+      return <div className="tj-empty" style={{ padding: '32px 12px' }}><p className="tj-empty-s">Nothing on this board yet.</p></div>;
+    }
+    return (
+      <div className="tj-lanes">
+        {lanes.map(l => (
+          <section key={l.key} className={`tj-lane${l.today ? ' today' : ''}${l.overdue ? ' overdue' : ''}${l.done ? ' done' : ''}`}>
+            <div className="tj-lane-head">
+              <span className="tj-lane-lbl">{l.label}</span>
+              <span className="tj-lane-num">{l.items.length}</span>
+            </div>
+            <div className="tj-lane-body">
+              {l.items.length ? l.items.map(renderJobCard) : <p className="tj-lane-empty">Nothing</p>}
+            </div>
+          </section>
+        ))}
+      </div>
+    );
+  };
+
+  // In a kanban column these render the running list. When a board is expanded
+  // (focusKey) they switch to the full-width day lanes while you browse, and to
+  // the running-list agenda once a job is open (so it sits beside the docked
+  // detail pane).
+  const renderDayColumn = (items, colKey = 'focus') =>
+    (focusKey && !selectedCard) ? renderDayLanes(items) : renderRunningList(items, colKey);
+  const renderColumnItems = (items, colKey = 'focus') =>
+    (focusKey && !selectedCard) ? renderDayLanes(items) : renderRunningList(items, colKey);
 
   // "From other teams" — the receiving team's inbox. A collapsible band (same
   // compact toggle as Anytime) that sits at the top of the team's list and
@@ -2833,6 +2869,20 @@ const TeamJobsManagement = () => {
     ? (departmentFilter?.label || 'Department')
     : 'All departments';
 
+  // When a board is expanded it takes over the page header: its name becomes
+  // the headline and the meta strip names it, so the whole page reads as that
+  // one board rather than the Jobs index.
+  const focusedTitle = (() => {
+    if (!focusKey) return null;
+    if (focusKey.startsWith('board:')) {
+      const b = boards?.find(x => x?.id === focusKey.slice(6));
+      return b?.name || 'Board';
+    }
+    if (focusKey.startsWith('mine:')) return 'My jobs';
+    if (focusKey.startsWith('open:')) return 'Open jobs';
+    return 'Board';
+  })();
+
   return (
     <div
       className={`tj-page${detailDocked && selectedCard ? ' tj-docked' : ''}`}
@@ -2878,28 +2928,44 @@ const TeamJobsManagement = () => {
           </>
         ) : (
           <>
-        {/* Meta strip — canonical editorial inline data */}
-        <p className="editorial-meta tj-metastrip">
-          <span className="dot">●</span>
-          <span>Jobs</span>
-          <span className="bar" />
-          <span className="muted">{scopeLabel}</span>
-          <span className="bar" />
-          <span>{pageMeta?.open} Open</span>
-          <span className="bar" />
-          <span className="muted">{pageMeta?.today} Due today</span>
-          <span className="bar" />
-          <span className={pageMeta?.overdue > 0 ? 'alert' : 'muted'}>{pageMeta?.overdue} Overdue</span>
-          <span className="bar" />
-          <span className="muted">{pageMeta?.done} Completed today</span>
-        </p>
+        {/* Meta strip — canonical editorial inline data. When a board is open
+            it names the board instead of the Jobs index. */}
+        {focusKey ? (
+          <p className="editorial-meta tj-metastrip">
+            <span className="dot">●</span>
+            <span>Board</span>
+            <span className="bar" />
+            <span className="muted">{scopeLabel}</span>
+          </p>
+        ) : (
+          <p className="editorial-meta tj-metastrip">
+            <span className="dot">●</span>
+            <span>Jobs</span>
+            <span className="bar" />
+            <span className="muted">{scopeLabel}</span>
+            <span className="bar" />
+            <span>{pageMeta?.open} Open</span>
+            <span className="bar" />
+            <span className="muted">{pageMeta?.today} Due today</span>
+            <span className="bar" />
+            <span className={pageMeta?.overdue > 0 ? 'alert' : 'muted'}>{pageMeta?.overdue} Overdue</span>
+            <span className="bar" />
+            <span className="muted">{pageMeta?.done} Completed today</span>
+          </p>
+        )}
 
         {/* Header Row */}
         <div className="tj-header">
           <div>
-            <h1 className="tj-headline">
-              JOBS<span className="punc">,</span> <em>{headlineQualifier}</em><span className="punc">.</span>
-            </h1>
+            {focusKey ? (
+              <h1 className="tj-headline">
+                {focusedTitle}<span className="punc">.</span>
+              </h1>
+            ) : (
+              <h1 className="tj-headline">
+                JOBS<span className="punc">,</span> <em>{headlineQualifier}</em><span className="punc">.</span>
+              </h1>
+            )}
           </div>
           <div className="tj-actions">
             {/* Pending Acceptance — visible to COMMAND and CHIEF only */}
