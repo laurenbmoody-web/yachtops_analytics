@@ -568,8 +568,38 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 /* Focused: the one column left takes the width, and the horizontal scroll
    the strip normally needs goes away. */
 .tj-boards.focused { overflow-x: visible; }
-.tj-boards.focused .tj-col { width: 100%; max-width: 980px; }
+/* Full width, and no card chrome — the expanded board reads as the page, not a
+   boxed column. The page headline already names the board, so its own header is
+   hidden. While browsing it holds the day lanes; with a job open the agenda
+   inside caps its own width and the detail docks on the right. */
+.tj-boards.focused .tj-col {
+  width: 100%; max-width: none;
+  background: transparent; border: none; border-radius: 0;
+}
+.tj-boards.focused .tj-col-head { display: none; }
+.tj-boards.focused .tj-col-body { padding: 0; }
+.tj-boards.focused .tj-col-foot { padding-left: 0; padding-right: 0; }
 .tj-col.is-hidden { display: none; }
+
+/* ── Expanded board: day lanes ─────────────────────────────────── */
+.tj-lanes { display: flex; gap: 26px; overflow-x: auto; padding: 2px 0 8px; }
+.tj-lane { flex: 1 1 0; min-width: 250px; display: flex; flex-direction: column; }
+.tj-lane-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 2px 10px; margin-bottom: 8px; border-bottom: 2px solid #1C1B3A;
+}
+.tj-lane.today .tj-lane-head { border-bottom-color: #C65A1A; }
+.tj-lane.overdue .tj-lane-head { border-bottom-color: #B4443B; }
+.tj-lane-lbl {
+  font: 700 11px 'Inter', system-ui, sans-serif; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #8B8478; white-space: nowrap;
+}
+.tj-lane.today .tj-lane-lbl { color: #C65A1A; }
+.tj-lane.overdue .tj-lane-lbl { color: #B4443B; }
+.tj-lane-num { font: 700 10px 'Inter', system-ui, sans-serif; color: #AEB4C2; font-variant-numeric: tabular-nums; }
+.tj-lane-body { display: flex; flex-direction: column; }
+.tj-lane.done { opacity: 0.72; }
+.tj-lane-empty { color: #C7CBD3; font: 500 12px 'Inter', system-ui, sans-serif; padding: 10px 2px; margin: 0; }
 /* the maximise control is redundant once a single board is open */
 .tj-boards.focused .tj-col-focus { display: none; }
 
