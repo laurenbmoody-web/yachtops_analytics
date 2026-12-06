@@ -962,28 +962,28 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 }
 .cd-rowpanel:last-child { border-bottom: none; }
 
-/* ── Custom repeat (every-N-days, nth weekday) ─────────────────── */
-.cd-repeat-custom { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-.cd-repeat-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.cd-repeat-lead { font: 500 13px 'Inter', system-ui, sans-serif; color: #6B7280; }
+/* ── Repeat — the sentence you fill in ─────────────────────────── */
+.cd-repeat-sentence { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cd-repeat-sentence + .cd-repeat-sentence { margin-top: 10px; }
+.cd-repeat-lead { font: 500 13.5px 'Inter', system-ui, sans-serif; color: #6B7280; }
 .cd-repeat-num {
-  width: 58px; box-sizing: border-box; padding: 7px 9px;
+  width: 56px; box-sizing: border-box; padding: 8px 10px;
   border: 1px solid #E5E7EB; border-radius: 8px; background: #F8FAFC;
-  font: 600 13px 'Inter', system-ui, sans-serif; color: #1C1B3A; text-align: center;
+  font: 600 13.5px 'Inter', system-ui, sans-serif; color: #1C1B3A; text-align: center;
 }
 .cd-repeat-sel {
-  padding: 7px 9px; border: 1px solid #E5E7EB; border-radius: 8px; background: #F8FAFC;
-  font: 600 13px 'Inter', system-ui, sans-serif; color: #1C1B3A; cursor: pointer;
+  padding: 8px 10px; border: 1px solid #E5E7EB; border-radius: 8px; background: #F8FAFC;
+  font: 600 13.5px 'Inter', system-ui, sans-serif; color: #1C1B3A; cursor: pointer;
 }
+.cd-repeat-sel:disabled { opacity: 0.45; cursor: default; }
 .cd-repeat-num:focus, .cd-repeat-sel:focus {
   outline: none; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); background: #FFFFFF;
 }
-.cd-repeat-set {
-  margin-left: auto; padding: 7px 16px; border: none; border-radius: 8px;
-  background: #C65A1A; color: #FFFFFF; font: 600 12.5px 'Inter', system-ui, sans-serif;
-  cursor: pointer; transition: background 0.14s;
+.cd-repeat-off {
+  margin-top: 14px; border: none; background: none; cursor: pointer; padding: 0;
+  font: 600 12.5px 'Inter', system-ui, sans-serif; color: #8B8478;
 }
-.cd-repeat-set:hover { background: #B14E16; }
+.cd-repeat-off:hover { color: #C65A1A; }
 
 /* ── Steps ─────────────────────────────────────────────────── */
 .cd-steps { display: flex; flex-direction: column; }

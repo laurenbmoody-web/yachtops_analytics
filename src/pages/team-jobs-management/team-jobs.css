@@ -329,6 +329,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
   font-variant-numeric: tabular-nums;
 }
+.tj-card-meta .tj-repeat { display: inline-flex; align-items: center; color: #AEB4C2; }
 .tj-card-meta .due { display: inline-flex; align-items: center; gap: 5px; }
 .tj-card-meta .due svg { color: #AEB4C2; }
 .tj-card-meta .due.overdue { color: #B4443B; font-weight: 600; }
