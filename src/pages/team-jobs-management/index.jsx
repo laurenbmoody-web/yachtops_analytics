@@ -2032,35 +2032,35 @@ const TeamJobsManagement = () => {
     return [...supabaseJobs, ...localOnly];
   }, [supabaseJobs, cards]);
 
-  // A board card shows the job's first photo as a small thumbnail. Signing a
-  // private-bucket URL is a network call, so every visible card's first photo
-  // is signed together in one batch and kept in a path→url map the cards read.
+  // A board card shows a small strip of the job's first few photos. Signing a
+  // private-bucket URL is a network call, so the shown photos across every
+  // visible card are signed together in one batch and kept in a path→url map.
+  const CARD_PHOTO_MAX = 3;
   const [photoThumbs, setPhotoThumbs] = useState(() => new Map());
-  const firstPhotoKey = (mergedCards || [])
-    .map(c => (Array.isArray(c?.photos) && c.photos.length ? c.photos[0] : null))
+  const shownPhotoKey = (mergedCards || [])
+    .map(c => (Array.isArray(c?.photos) ? c.photos.slice(0, CARD_PHOTO_MAX).join(',') : ''))
     .filter(Boolean)
     .join('|');
   useEffect(() => {
-    const firsts = [...new Set((mergedCards || [])
-      .map(c => (Array.isArray(c?.photos) && c.photos.length ? c.photos[0] : null))
-      .filter(Boolean))];
-    if (firsts.length === 0) { setPhotoThumbs(new Map()); return undefined; }
+    const shown = [...new Set((mergedCards || [])
+      .flatMap(c => (Array.isArray(c?.photos) ? c.photos.slice(0, CARD_PHOTO_MAX) : [])))];
+    if (shown.length === 0) { setPhotoThumbs(new Map()); return undefined; }
     let alive = true;
-    signJobPhotos(firsts).then(m => { if (alive) setPhotoThumbs(m); });
+    signJobPhotos(shown).then(m => { if (alive) setPhotoThumbs(m); });
     return () => { alive = false; };
-    // firstPhotoKey captures the exact set of first-photos to re-sign on change
+    // shownPhotoKey captures the exact set of shown photos to re-sign on change
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firstPhotoKey]);
+  }, [shownPhotoKey]);
 
   // Tapping a card's thumbnail opens the photos full-screen, without opening the
   // job. All of that job's photos are signed on open so you can page through them.
   const [lightbox, setLightbox] = useState(null); // { urls: [], index }
-  const openPhotoLightbox = async (job) => {
+  const openPhotoLightbox = async (job, startIndex = 0) => {
     const paths = Array.isArray(job?.photos) ? job.photos : [];
     if (!paths.length) return;
     const m = await signJobPhotos(paths);
     const urls = paths.map(p => m.get(p) || photoThumbs.get(p)).filter(Boolean);
-    if (urls.length) setLightbox({ urls, index: 0 });
+    if (urls.length) setLightbox({ urls, index: Math.min(startIndex, urls.length - 1) });
   };
   const lightboxStep = (dir) => setLightbox(lb => {
     if (!lb) return lb;
@@ -2625,6 +2625,32 @@ const TeamJobsManagement = () => {
                 )}
               </div>
             )}
+
+            {/* A small strip of the job's photos under the meta. Each opens the
+                lightbox at that photo; a "+N" tile covers the rest. */}
+            {Array.isArray(item?.photos) && item?.photos?.length > 0 && (
+              <div className="tj-card-photos">
+                {item?.photos?.slice(0, 3).map((p, i) => {
+                  const url = photoThumbs.get(p);
+                  return (
+                    <button
+                      key={p} type="button" className="tj-card-photo" title="View photos"
+                      onClick={(e) => { e?.stopPropagation(); openPhotoLightbox(item, i); }}
+                    >
+                      {url ? <img src={url} alt="" loading="lazy" /> : <span className="tj-card-photo-ph" />}
+                    </button>
+                  );
+                })}
+                {item?.photos?.length > 3 && (
+                  <button
+                    type="button" className="tj-card-photo more" title="View photos"
+                    onClick={(e) => { e?.stopPropagation(); openPhotoLightbox(item, 3); }}
+                  >
+                    +{item?.photos?.length - 3}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Quick actions — assign, due date, priority — straight from the
@@ -2654,22 +2680,6 @@ const TeamJobsManagement = () => {
             </button>
           )}
 
-          {/* First photo as a thumbnail, far right — the quick-action rail still
-              reveals to its left on hover. Tapping it opens the job. */}
-          {(() => {
-            const tp = Array.isArray(item?.photos) && item?.photos?.length ? item?.photos?.[0] : null;
-            const url = tp ? photoThumbs.get(tp) : null;
-            if (!url) return null;
-            return (
-              <button
-                type="button" className="tj-card-thumb" title="View photos"
-                onClick={(e) => { e?.stopPropagation(); openPhotoLightbox(item); }}
-              >
-                <img src={url} alt="" loading="lazy" />
-                {item?.photos?.length > 1 && <span className="tj-card-thumb-n">{item?.photos?.length}</span>}
-              </button>
-            );
-          })()}
         </div>
       </div>
     );
