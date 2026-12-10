@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { isoToUK } from '../../utils/dateFormat';
 import '../../styles/editorial.css';
 import './team-jobs.css';
@@ -2051,6 +2052,32 @@ const TeamJobsManagement = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstPhotoKey]);
 
+  // Tapping a card's thumbnail opens the photos full-screen, without opening the
+  // job. All of that job's photos are signed on open so you can page through them.
+  const [lightbox, setLightbox] = useState(null); // { urls: [], index }
+  const openPhotoLightbox = async (job) => {
+    const paths = Array.isArray(job?.photos) ? job.photos : [];
+    if (!paths.length) return;
+    const m = await signJobPhotos(paths);
+    const urls = paths.map(p => m.get(p) || photoThumbs.get(p)).filter(Boolean);
+    if (urls.length) setLightbox({ urls, index: 0 });
+  };
+  const lightboxStep = (dir) => setLightbox(lb => {
+    if (!lb) return lb;
+    const n = lb.urls.length;
+    return { ...lb, index: (lb.index + dir + n) % n };
+  });
+  useEffect(() => {
+    if (!lightbox) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setLightbox(null);
+      else if (e.key === 'ArrowLeft') lightboxStep(-1);
+      else if (e.key === 'ArrowRight') lightboxStep(1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightbox]);
+
   // Open the job named in ?job= once the lists have it, then drop the param so
   // a refresh or a back does not keep reopening the same pane. Runs once per
   // id: openedFromUrl remembers which one has been honoured.
@@ -2634,10 +2661,13 @@ const TeamJobsManagement = () => {
             const url = tp ? photoThumbs.get(tp) : null;
             if (!url) return null;
             return (
-              <span className="tj-card-thumb">
+              <button
+                type="button" className="tj-card-thumb" title="View photos"
+                onClick={(e) => { e?.stopPropagation(); openPhotoLightbox(item); }}
+              >
                 <img src={url} alt="" loading="lazy" />
                 {item?.photos?.length > 1 && <span className="tj-card-thumb-n">{item?.photos?.length}</span>}
-              </span>
+              </button>
             );
           })()}
         </div>
@@ -3894,6 +3924,31 @@ const TeamJobsManagement = () => {
             currentTenantMember={currentTenantMember}
             selectedDepartmentId={departmentFilter?.id !== 'ALL' ? departmentFilter?.id : null}
           />
+        )}
+
+        {/* Photo lightbox — opened from a card thumbnail, pages through that
+            job's photos. */}
+        {lightbox && createPortal(
+          <div className="tj-lightbox" onClick={() => setLightbox(null)} role="dialog" aria-modal="true">
+            <button type="button" className="tj-lightbox-x" title="Close"><Icon name="X" size={22} /></button>
+            {lightbox.urls.length > 1 && (
+              <button type="button" className="tj-lightbox-nav prev"
+                onClick={(e) => { e.stopPropagation(); lightboxStep(-1); }}>
+                <Icon name="ChevronLeft" size={26} />
+              </button>
+            )}
+            <img src={lightbox.urls[lightbox.index]} alt="Job photo" onClick={(e) => e.stopPropagation()} />
+            {lightbox.urls.length > 1 && (
+              <button type="button" className="tj-lightbox-nav next"
+                onClick={(e) => { e.stopPropagation(); lightboxStep(1); }}>
+                <Icon name="ChevronRight" size={26} />
+              </button>
+            )}
+            {lightbox.urls.length > 1 && (
+              <div className="tj-lightbox-count">{lightbox.index + 1} / {lightbox.urls.length}</div>
+            )}
+          </div>,
+          document.body,
         )}
 
         {/* Card Detail Modal */}

@@ -337,10 +337,37 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   border-radius: 9px; overflow: hidden; border: 1px solid #E5E7EB; background: #F1F5F9;
 }
 .tj-card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tj-card-thumb { padding: 0; cursor: zoom-in; }
 .tj-card-thumb-n {
   position: absolute; right: 2px; bottom: 2px; min-width: 15px; height: 15px; padding: 0 3px;
   border-radius: 999px; background: rgba(28,27,58,0.82); color: #FFFFFF;
   font: 700 9px 'Inter', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* Photo lightbox (opened from a card thumbnail) */
+.tj-lightbox {
+  position: fixed; inset: 0; z-index: 3000; background: rgba(16, 15, 34, 0.88);
+  display: flex; align-items: center; justify-content: center; padding: 28px; cursor: zoom-out;
+}
+.tj-lightbox img { max-width: 92vw; max-height: 90vh; border-radius: 10px; box-shadow: 0 24px 70px -20px rgba(0,0,0,0.6); }
+.tj-lightbox-x {
+  position: fixed; top: 18px; right: 20px; width: 40px; height: 40px; border-radius: 999px;
+  border: none; background: rgba(255,255,255,0.12); color: #FFFFFF; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.tj-lightbox-x:hover { background: rgba(255,255,255,0.22); }
+.tj-lightbox-nav {
+  position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 999px;
+  border: none; background: rgba(255,255,255,0.12); color: #FFFFFF; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.tj-lightbox-nav:hover { background: rgba(255,255,255,0.22); }
+.tj-lightbox-nav.prev { left: 20px; }
+.tj-lightbox-nav.next { right: 20px; }
+.tj-lightbox-count {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+  color: #FFFFFF; font: 600 12px 'Inter', system-ui, sans-serif;
+  background: rgba(0,0,0,0.4); padding: 5px 12px; border-radius: 999px;
 }
 .tj-card-meta .due { display: inline-flex; align-items: center; gap: 5px; }
 .tj-card-meta .due svg { color: #AEB4C2; }
