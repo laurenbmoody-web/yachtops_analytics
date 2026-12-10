@@ -4094,6 +4094,8 @@ const TeamJobsManagement = () => {
             effectiveTier={effectiveTier}
             userDepartmentId={userDepartmentId}
             currentUserId={currentUserId}
+            departments={departments}
+            boards={boards}
           />
         )}
       </>

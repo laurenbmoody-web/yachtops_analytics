@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Icon from '../../../components/AppIcon';
 import ModalShell from '../../../components/ui/ModalShell';
 import { supabase } from '../../../lib/supabaseClient';
@@ -20,10 +20,45 @@ const priorityTagClass = (priority) => {
   }
 };
 
-const JobHistoryDetailPanel = ({ job, onBack }) => {
+// Build a yyyy-MM-dd string in LOCAL time (date-fns format on a Date is local)
+const localDateStr = (date) => format(date, 'yyyy-MM-dd');
+
+const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
+  const [activity, setActivity] = useState([]);
+  const [loadingActivity, setLoadingActivity] = useState(true);
+
+  // The real per-job history now lives in job_activity (append-only). Pull it
+  // for this job so the detail view shows what was actually recorded, falling
+  // back to the legacy metadata audit array for older jobs.
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      setLoadingActivity(true);
+      const jobId = job?.jobId;
+      if (!jobId || !activeTenantId) {
+        if (!cancelled) { setActivity([]); setLoadingActivity(false); }
+        return;
+      }
+      const { data } = await supabase
+        ?.from('job_activity')
+        ?.select('*')
+        ?.eq('tenant_id', activeTenantId)
+        ?.eq('job_id', jobId)
+        ?.order('created_at', { ascending: false });
+      if (!cancelled) {
+        setActivity(Array.isArray(data) ? data : []);
+        setLoadingActivity(false);
+      }
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [job?.jobId, activeTenantId]);
+
+  // Legacy fallback: metadata audit entries (pre-job_activity jobs)
   const metadata = Array.isArray(job?.metadata) ? job?.metadata : [];
-  const checklistItems = metadata?.filter(m => m?.type === 'checklist' || m?.field === 'checklist');
-  const historyItems = metadata?.filter(m => m?.timestamp && m?.field !== 'checklist');
+  const legacyItems = metadata?.filter(m => m?.timestamp && m?.field !== 'checklist');
+
+  const hasActivity = activity?.length > 0;
 
   return (
     <div className="ar-detail">
@@ -44,12 +79,12 @@ const JobHistoryDetailPanel = ({ job, onBack }) => {
           {job?.description && <p className="ar-detail-desc">{job?.description}</p>}
         </div>
 
-        {(job?.board_name || (!isUUID(job?.department) && job?.department)) && (
+        {(job?.board_name || (job?.department && !isUUID(job?.department))) && (
           <div className="jm-section ar-facts">
             {job?.board_name && (
               <span><Icon name="LayoutDashboard" size={13} />{job?.board_name}</span>
             )}
-            {!isUUID(job?.department) && job?.department && (
+            {job?.department && !isUUID(job?.department) && (
               <span><Icon name="Building2" size={13} />{job?.department}</span>
             )}
           </div>
@@ -64,11 +99,29 @@ const JobHistoryDetailPanel = ({ job, onBack }) => {
           </div>
         </div>
 
-        {historyItems?.length > 0 ? (
-          <div className="jm-section">
-            <p className="jm-label">Change history</p>
+        <div className="jm-section">
+          <p className="jm-label">Activity</p>
+          {loadingActivity ? (
+            <div className="jm-loading" style={{ padding: '20px 0' }}>
+              <div className="jm-spin" />
+            </div>
+          ) : hasActivity ? (
             <div className="ar-history">
-              {historyItems?.map((entry, i) => (
+              {activity?.map((entry) => (
+                <div key={entry?.id} className="ar-hist">
+                  <div className="ar-hist-top">
+                    <span className="who">{entry?.actor_name || 'Someone'}</span>
+                    {entry?.created_at && (
+                      <span className="when">{format(parseISO(entry?.created_at), 'dd/MM HH:mm')}</span>
+                    )}
+                  </div>
+                  {entry?.summary && <p className="what">{entry?.summary}</p>}
+                </div>
+              ))}
+            </div>
+          ) : legacyItems?.length > 0 ? (
+            <div className="ar-history">
+              {legacyItems?.map((entry, i) => (
                 <div key={i} className="ar-hist">
                   <div className="ar-hist-top">
                     <span className="who">{entry?.user_name || 'Unknown'}</span>
@@ -83,23 +136,22 @@ const JobHistoryDetailPanel = ({ job, onBack }) => {
                       {entry?.new_value && <> to “{entry?.new_value}”</>}
                     </p>
                   )}
-                  {entry?.user_tier && <span className="tier">{entry?.user_tier}</span>}
                 </div>
               ))}
             </div>
-          </div>
-        ) : (
-          <div className="jm-empty" style={{ padding: '26px 16px' }}>
-            <div className="jm-empty-ico"><Icon name="FileText" size={18} /></div>
-            <p className="jm-empty-s">No change history recorded.</p>
-          </div>
-        )}
+          ) : (
+            <div className="jm-empty" style={{ padding: '22px 16px' }}>
+              <div className="jm-empty-ico"><Icon name="FileText" size={18} /></div>
+              <p className="jm-empty-s">No activity recorded for this job.</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
 };
 
-const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userDepartmentId, currentUserId }) => {
+const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userDepartmentId, currentUserId, departments, boards }) => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [historyByDate, setHistoryByDate] = useState({});
   const [selectedDate, setSelectedDate] = useState(null);
@@ -110,50 +162,126 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
 
   const tier = normalizeTier(effectiveTier);
 
+  const deptNameById = useMemo(() => {
+    const m = {};
+    (departments || [])?.forEach(d => { if (d?.id) m[d.id] = d?.name; });
+    return m;
+  }, [departments]);
+
+  const boardNameById = useMemo(() => {
+    const m = {};
+    (boards || [])?.forEach(b => { if (b?.id) m[b.id] = b?.name; });
+    return m;
+  }, [boards]);
+
   useEffect(() => {
     if (activeTenantId) fetchHistory();
-  }, [activeTenantId, currentMonth]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTenantId, currentMonth, tier, userDepartmentId, currentUserId]);
 
   const fetchHistory = async () => {
     setLoading(true);
     setError(null);
     try {
-      const start = format(startOfMonth(currentMonth), 'yyyy-MM-dd');
-      const end = format(endOfMonth(currentMonth), 'yyyy-MM-dd');
+      const start = localDateStr(startOfMonth(currentMonth));
+      const end = localDateStr(endOfMonth(currentMonth));
 
-      let query = supabase
-        ?.from('job_history')
-        ?.select('*')
-        ?.eq('tenant_id', activeTenantId)
-        ?.gte('completion_date', start)
-        ?.lte('completion_date', end)
-        ?.order('completed_at', { ascending: false });
-
-      // Apply tier-based filtering
-      if (tier === 'COMMAND') {
-        // COMMAND: sees all departments' completed jobs — no extra filter
-      } else if (tier === 'CHIEF' || tier === 'HOD') {
-        // CHIEF / HOD: only their own department's completed jobs
-        if (userDepartmentId) {
-          query = query?.eq('department_id', userDepartmentId);
+      // Apply the same tier scope to BOTH sources.
+      const applyScope = (q) => {
+        if (tier === 'COMMAND') return q; // all departments
+        if (tier === 'CHIEF' || tier === 'HOD') {
+          return userDepartmentId ? q?.eq('department_id', userDepartmentId) : q;
         }
-      } else {
-        // CREW / VIEW_ONLY: only jobs they were assigned to or created themselves
-        if (currentUserId) {
-          query = query?.or(`assigned_to.eq.${currentUserId},created_by.eq.${currentUserId}`);
-        }
-      }
+        // CREW / VIEW_ONLY: only jobs they were assigned to or created
+        return currentUserId ? q?.or(`assigned_to.eq.${currentUserId},created_by.eq.${currentUserId}`) : q;
+      };
 
-      const { data, error: fetchError } = await query;
+      // Source 1: archived completions (job_history)
+      const histQuery = applyScope(
+        supabase
+          ?.from('job_history')
+          ?.select('*')
+          ?.eq('tenant_id', activeTenantId)
+          ?.gte('completion_date', start)
+          ?.lte('completion_date', end)
+      );
 
-      if (fetchError) throw new Error(fetchError.message);
+      // Source 2: live completions still on team_jobs (today's, plus any that
+      // never got swept into job_history — e.g. duty / rotation / personal jobs
+      // that were never pinned to a board). Reading both means the calendar
+      // shows EVERY completed job by day, not just the archived minority.
+      const liveQuery = applyScope(
+        supabase
+          ?.from('team_jobs')
+          ?.select('*')
+          ?.eq('tenant_id', activeTenantId)
+          ?.eq('status', 'completed')
+          ?.gte('completion_date', start)
+          ?.lte('completion_date', end)
+      );
 
-      // Group by date
+      const [{ data: histData, error: histErr }, { data: liveData, error: liveErr }] =
+        await Promise.all([histQuery, liveQuery]);
+
+      if (histErr) throw new Error(histErr.message);
+      if (liveErr) throw new Error(liveErr.message);
+
+      const resolveDept = (row) => {
+        const name = deptNameById?.[row?.department_id];
+        if (name) return name;
+        // job_history stores department as department_id::text (a UUID) — hide it
+        if (row?.department && !isUUID(row?.department)) return row?.department;
+        return null;
+      };
+
+      const normHistory = (histData || [])?.map(r => ({
+        id: `h_${r?.id}`,
+        jobId: r?.original_job_id || r?.id,
+        title: r?.title,
+        description: r?.description,
+        priority: r?.priority,
+        department: resolveDept(r),
+        board_name: r?.board_name || boardNameById?.[r?.board_id] || null,
+        completed_at: r?.completed_at,
+        completion_date: r?.completion_date,
+        assigned_to: r?.assigned_to,
+        created_by: r?.created_by,
+        metadata: r?.metadata,
+      }));
+
+      const normLive = (liveData || [])?.map(r => ({
+        id: `t_${r?.id}`,
+        jobId: r?.id,
+        title: r?.title,
+        description: r?.description,
+        priority: r?.priority,
+        department: resolveDept(r),
+        board_name: boardNameById?.[r?.board_id] || null,
+        completed_at: r?.completed_at,
+        completion_date: r?.completion_date,
+        assigned_to: r?.assigned_to,
+        created_by: r?.created_by,
+        metadata: r?.metadata,
+      }));
+
+      // Dedup: a job archived into job_history is deleted from team_jobs, so
+      // overlap should not happen — but guard against it, archived record wins.
+      const histJobIds = new Set(normHistory?.map(j => j?.jobId));
+      const merged = [
+        ...normHistory,
+        ...normLive?.filter(j => !histJobIds?.has(j?.jobId)),
+      ];
+
+      // Group by completion_date, newest completion first within each day
       const grouped = {};
-      (data || [])?.forEach(job => {
+      merged?.forEach(job => {
         const dateKey = job?.completion_date;
-        if (!grouped?.[dateKey]) grouped[dateKey] = [];
-        grouped?.[dateKey]?.push(job);
+        if (!dateKey) return;
+        if (!grouped[dateKey]) grouped[dateKey] = [];
+        grouped[dateKey].push(job);
+      });
+      Object.keys(grouped)?.forEach(k => {
+        grouped[k]?.sort((a, b) => String(b?.completed_at || '').localeCompare(String(a?.completed_at || '')));
       });
       setHistoryByDate(grouped);
     } catch (err) {
@@ -164,7 +292,7 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
   };
 
   const handleDayClick = (date) => {
-    const dateKey = format(date, 'yyyy-MM-dd');
+    const dateKey = localDateStr(date);
     const jobs = historyByDate?.[dateKey] || [];
     setSelectedDate(date);
     setSelectedJobs(jobs);
@@ -182,6 +310,12 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
   // Pad start of month
   const startPad = startOfMonth(currentMonth)?.getDay();
   const paddingDays = Array(startPad)?.fill(null);
+
+  // Running total of completions shown this month
+  const monthTotal = useMemo(
+    () => Object.values(historyByDate)?.reduce((n, arr) => n + (arr?.length || 0), 0),
+    [historyByDate]
+  );
 
   // Subtitle describing what the user can see
   const scopeLabel = tier === 'COMMAND' ? 'All departments'
@@ -208,7 +342,12 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
             <button onClick={prevMonth} className="jm-cal-nav" title="Previous month">
               <Icon name="ChevronLeft" size={16} />
             </button>
-            <h3 className="jm-cal-month">{format(currentMonth, 'MMMM yyyy')}</h3>
+            <h3 className="jm-cal-month">
+              {format(currentMonth, 'MMMM yyyy')}
+              {!loading && monthTotal > 0 && (
+                <span className="jm-cal-count"> · {monthTotal} completed</span>
+              )}
+            </h3>
             <button onClick={nextMonth} className="jm-cal-nav" title="Next month">
               <Icon name="ChevronRight" size={16} />
             </button>
@@ -236,10 +375,10 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
                 <div key={`pad-${i}`} className="jm-cal-day blank" />
               ))}
               {daysInMonth?.map(day => {
-                const dateKey = format(day, 'yyyy-MM-dd');
+                const dateKey = localDateStr(day);
                 const jobs = historyByDate?.[dateKey] || [];
                 const hasJobs = jobs?.length > 0;
-                const isSelected = selectedDate && format(selectedDate, 'yyyy-MM-dd') === dateKey;
+                const isSelected = selectedDate && localDateStr(selectedDate) === dateKey;
                 const today = isToday(day);
                 return (
                   <button
@@ -249,7 +388,9 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
                     title={hasJobs ? `${jobs?.length} completed` : 'No completed jobs'}
                   >
                     {format(day, 'd')}
-                    {hasJobs && <span className="pip" />}
+                    {hasJobs && (
+                      <span className="pip">{jobs?.length > 1 ? jobs?.length : ''}</span>
+                    )}
                   </button>
                 );
               })}
@@ -260,7 +401,7 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
         {/* Day detail */}
         <div className="ar-side">
           {selectedJob ? (
-            <JobHistoryDetailPanel job={selectedJob} onBack={() => setSelectedJob(null)} />
+            <JobHistoryDetailPanel job={selectedJob} activeTenantId={activeTenantId} onBack={() => setSelectedJob(null)} />
           ) : selectedDate ? (
             <>
               <div className="ar-side-head">
