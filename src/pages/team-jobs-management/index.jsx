@@ -615,6 +615,7 @@ const TeamJobsManagement = () => {
           ? j?.assignees
           : (j?.assigned_to ? [j?.assigned_to] : []),
         labels: Array.isArray(j?.labels) ? j?.labels : [],
+        photos: Array.isArray(j?.photos) ? j?.photos : [],
         notes: [],
         attachments: [],
         activity: [],
@@ -1960,6 +1961,7 @@ const TeamJobsManagement = () => {
     // PostgREST rejects an update naming a column it does not know.
     const row = { updated_at: new Date()?.toISOString() };
     if ('labels' in patch) row.labels = Array.isArray(patch?.labels) ? patch?.labels : [];
+    if ('photos' in patch) row.photos = Array.isArray(patch?.photos) ? patch?.photos : [];
     if ('title' in patch) row.title = patch?.title || null;
     if ('description' in patch) row.description = patch?.description || null;
     if ('priority' in patch) row.priority = patch?.priority || null;

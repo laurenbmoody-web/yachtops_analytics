@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { dateLocale } from '../../../utils/dateFormat';
 import Icon from '../../../components/AppIcon';
 import DateInput from '../../../components/ui/DateInput';
@@ -19,6 +20,7 @@ import { canPerformAction, getDisabledTooltip } from '../utils/tierPermissions';
 import { loadJobNotes, addJobNote, deleteJobNote, mergeNotes, jobHasServerNotes } from '../utils/jobNotes';
 import { logActivity } from '../utils/jobActivity';
 import { recurrenceLabel, parseRecurrence, buildRecurrence, WEEKDAYS } from '../utils/recurrence';
+import { fileToCompressedDataUrl, uploadJobPhotos, deleteJobPhotos, signJobPhotos } from '../utils/jobPhotos';
 import JobActivity from './JobActivity';
 
 const isUUIDish = (v) =>
@@ -110,6 +112,42 @@ const CardDetailModal = ({
   // Apply without closing the panel, so the sentence can be adjusted in place.
   const applyRepeat = (n, unit, nth, wd) =>
     onUpdate(card?.id, { recurrence: buildRecurrence(n, unit, nth, wd) });
+
+  // ── Photos ──
+  const [photos, setPhotos] = useState(Array.isArray(card?.photos) ? card.photos : []);
+  const [photoUrls, setPhotoUrls] = useState(new Map()); // stored path → display URL
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [lightbox, setLightbox] = useState(null);
+  useEffect(() => { setPhotos(Array.isArray(card?.photos) ? card.photos : []); }, [card?.photos]);
+  useEffect(() => {
+    let alive = true;
+    if (!photos.length) { setPhotoUrls(new Map()); return undefined; }
+    signJobPhotos(photos).then(m => { if (alive) setPhotoUrls(prev => new Map([...prev, ...m])); });
+    return () => { alive = false; };
+  }, [photos]);
+  const onPickPhotos = async (e) => {
+    const files = Array.from(e?.target?.files || []);
+    if (e?.target) e.target.value = '';
+    if (!files.length) return;
+    setPhotoBusy(true);
+    try {
+      const dataUrls = await Promise.all(files.map(fileToCompressedDataUrl));
+      const jobId = card?.supabase_id || card?.id;
+      const paths = await uploadJobPhotos(activeTenantId, jobId, dataUrls);
+      // Show them at once from the on-device copy while the upload runs.
+      setPhotoUrls(prev => { const m = new Map(prev); paths.forEach((p, i) => m.set(p, dataUrls[i])); return m; });
+      const next = [...photos, ...paths];
+      setPhotos(next);
+      onUpdate(card?.id, { photos: next });
+    } catch (err) { console.warn('[jobPhotos] add failed', err); }
+    finally { setPhotoBusy(false); }
+  };
+  const removePhoto = (p) => {
+    const next = photos.filter(x => x !== p);
+    setPhotos(next);
+    onUpdate(card?.id, { photos: next });
+    deleteJobPhotos([p]);
+  };
   const [expandedAuditEntry, setExpandedAuditEntry] = useState(null);
   const [editedDepartment, setEditedDepartment] = useState(card?.department || '');
   // Which quick action is open, To Do style: one panel at a time, saves as you
@@ -717,6 +755,57 @@ const CardDetailModal = ({
                 clearRef={stepsClearRef}
               />
             </div>
+
+            {/* Photos — collapsible like Steps. Thumbnails + an add tile that
+                opens the camera on a phone, the file picker on desktop. */}
+            <button
+              type="button"
+              className={`cd-row${openQuick === 'photos' ? ' open' : ''}${photos.length ? ' set' : ''}`}
+              onClick={() => setOpenQuick(openQuick === 'photos' ? null : 'photos')}
+            >
+              <span className="cd-rowico"><Icon name="Image" size={15} /></span>
+              <span className="cd-rowlabel">
+                {photos.length ? `Photos · ${photos.length}` : 'Photos'}
+              </span>
+              <Icon name="ChevronDown" size={15} className="cd-rowchev" />
+            </button>
+            {openQuick === 'photos' && (
+              <div className="cd-rowpanel">
+                <div className="cd-photos">
+                  {photos.map((p) => (
+                    <div className="cd-photo" key={p}>
+                      <button
+                        type="button" className="cd-photo-thumb"
+                        onClick={() => { const u = photoUrls.get(p); if (u) setLightbox(u); }}
+                      >
+                        {photoUrls.get(p)
+                          ? <img src={photoUrls.get(p)} alt="Job photo" />
+                          : <span className="cd-photo-ph"><Icon name="Image" size={16} /></span>}
+                      </button>
+                      {canInteract && (
+                        <button type="button" className="cd-photo-x" title="Remove photo"
+                          onClick={() => removePhoto(p)}>
+                          <Icon name="X" size={12} />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  {canInteract && (
+                    <label className={`cd-photo-add${photoBusy ? ' busy' : ''}`}>
+                      <Icon name={photoBusy ? 'Loader' : 'Camera'} size={19} className={photoBusy ? 'animate-spin' : ''} />
+                      <span>{photoBusy ? 'Adding…' : 'Add'}</span>
+                      <input
+                        type="file" accept="image/*" capture="environment" multiple hidden
+                        disabled={photoBusy} onChange={onPickPhotos}
+                      />
+                    </label>
+                  )}
+                  {photos.length === 0 && !canInteract && (
+                    <p className="cd-photo-empty">No photos.</p>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Due date */}
             <button
@@ -1482,6 +1571,13 @@ const CardDetailModal = ({
         <div className="spacer" />
         <button onClick={onClose} className="jm-btn ghost">Close</button>
       </div>
+      {lightbox && createPortal(
+        <div className="cd-lightbox" onClick={() => setLightbox(null)} role="dialog" aria-modal="true">
+          <button type="button" className="cd-lightbox-x" title="Close"><Icon name="X" size={22} /></button>
+          <img src={lightbox} alt="Job photo" onClick={(e) => e.stopPropagation()} />
+        </div>,
+        document.body,
+      )}
     </ModalShell>
   );
 };

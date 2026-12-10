@@ -962,6 +962,41 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 }
 .cd-rowpanel:last-child { border-bottom: none; }
 
+/* ── Photos ────────────────────────────────────────────────────── */
+.cd-photos { display: flex; flex-wrap: wrap; gap: 10px; }
+.cd-photo { position: relative; width: 84px; height: 84px; }
+.cd-photo-thumb {
+  width: 100%; height: 100%; padding: 0; border: 1px solid #E5E7EB; border-radius: 10px;
+  overflow: hidden; background: #F1F5F9; cursor: zoom-in; display: block;
+}
+.cd-photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cd-photo-ph { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; color: #AEB4C2; }
+.cd-photo-x {
+  position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 999px;
+  border: 1.5px solid #FFFFFF; background: #1C1B3A; color: #FFFFFF; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.cd-photo-x:hover { background: #B4443B; }
+.cd-photo-add {
+  width: 84px; height: 84px; border: 1.5px dashed #D4D8E0; border-radius: 10px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: #8B8478; font: 600 11px 'Inter', system-ui, sans-serif; transition: border-color 0.14s, color 0.14s;
+}
+.cd-photo-add:hover { border-color: #C65A1A; color: #C65A1A; }
+.cd-photo-add.busy { cursor: default; opacity: 0.7; }
+.cd-photo-empty { margin: 0; font: 500 12.5px 'Inter', system-ui, sans-serif; color: #8B8478; }
+.cd-lightbox {
+  position: fixed; inset: 0; z-index: 3000; background: rgba(16, 15, 34, 0.86);
+  display: flex; align-items: center; justify-content: center; padding: 28px; cursor: zoom-out;
+}
+.cd-lightbox img { max-width: 94vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 24px 70px -20px rgba(0,0,0,0.6); }
+.cd-lightbox-x {
+  position: fixed; top: 18px; right: 20px; width: 40px; height: 40px; border-radius: 999px;
+  border: none; background: rgba(255,255,255,0.12); color: #FFFFFF; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.cd-lightbox-x:hover { background: rgba(255,255,255,0.22); }
+
 /* ── Repeat — the sentence you fill in ─────────────────────────── */
 .cd-repeat-sentence { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .cd-repeat-sentence + .cd-repeat-sentence { margin-top: 10px; }
