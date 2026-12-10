@@ -6,6 +6,7 @@
 import { supabase } from '../../../lib/supabaseClient';
 import { outbox } from '../../../lib/offline/queue';
 import { newId } from '../../../lib/offline/ids';
+import { recurrenceLabel } from './recurrence';
 
 const actKey = (id) => `job_activity|${id}`;
 const jobIdOf = (job) => job?.supabase_id || job?.id || null;
@@ -106,10 +107,23 @@ export const buildActivitySummaries = ({ patch, before, members = [], department
   }
   if ('recurrence' in patch && (before?.recurrence || 'none') !== (patch.recurrence || 'none')) {
     const r = patch.recurrence;
-    add('recurrence', (r && r !== 'none') ? `set it to repeat ${r}` : 'turned off repeat');
+    add('recurrence', (r && r !== 'none') ? `set it to repeat ${recurrenceLabel(r)}` : 'turned off repeat');
   }
   if ('department' in patch && (before?.department_id || before?.department || null) !== (patch.department || null)) {
     add('department', `moved it to ${deptNameOf(patch.department) || 'another department'}`);
+  }
+  if ('target_department_id' in patch
+      && (before?.target_department_id || null) !== (patch.target_department_id || null)) {
+    const t = patch.target_department_id;
+    add('team', t
+      ? `sent it to ${deptNameOf(t) || 'another'} team`
+      : 'stopped sharing it with another team');
+  }
+  if ('photos' in patch) {
+    const was = Array.isArray(before?.photos) ? before.photos.length : 0;
+    const now = Array.isArray(patch.photos) ? patch.photos.length : 0;
+    if (now > was) add('photos', (now - was) === 1 ? 'added a photo' : `added ${now - was} photos`);
+    else if (now < was) add('photos', (was - now) === 1 ? 'removed a photo' : `removed ${was - now} photos`);
   }
   if ('labels' in patch) {
     const was = Array.isArray(before?.labels) ? before.labels : [];
