@@ -367,6 +367,11 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif;
   font-weight: 400; font-size: 21px; color: #1C1B3A; margin: 0;
 }
+.jm-cal-count {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 11px; font-weight: 600; color: #8B8478;
+  letter-spacing: 0.2px;
+}
 .jm-cal-nav {
   width: 30px; height: 30px; border-radius: 9px;
   display: flex; align-items: center; justify-content: center;
@@ -395,10 +400,16 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .jm-cal-day.on { background: #C65A1A; border-color: #C65A1A; color: #FFFFFF; font-weight: 700; }
 .jm-cal-day:disabled { color: #C9CED6; cursor: default; }
 .jm-cal-day .pip {
-  position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
-  width: 4px; height: 4px; border-radius: 999px; background: #C65A1A;
+  position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+  min-width: 14px; height: 13px; padding: 0 3px; border-radius: 999px;
+  background: #C65A1A; color: #FFFFFF;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 700 8.5px 'Inter', system-ui, sans-serif; line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
-.jm-cal-day.on .pip { background: #FFFFFF; }
+/* A single completion shows a plain dot; 2+ show a numbered badge. */
+.jm-cal-day .pip:empty { min-width: 4px; width: 4px; height: 4px; padding: 0; }
+.jm-cal-day.on .pip { background: #FFFFFF; color: #C65A1A; }
 
 /* ── mobile ─────────────────────────────────────────────────── */
 @media (max-width: 640px) {
