@@ -60,6 +60,12 @@ import { signJobPhotos } from './utils/jobPhotos';
 import { logActivity, buildActivitySummaries } from './utils/jobActivity';
 const DEFAULT_SORT = 'due-asc';
 
+// Open jobs have been written with three different status strings over time —
+// quick-add uses 'pending', the create modal 'active', regeneration 'OPEN'.
+// The board must fetch all of them, or a job shows only on the device that made
+// it (its localStorage) and never downloads to anyone else.
+const OPEN_STATUSES = ['OPEN', 'pending', 'active'];
+
 // Is there room beside a focused board for the job detail to dock into?
 // Below this the detail goes back to overlaying the page as a drawer, because
 // a docked panel would simply sit on top of the board it is meant to sit next
@@ -506,7 +512,7 @@ const TeamJobsManagement = () => {
         ?.from('team_jobs')
         ?.select('*')
         ?.eq('tenant_id', activeTenantId)
-        ?.eq('status', 'OPEN');
+        ?.in('status', OPEN_STATUSES);
 
       // Apply department filter if not "All"
       if (selectedDept && selectedDept?.id !== 'ALL') {
@@ -552,7 +558,7 @@ const TeamJobsManagement = () => {
           ?.eq('tenant_id', activeTenantId)
           ?.eq('source', 'rotation')
           ?.eq('assigned_to', userId)
-          ?.eq('status', 'OPEN');
+          ?.in('status', OPEN_STATUSES);
         rotationRows = rotData || [];
       }
 
@@ -567,7 +573,7 @@ const TeamJobsManagement = () => {
           ?.select('*')
           ?.eq('tenant_id', activeTenantId)
           ?.eq('target_department_id', selectedDept?.id)
-          ?.eq('status', 'OPEN');
+          ?.in('status', OPEN_STATUSES);
         incomingRows = inRows || [];
       }
 
