@@ -1504,14 +1504,31 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   .jm-panel.jm-drawer.jm-docked { animation: none; }
 }
 
-/* Full width on a phone — a 440px drawer on a 390px screen is just a modal
-   with the corners cut off. */
-@media (max-width: 520px) {
-  .jm-panel.jm-drawer { width: 100vw; border-left: none; }
-  @keyframes jm-drawer-in {
-    from { transform: translateY(24px); opacity: 0.4; }
-    to   { transform: translateY(0);    opacity: 1; }
+/* On a phone the drawer becomes a bottom sheet: it rises from the bottom over
+   the dimmed board and sizes to the job rather than taking the whole screen
+   (which left a big empty gap under a short job). A grab handle and tap-outside
+   (and swipe-down) dismiss it. */
+@media (max-width: 640px) {
+  /* The overlay flex container aligns the sheet to the bottom. */
+  .fixed.inset-0:has(> .jm-drawer) { align-items: flex-end; }
+  .jm-panel.jm-drawer {
+    width: 100vw; max-width: 100vw;
+    height: auto; max-height: 88vh;
+    border-left: none;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -16px 50px -14px rgba(16, 15, 34, 0.34);
   }
+  @keyframes jm-drawer-in {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+  .jm-grab { display: block; }
+}
+/* The grab handle only exists on the mobile sheet. */
+.jm-grab { display: none; }
+.jm-grab-bar {
+  width: 40px; height: 5px; border-radius: 999px; background: #D9DEE6;
+  margin: 9px auto 2px;
 }
 
 /* ── Remind me row ───────────────────────────────────────────── */
