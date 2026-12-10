@@ -577,8 +577,22 @@ const CardDetailModal = ({
   // collaborate / handover cases.
   const jobDeptId = card?.department_id || card?.department || null;
 
+  // Swipe-down to dismiss the mobile bottom sheet, from the grab handle.
+  const sheetTouch = useRef({ y: 0, active: false });
+  const onGrabStart = (e) => { sheetTouch.current = { y: e.touches?.[0]?.clientY ?? 0, active: true }; };
+  const onGrabEnd = (e) => {
+    if (!sheetTouch.current.active) return;
+    sheetTouch.current.active = false;
+    const dy = (e.changedTouches?.[0]?.clientY ?? 0) - sheetTouch.current.y;
+    if (dy > 70) onClose?.();
+  };
+
   return (
     <ModalShell onClose={onClose} variant="drawer" docked={docked} panelClassName="jm-panel jm-drawer">
+      {/* Grab handle — the mobile sheet's drag/affordance (hidden on desktop). */}
+      <div className="jm-grab" onTouchStart={onGrabStart} onTouchEnd={onGrabEnd}>
+        <span className="jm-grab-bar" />
+      </div>
       {/* Header */}
       <div className="jm-head">
         <div style={{ flex: 1, minWidth: 0 }}>
