@@ -55,6 +55,7 @@ import { showToast } from '../../utils/toast';
 import ModalShell from '../../components/ui/ModalShell';
 import { insertJobRow, updateJobRow } from './utils/jobWrites';
 import { nextDueDate, isRepeating, recurrenceLabel } from './utils/recurrence';
+import { signJobPhotos } from './utils/jobPhotos';
 import { logActivity, buildActivitySummaries } from './utils/jobActivity';
 const DEFAULT_SORT = 'due-asc';
 
@@ -2030,6 +2031,26 @@ const TeamJobsManagement = () => {
     return [...supabaseJobs, ...localOnly];
   }, [supabaseJobs, cards]);
 
+  // A board card shows the job's first photo as a small thumbnail. Signing a
+  // private-bucket URL is a network call, so every visible card's first photo
+  // is signed together in one batch and kept in a path→url map the cards read.
+  const [photoThumbs, setPhotoThumbs] = useState(() => new Map());
+  const firstPhotoKey = (mergedCards || [])
+    .map(c => (Array.isArray(c?.photos) && c.photos.length ? c.photos[0] : null))
+    .filter(Boolean)
+    .join('|');
+  useEffect(() => {
+    const firsts = [...new Set((mergedCards || [])
+      .map(c => (Array.isArray(c?.photos) && c.photos.length ? c.photos[0] : null))
+      .filter(Boolean))];
+    if (firsts.length === 0) { setPhotoThumbs(new Map()); return undefined; }
+    let alive = true;
+    signJobPhotos(firsts).then(m => { if (alive) setPhotoThumbs(m); });
+    return () => { alive = false; };
+    // firstPhotoKey captures the exact set of first-photos to re-sign on change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstPhotoKey]);
+
   // Open the job named in ?job= once the lists have it, then drop the param so
   // a refresh or a back does not keep reopening the same pane. Runs once per
   // id: openedFromUrl remembers which one has been honoured.
@@ -2605,6 +2626,20 @@ const TeamJobsManagement = () => {
               <Icon name="Pencil" size={12} />
             </button>
           )}
+
+          {/* First photo as a thumbnail, far right — the quick-action rail still
+              reveals to its left on hover. Tapping it opens the job. */}
+          {(() => {
+            const tp = Array.isArray(item?.photos) && item?.photos?.length ? item?.photos?.[0] : null;
+            const url = tp ? photoThumbs.get(tp) : null;
+            if (!url) return null;
+            return (
+              <span className="tj-card-thumb">
+                <img src={url} alt="" loading="lazy" />
+                {item?.photos?.length > 1 && <span className="tj-card-thumb-n">{item?.photos?.length}</span>}
+              </span>
+            );
+          })()}
         </div>
       </div>
     );
