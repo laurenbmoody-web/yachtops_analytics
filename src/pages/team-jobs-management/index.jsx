@@ -1428,6 +1428,7 @@ const TeamJobsManagement = () => {
     return (
       <div
         ref={setNodeRef}
+        className="tj-boardwrap"
         style={style}
         {...attributes}
       >

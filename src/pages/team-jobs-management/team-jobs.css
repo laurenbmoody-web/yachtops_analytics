@@ -515,8 +515,11 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   .tj-actions { gap: 8px; width: 100%; }
   .tj-subtitle { margin-top: 5px; }
   /* Stack the boards down the page instead of a sideways swipe of wide cards —
-     a phone scrolls down through My jobs, then each team board in turn. */
+     a phone scrolls down through My jobs, then each team board in turn. The
+     drag wrapper around each team board must fill the width too, or the boards
+     inside it shrink to content and come out narrower than My jobs. */
   .tj-boards { flex-direction: column; overflow-x: visible; gap: 16px; }
+  .tj-boardwrap { width: 100%; }
   .tj-col, .tj-newboard { width: 100%; max-width: none; flex-shrink: 1; }
   .tj-filterpanel { width: min(290px, calc(100vw - 40px)); }
 }
