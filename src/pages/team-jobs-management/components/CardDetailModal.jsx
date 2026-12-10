@@ -569,7 +569,7 @@ const CardDetailModal = ({
 
   // Bumps whenever something the history records changes, so the activity list
   // reloads while the drawer stays open.
-  const activityKey = `${notes?.length || 0}|${card?.priority || ''}|${card?.dueDate || ''}|${card?.department_id || card?.department || ''}|${card?.title || ''}|${card?.status || ''}|${(card?.assignees || []).join(',')}|${(editedLabels || []).join(',')}`;
+  const activityKey = `${notes?.length || 0}|${card?.priority || ''}|${card?.dueDate || ''}|${card?.department_id || card?.department || ''}|${card?.title || ''}|${card?.status || ''}|${(card?.assignees || []).join(',')}|${(editedLabels || []).join(',')}|${(card?.photos || []).length}|${card?.target_department_id || ''}|${card?.recurrence || ''}`;
 
   // The assign picker opens on the job's own department (the usual case) and
   // the AssigneePicker itself handles widening — search reaches everyone on
