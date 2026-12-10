@@ -2893,10 +2893,15 @@ const TeamJobsManagement = () => {
     >
       <Header />
       <div className="tj-wrap">
-        {/* Back to dashboard — canonical editorial back link */}
-        <button type="button" className="tj-back" onClick={() => navigate('/dashboard')}>
+        {/* One back link, top-left, that steps up the hierarchy: a board goes
+            back to all boards; all boards goes back to the dashboard. */}
+        <button
+          type="button"
+          className="tj-back"
+          onClick={() => (focusKey ? clearFocus() : navigate('/dashboard'))}
+        >
           <Icon name="ChevronLeft" size={16} />
-          Back to Dashboard
+          {focusKey ? 'All boards' : 'Back to Dashboard'}
         </button>
 
         {/* Loading skeleton while tenantMember is loading */}
@@ -3191,14 +3196,7 @@ const TeamJobsManagement = () => {
         )}
 
         {/* Boards — the layout. Expanding a board (the ⤢ on its header) opens
-            it full-width, where its jobs render as the fuller running list
-            (Anytime band + day markers) via renderRunningList. */}
-        {focusKey && (
-          <button type="button" className="tj-focusback" onClick={clearFocus}>
-            <Icon name="ChevronLeft" size={14} />
-            All boards
-          </button>
-        )}
+            it full-width; the top-left back link returns to all boards. */}
         <div className={`tj-boards${focusKey ? ' focused' : ''}`}>
           {departmentFilter?.id === 'ALL' ? (
             /* ALL view: My Jobs + Open Jobs columns per department */
