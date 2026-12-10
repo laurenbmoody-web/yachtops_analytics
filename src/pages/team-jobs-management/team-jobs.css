@@ -514,7 +514,10 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   .tj-header { align-items: flex-start; gap: 12px; margin-bottom: 16px; }
   .tj-actions { gap: 8px; width: 100%; }
   .tj-subtitle { margin-top: 5px; }
-  .tj-col, .tj-newboard { width: 84vw; max-width: 320px; }
+  /* Stack the boards down the page instead of a sideways swipe of wide cards —
+     a phone scrolls down through My jobs, then each team board in turn. */
+  .tj-boards { flex-direction: column; overflow-x: visible; gap: 16px; }
+  .tj-col, .tj-newboard { width: 100%; max-width: none; flex-shrink: 1; }
   .tj-filterpanel { width: min(290px, calc(100vw - 40px)); }
 }
 
