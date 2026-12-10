@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import Icon from '../../../components/AppIcon';
 import ModalShell from '../../../components/ui/ModalShell';
 import { supabase } from '../../../lib/supabaseClient';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isToday, parseISO } from 'date-fns';
 import { normalizeTier } from '../utils/tierPermissions';
+import { recurrenceLabel, isRepeating } from '../utils/recurrence';
+import { signJobPhotos } from '../utils/jobPhotos';
 import '../job-modals.css';
 import '../team-jobs.css';
 
@@ -23,9 +26,23 @@ const priorityTagClass = (priority) => {
 // Build a yyyy-MM-dd string in LOCAL time (date-fns format on a Date is local)
 const localDateStr = (date) => format(date, 'yyyy-MM-dd');
 
+// dd/mm/yyyy for a date or date-time string, blank on anything unparseable
+const fmtDate = (v) => {
+  if (!v) return '';
+  try { return format(parseISO(v), 'dd/MM/yyyy'); } catch { return ''; }
+};
+
 const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
   const [activity, setActivity] = useState([]);
   const [loadingActivity, setLoadingActivity] = useState(true);
+  const [signedPhotos, setSignedPhotos] = useState(new Map());
+  const [lightboxIndex, setLightboxIndex] = useState(null);
+
+  const photos = Array.isArray(job?.photos) ? job?.photos : [];
+  const labels = Array.isArray(job?.labels) ? job?.labels : [];
+  const assigneeNames = Array.isArray(job?.assigneeNames) ? job?.assigneeNames : [];
+  const repeatLabel = isRepeating(job?.recurrence) ? recurrenceLabel(job?.recurrence) : null;
+  const dueStr = fmtDate(job?.dueDate);
 
   // The real per-job history now lives in job_activity (append-only). Pull it
   // for this job so the detail view shows what was actually recorded, falling
@@ -54,11 +71,34 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
     return () => { cancelled = true; };
   }, [job?.jobId, activeTenantId]);
 
+  // Sign photo paths for display
+  useEffect(() => {
+    let cancelled = false;
+    setLightboxIndex(null);
+    if (!photos.length) { setSignedPhotos(new Map()); return; }
+    signJobPhotos(photos).then(map => { if (!cancelled) setSignedPhotos(map); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [job?.jobId]);
+
+  // Keyboard nav for the lightbox
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setLightboxIndex(null);
+      else if (e.key === 'ArrowRight') setLightboxIndex(i => (i + 1) % photos.length);
+      else if (e.key === 'ArrowLeft') setLightboxIndex(i => (i - 1 + photos.length) % photos.length);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIndex, photos.length]);
+
   // Legacy fallback: metadata audit entries (pre-job_activity jobs)
   const metadata = Array.isArray(job?.metadata) ? job?.metadata : [];
   const legacyItems = metadata?.filter(m => m?.timestamp && m?.field !== 'checklist');
-
   const hasActivity = activity?.length > 0;
+
+  const photoUrl = (p) => signedPhotos.get(p) || (typeof p === 'string' && p.startsWith('http') ? p : '');
 
   return (
     <div className="ar-detail">
@@ -76,17 +116,47 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
             </span>
           )}
           <h3 className="ar-detail-title">{job?.title || 'Untitled'}</h3>
-          {job?.description && <p className="ar-detail-desc">{job?.description}</p>}
+          {job?.description
+            ? <p className="ar-detail-desc">{job?.description}</p>
+            : <p className="ar-detail-desc muted">No description.</p>}
         </div>
 
-        {(job?.board_name || (job?.department && !isUUID(job?.department))) && (
-          <div className="jm-section ar-facts">
-            {job?.board_name && (
-              <span><Icon name="LayoutDashboard" size={13} />{job?.board_name}</span>
-            )}
-            {job?.department && !isUUID(job?.department) && (
-              <span><Icon name="Building2" size={13} />{job?.department}</span>
-            )}
+        {/* Facts — the read-only version of what the editor holds */}
+        <div className="jm-section ar-facts">
+          {dueStr && <span><Icon name="Calendar" size={13} />Due {dueStr}</span>}
+          {repeatLabel && <span><Icon name="RefreshCw" size={13} />{repeatLabel}</span>}
+          {assigneeNames.length > 0 && (
+            <span><Icon name="Users" size={13} />{assigneeNames.join(', ')}</span>
+          )}
+          {job?.board_name && (
+            <span><Icon name="LayoutDashboard" size={13} />{job?.board_name}</span>
+          )}
+          {job?.department && !isUUID(job?.department) && (
+            <span><Icon name="Building2" size={13} />{job?.department}</span>
+          )}
+        </div>
+
+        {labels.length > 0 && (
+          <div className="jm-section">
+            <p className="jm-label">Labels</p>
+            <div className="ar-labels">
+              {labels.map((l, i) => <span key={i} className="ar-label">{l}</span>)}
+            </div>
+          </div>
+        )}
+
+        {photos.length > 0 && (
+          <div className="jm-section">
+            <p className="jm-label">Photos</p>
+            <div className="ar-photos">
+              {photos.map((p, i) => (
+                <button key={i} className="ar-photo" onClick={() => setLightboxIndex(i)} title="View photo">
+                  {photoUrl(p)
+                    ? <img src={photoUrl(p)} alt={`Job photo ${i + 1}`} loading="lazy" />
+                    : <span className="ar-photo-ph"><Icon name="Image" size={16} /></span>}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -97,6 +167,9 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
               <span className="w">{format(parseISO(job?.completed_at), 'EEE dd/MM/yyyy, HH:mm')}</span>
             )}
           </div>
+          {job?.completedByName && (
+            <p className="ar-doneby">by {job?.completedByName}</p>
+          )}
         </div>
 
         <div className="jm-section">
@@ -147,6 +220,41 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
           )}
         </div>
       </div>
+
+      {lightboxIndex !== null && photos[lightboxIndex] && createPortal(
+        <div className="ar-lightbox" onClick={() => setLightboxIndex(null)}>
+          <button className="ar-lb-x" onClick={() => setLightboxIndex(null)} title="Close">
+            <Icon name="X" size={20} />
+          </button>
+          {photos.length > 1 && (
+            <button
+              className="ar-lb-nav left"
+              onClick={(e) => { e.stopPropagation(); setLightboxIndex(i => (i - 1 + photos.length) % photos.length); }}
+              title="Previous"
+            >
+              <Icon name="ChevronLeft" size={24} />
+            </button>
+          )}
+          <img
+            src={photoUrl(photos[lightboxIndex])}
+            alt={`Job photo ${lightboxIndex + 1}`}
+            onClick={(e) => e.stopPropagation()}
+          />
+          {photos.length > 1 && (
+            <button
+              className="ar-lb-nav right"
+              onClick={(e) => { e.stopPropagation(); setLightboxIndex(i => (i + 1) % photos.length); }}
+              title="Next"
+            >
+              <Icon name="ChevronRight" size={24} />
+            </button>
+          )}
+          {photos.length > 1 && (
+            <span className="ar-lb-count">{lightboxIndex + 1} / {photos.length}</span>
+          )}
+        </div>,
+        document.body
+      )}
     </div>
   );
 };
@@ -234,6 +342,11 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
         return null;
       };
 
+      const assigneesOf = (row) => {
+        if (Array.isArray(row?.assignees) && row?.assignees?.length) return row.assignees;
+        return row?.assigned_to ? [row.assigned_to] : [];
+      };
+
       const normHistory = (histData || [])?.map(r => ({
         id: `h_${r?.id}`,
         jobId: r?.original_job_id || r?.id,
@@ -242,9 +355,14 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
         priority: r?.priority,
         department: resolveDept(r),
         board_name: r?.board_name || boardNameById?.[r?.board_id] || null,
+        dueDate: r?.due_date || null,
+        recurrence: r?.recurrence || null,
+        assignees: assigneesOf(r),
+        labels: Array.isArray(r?.labels) ? r?.labels : [],
+        photos: Array.isArray(r?.photos) ? r?.photos : [],
         completed_at: r?.completed_at,
+        completed_by: r?.completed_by || null,
         completion_date: r?.completion_date,
-        assigned_to: r?.assigned_to,
         created_by: r?.created_by,
         metadata: r?.metadata,
       }));
@@ -257,9 +375,14 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
         priority: r?.priority,
         department: resolveDept(r),
         board_name: boardNameById?.[r?.board_id] || null,
+        dueDate: r?.due_date || null,
+        recurrence: r?.recurrence || null,
+        assignees: assigneesOf(r),
+        labels: Array.isArray(r?.labels) ? r?.labels : [],
+        photos: Array.isArray(r?.photos) ? r?.photos : [],
         completed_at: r?.completed_at,
+        completed_by: r?.completed_by || null,
         completion_date: r?.completion_date,
-        assigned_to: r?.assigned_to,
         created_by: r?.created_by,
         metadata: r?.metadata,
       }));
@@ -271,6 +394,29 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
         ...normHistory,
         ...normLive?.filter(j => !histJobIds?.has(j?.jobId)),
       ];
+
+      // Resolve people's names for assignees + "completed by" in one query.
+      const ids = new Set();
+      merged?.forEach(j => {
+        (j?.assignees || [])?.forEach(id => id && ids.add(id));
+        if (j?.completed_by) ids.add(j.completed_by);
+      });
+      let nameById = {};
+      if (ids.size) {
+        const { data: profiles } = await supabase
+          ?.from('profiles')
+          ?.select('id, full_name, first_name, last_name')
+          ?.in('id', [...ids]);
+        (profiles || [])?.forEach(p => {
+          nameById[p?.id] = p?.full_name
+            || [p?.first_name, p?.last_name]?.filter(Boolean)?.join(' ')
+            || null;
+        });
+      }
+      merged?.forEach(j => {
+        j.assigneeNames = (j?.assignees || [])?.map(id => nameById[id])?.filter(Boolean);
+        j.completedByName = j?.completed_by ? (nameById[j.completed_by] || null) : null;
+      });
 
       // Group by completion_date, newest completion first within each day
       const grouped = {};

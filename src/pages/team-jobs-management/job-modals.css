@@ -694,9 +694,69 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   text-transform: uppercase; color: #AEB4C2;
 }
 
+/* detail: muted description, completed-by, labels, photos */
+.ar-detail-desc.muted { color: #AEB4C2; font-style: italic; }
+.ar-doneby {
+  margin: 6px 0 0; font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: #8B8478;
+}
+.ar-labels { display: flex; flex-wrap: wrap; gap: 6px; }
+.ar-label {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 999px;
+  background: #F1F5F9; border: 1px solid #E5E7EB; color: #1C1B3A;
+  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+.ar-photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.ar-photo {
+  width: 64px; height: 64px; border-radius: 10px; overflow: hidden;
+  border: 1px solid #E5E7EB; background: #F1F5F9; cursor: pointer; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.ar-photo:hover { border-color: #C65A1A; box-shadow: 0 6px 16px -10px rgba(28,27,58,0.3); }
+.ar-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ar-photo-ph { color: #AEB4C2; }
+
+/* photo lightbox */
+.ar-lightbox {
+  position: fixed; inset: 0; z-index: 2147483000;
+  background: rgba(16,15,34,0.9);
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px;
+}
+.ar-lightbox img {
+  max-width: 90vw; max-height: 86vh; border-radius: 10px;
+  box-shadow: 0 24px 80px -16px rgba(0,0,0,0.6); cursor: default;
+}
+.ar-lb-x {
+  position: absolute; top: 20px; right: 24px;
+  width: 40px; height: 40px; border-radius: 999px;
+  background: rgba(255,255,255,0.12); border: none; color: #FFFFFF; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.12s;
+}
+.ar-lb-x:hover { background: rgba(255,255,255,0.22); }
+.ar-lb-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; border-radius: 999px;
+  background: rgba(255,255,255,0.12); border: none; color: #FFFFFF; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.12s;
+}
+.ar-lb-nav:hover { background: rgba(255,255,255,0.22); }
+.ar-lb-nav.left { left: 24px; }
+.ar-lb-nav.right { right: 24px; }
+.ar-lb-count {
+  position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+  color: rgba(255,255,255,0.85);
+  font: 600 12px 'Inter', system-ui, sans-serif; letter-spacing: 0.3px;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 820px) {
   .ar-body { flex-direction: column; }
-  .ar-side { width: auto; border-left: none; border-top: 1px solid #F0F1F5; max-height: 300px; }
+  .ar-side { width: auto; border-left: none; border-top: 1px solid #F0F1F5; max-height: 60vh; }
 }
 
 /* multi-select variant of the combo control (type-ahead inside the chips) */
