@@ -20,12 +20,17 @@ import { format } from 'date-fns';
 import { canPerformAction, getDisabledTooltip } from '../utils/tierPermissions';
 import { loadJobNotes, addJobNote, deleteJobNote, mergeNotes, jobHasServerNotes } from '../utils/jobNotes';
 import { logActivity } from '../utils/jobActivity';
-import { recurrenceLabel, parseRecurrence, buildRecurrence, WEEKDAYS } from '../utils/recurrence';
+import { recurrenceLabel, parseRecurrence, buildRecurrence, isRepeating, WEEKDAYS } from '../utils/recurrence';
 import { fileToCompressedDataUrl, uploadJobPhotos, deleteJobPhotos, signJobPhotos } from '../utils/jobPhotos';
 import JobActivity from './JobActivity';
 
 const isUUIDish = (v) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i?.test(String(v || ''));
+
+// Priority → the shared jm-tag tone.
+const priorityTagClass = (priority) => (
+  priority === 'high' ? 'danger' : priority === 'medium' ? 'warn' : priority === 'low' ? 'success' : ''
+);
 
 // Size a textarea to its content, to a sensible ceiling.
 const autoGrow = (el) => {
@@ -1129,6 +1134,95 @@ const CardDetailModal = ({
           </div>
         )}
 
+        {/* ── Read-only core for completed / rotation / view-only jobs ──
+            Mirrors the active row stack's order (Steps, Photos, Due, Assigned,
+            Priority, Repeat) so a completed job reads the same way an open one
+            does — instead of leading with the department/labels meta and then
+            scattering the attributes below it. */}
+        {!showQuickActions && (
+          <div className="cd-rocore">
+            <hr className="jm-rule" />
+
+            <p className="jm-secthead"><Icon name="ListChecks" size={14} />Steps</p>
+            <div className="jm-section">
+              <JobSteps
+                job={card}
+                activeTenantId={activeTenantId}
+                currentUserId={currentUser?.id}
+                userName={currentUser?.name || currentUser?.fullName}
+                canInteract={canInteract}
+              />
+            </div>
+
+            {photos.length > 0 && (
+              <>
+                <p className="jm-secthead"><Icon name="Image" size={14} />Photos</p>
+                <div className="jm-section">
+                  <div className="cd-photos">
+                    {photos.map((p) => (
+                      <div className="cd-photo" key={p}>
+                        <button
+                          type="button" className="cd-photo-thumb"
+                          onClick={() => { const u = photoUrls.get(p); if (u) setLightbox(u); }}
+                        >
+                          {photoUrls.get(p)
+                            ? <img src={photoUrls.get(p)} alt="Job photo" />
+                            : <span className="cd-photo-ph"><Icon name="Image" size={16} /></span>}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            <p className="jm-secthead"><Icon name="Calendar" size={14} />Due date</p>
+            <div className="jm-section">
+              <p className="cd-text">
+                {card?.dueDate ? new Date(card?.dueDate)?.toLocaleDateString(dateLocale()) : '—'}
+              </p>
+            </div>
+
+            <p className="jm-secthead"><Icon name="Users" size={14} />Assigned to</p>
+            <div className="jm-section">
+              <div className="jm-pills">
+                {(() => {
+                  const resolvedName = getAssignedUserName();
+                  if (resolvedName) {
+                    return <span className="jm-tag navy"><Icon name="User" size={10} />{resolvedName}</span>;
+                  }
+                  const assigneeIds = card?.assignees?.length > 0
+                    ? card?.assignees
+                    : (card?.assigned_to ? [card?.assigned_to] : []);
+                  const resolvedMembers = assigneeIds?.map(id => getTeamMember(id))?.filter(Boolean);
+                  if (resolvedMembers?.length > 0) {
+                    return resolvedMembers?.map(member => (
+                      <span key={member?.id} className="jm-tag navy"><Icon name="User" size={10} />{member?.name}</span>
+                    ));
+                  }
+                  return <span className="cd-text">No assignees</span>;
+                })()}
+              </div>
+            </div>
+
+            <p className="jm-secthead"><Icon name="Flag" size={14} />Priority</p>
+            <div className="jm-section">
+              {card?.priority
+                ? <span className={`jm-tag ${priorityTagClass(card?.priority)}`} style={{ textTransform: 'capitalize' }}>{card?.priority}</span>
+                : <p className="cd-text">—</p>}
+            </div>
+
+            {isRepeating(card?.recurrence) && (
+              <>
+                <p className="jm-secthead"><Icon name="RefreshCw" size={14} />Repeat</p>
+                <div className="jm-section">
+                  <p className="cd-text" style={{ textTransform: 'capitalize' }}>{recurrenceLabel(card?.recurrence)}</p>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
         {/* ── Duty set checklist ──
             For a rotation job this is the whole point of opening the card, so
             it sits first: today's dailies, this weekday's weeklies, and any
@@ -1327,150 +1421,6 @@ const CardDetailModal = ({
             </div>
           );
         })()}
-
-        {/* ── Assignees ──
-            Hidden when the To Do rows are up, which already carry this. */}
-        {!showQuickActions && (<>
-        <p className="jm-secthead">
-          <Icon name="Users" size={14} />
-          Assigned to
-        </p>
-        <div className="jm-section">
-          {editMode && canEditCoreFields ? (
-            <div className="cd-picklist">
-              {teamMembers?.filter(m => m?.department === card?.department)?.map(member => (
-                <label key={member?.id} className="jm-check cd-pickrow">
-                  <input
-                    type="checkbox"
-                    checked={editedAssignees?.includes(member?.id)}
-                    onChange={(e) => {
-                      if (e?.target?.checked) setEditedAssignees(prev => [...prev, member?.id]);
-                      else setEditedAssignees(prev => prev?.filter(id => id !== member?.id));
-                    }}
-                  />
-                  <span className="box"><Icon name="Check" size={11} /></span>
-                  {member?.avatar
-                    ? <img src={member?.avatar} alt={member?.name} className="cd-avatar-img" />
-                    : <span className="jm-avatar">{member?.name?.split(' ')?.map(n => n?.[0])?.slice(0, 2)?.join('')}</span>}
-                  {member?.name}
-                </label>
-              ))}
-            </div>
-          ) : (
-            <div className="jm-pills">
-              {(() => {
-                const resolvedName = getAssignedUserName();
-                if (resolvedName) {
-                  return (
-                    <span className="jm-tag navy">
-                      <Icon name="User" size={10} />
-                      {resolvedName}
-                    </span>
-                  );
-                }
-                const assigneeIds = card?.assignees?.length > 0
-                  ? card?.assignees
-                  : (card?.assigned_to ? [card?.assigned_to] : []);
-                const resolvedMembers = assigneeIds?.map(id => getTeamMember(id))?.filter(Boolean);
-                if (resolvedMembers?.length > 0) {
-                  return resolvedMembers?.map(member => (
-                    <span key={member?.id} className="jm-tag navy">
-                      <Icon name="User" size={10} />
-                      {member?.name}
-                    </span>
-                  ));
-                }
-                return <span className="cd-text">No assignees</span>;
-              })()}
-            </div>
-          )}
-          {editMode && !canEditCoreFields && (
-            <p className="jm-hint">{getDisabledTooltip(currentUser, 'editCoreFields')}</p>
-          )}
-        </div>
-        </>)}
-
-        {/* ── Due date & priority ── */}
-        {!showQuickActions && (
-        <div className="jm-section jm-grid">
-          <div>
-            <p className="jm-label">Due date</p>
-            {editMode && canFullEdit ? (
-              <DateInput
-                className="jm-input"
-                value={editedDueDate}
-                onChange={(e) => setEditedDueDate(e?.target?.value)}
-              />
-            ) : (
-              <p className="cd-text">
-                {card?.dueDate ? new Date(card?.dueDate)?.toLocaleDateString(dateLocale()) : '—'}
-              </p>
-            )}
-          </div>
-          <div>
-            <p className="jm-label">Priority</p>
-            {editMode && canFullEdit ? (
-              <div className="jm-pills">
-                {['low', 'medium', 'high']?.map(p => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setEditedPriority(p)}
-                    className={`jm-pill${editedPriority === p ? ' on' : ''}`}
-                  >
-                    {p?.charAt(0)?.toUpperCase() + p?.slice(1)}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="cd-text" style={{ textTransform: 'capitalize' }}>{card?.priority || '—'}</p>
-            )}
-          </div>
-        </div>
-        )}
-
-        {/* ── Recurrence (edit only) ── */}
-        {editMode && canFullEdit && (
-          <div className="jm-section">
-            <p className="jm-label">Recurrence</p>
-            <select
-              className="jm-select"
-              value={recurrence || 'none'}
-              onChange={(e) => setRecurrence(e?.target?.value)}
-            >
-              <option value="none">None</option>
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-            </select>
-          </div>
-        )}
-
-        {/* ── Steps, for anyone who does not get the row stack ──
-            View-only readers and rotation jobs still need to see the steps;
-            they just do not get the To Do rows above. The old checklist that
-            stood here kept its items in React state and localStorage, and the
-            job fetch reset them to [] on every load, so they disappeared for
-            their author and never reached the person the job was assigned to.
-            JobSteps is the same idea against a real table. */}
-        {!showQuickActions && (
-          <>
-            <hr className="jm-rule" />
-            <p className="jm-secthead">
-              <Icon name="ListChecks" size={14} />
-              Steps
-            </p>
-            <div className="jm-section">
-              <JobSteps
-                job={card}
-                activeTenantId={activeTenantId}
-                currentUserId={currentUser?.id}
-                userName={currentUser?.name || currentUser?.fullName}
-                canInteract={canInteract}
-              />
-            </div>
-          </>
-        )}
 
         <hr className="jm-rule" />
 

@@ -285,12 +285,6 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   padding: 12px 16px 14px;
   margin-top: 12px;
 }
-.tj-col-total {
-  display: flex; align-items: center; justify-content: space-between;
-  font: 500 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
-  margin-bottom: 10px;
-}
-.tj-col-total strong { color: #1C1B3A; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* No dashed outline. A broken line reads as a placeholder for something
    missing; this is a real control you use every day, so it gets a soft field
    the way the inputs do, and finds its edge on hover. */
@@ -416,16 +410,26 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 }
 .tj-pen:hover { color: #C65A1A; background: #EEF2F7; }
 
-/* completed divider */
-.tj-donerule {
-  display: flex; align-items: center; gap: 9px; margin: 14px 0 11px;
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478; white-space: nowrap;
+/* completed today — collapsible band, matching the Anytime toggle */
+.tj-donebar {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  border: none; border-top: 1px solid #F0F1F5; background: transparent;
+  padding: 12px 2px 4px; margin: 12px 0 2px; cursor: pointer; text-align: left;
+  font: 700 10.5px 'Inter', system-ui, sans-serif; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #8B8478; transition: color 0.12s;
 }
-.tj-donerule::before, .tj-donerule::after {
-  content: ''; flex: 1; height: 1px; background: #F0F1F5;
+.tj-donebar:hover { color: #1C1B3A; }
+.tj-donecheck {
+  width: 15px; height: 15px; border-radius: 999px; flex: none;
+  background: #E8F1EA; color: #4F8A5B;
+  display: inline-flex; align-items: center; justify-content: center;
 }
+.tj-donecnt {
+  font-size: 10px; font-weight: 700; color: #AEB4C2;
+  font-variant-numeric: tabular-nums;
+}
+.tj-donechev { color: #AEB4C2; flex: none; margin-left: auto; transition: transform 0.15s ease; }
+.tj-donebar.open .tj-donechev { transform: rotate(180deg); }
 
 /* ── empty state ────────────────────────────────────────────── */
 .tj-empty { text-align: center; padding: 30px 12px; }
