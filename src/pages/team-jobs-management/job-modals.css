@@ -713,6 +713,17 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   margin: 6px 0 0; font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif;
   color: #8B8478;
 }
+/* read-only steps checklist in the history detail */
+.ar-steps { display: flex; flex-direction: column; gap: 5px; }
+.ar-step { display: flex; align-items: center; gap: 9px; }
+.ar-stepcheck {
+  width: 16px; height: 16px; border-radius: 5px; flex-shrink: 0;
+  border: 1.5px solid #D3D7DF; background: #FFFFFF;
+  display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF;
+}
+.ar-step.done .ar-stepcheck { background: #4F8A5B; border-color: #4F8A5B; }
+.ar-steptext { font: 400 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; }
+.ar-step.done .ar-steptext { color: #8B8478; text-decoration: line-through; }
 .ar-labels { display: flex; flex-wrap: wrap; gap: 6px; }
 .ar-label {
   display: inline-flex; align-items: center;

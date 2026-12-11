@@ -7,6 +7,7 @@ import { format, startOfMonth, endOfMonth, eachDayOfInterval, isToday, parseISO 
 import { normalizeTier } from '../utils/tierPermissions';
 import { recurrenceLabel, isRepeating } from '../utils/recurrence';
 import { loadJobActivity } from '../utils/jobActivity';
+import { loadJobSteps } from '../utils/jobSteps';
 import { signJobPhotos } from '../utils/jobPhotos';
 import '../job-modals.css';
 import '../team-jobs.css';
@@ -37,6 +38,7 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
   const [activity, setActivity] = useState([]);
   const [loadingActivity, setLoadingActivity] = useState(true);
   const [activityOpen, setActivityOpen] = useState(false);
+  const [steps, setSteps] = useState([]);
   const [signedPhotos, setSignedPhotos] = useState(new Map());
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
@@ -70,6 +72,16 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
       }
     };
     load();
+    return () => { cancelled = true; };
+  }, [job?.jobId, activeTenantId]);
+
+  // The steps the job was broken into — read-only here, with their tick state.
+  useEffect(() => {
+    let cancelled = false;
+    if (!job?.jobId || !activeTenantId) { setSteps([]); return undefined; }
+    loadJobSteps({ job: { supabase_id: job?.jobId, id: job?.jobId }, tenantId: activeTenantId })
+      .then(s => { if (!cancelled) setSteps(Array.isArray(s) ? s : []); })
+      .catch(() => { if (!cancelled) setSteps([]); });
     return () => { cancelled = true; };
   }, [job?.jobId, activeTenantId]);
 
@@ -143,6 +155,20 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
             <p className="jm-label">Labels</p>
             <div className="ar-labels">
               {labels.map((l, i) => <span key={i} className="ar-label">{l}</span>)}
+            </div>
+          </div>
+        )}
+
+        {steps.length > 0 && (
+          <div className="jm-section">
+            <p className="jm-label">Steps · {steps.filter(s => s?.done).length} of {steps.length} done</p>
+            <div className="ar-steps">
+              {steps.map(s => (
+                <div key={s?.id} className={`ar-step${s?.done ? ' done' : ''}`}>
+                  <span className="ar-stepcheck">{s?.done && <Icon name="Check" size={10} />}</span>
+                  <span className="ar-steptext">{s?.text}</span>
+                </div>
+              ))}
             </div>
           </div>
         )}

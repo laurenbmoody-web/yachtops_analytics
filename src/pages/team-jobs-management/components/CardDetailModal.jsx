@@ -188,7 +188,16 @@ const CardDetailModal = ({
   const [editedDepartment, setEditedDepartment] = useState(card?.department || '');
   // Which quick action is open, To Do style: one panel at a time, saves as you
   // pick rather than making you open the whole edit form for a due date.
-  const [openQuick, setOpenQuick] = useState(null); // 'assign' | 'due' | 'priority'
+  const [openQuick, setOpenQuick] = useState(null); // 'assign' | 'due' | 'priority' | 'steps'
+  // A job that already has steps should show them on open, not hide them behind
+  // the collapsed Steps row. Open it once, when the steps first load.
+  const stepsAutoOpened = useRef(false);
+  useEffect(() => {
+    if (stepSummary.total > 0 && !stepsAutoOpened.current) {
+      stepsAutoOpened.current = true;
+      setOpenQuick(q => q || 'steps');
+    }
+  }, [stepSummary.total]);
   // Description editing in place, the way To Do lets you add a note without
   // opening anything. Separate from editMode, which is the whole form.
   const [editingDetail, setEditingDetail] = useState(false);
