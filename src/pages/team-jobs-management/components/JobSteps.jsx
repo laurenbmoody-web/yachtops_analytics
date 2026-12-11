@@ -7,6 +7,7 @@ import {
   renameJobStep,
   removeJobStep,
 } from '../utils/jobSteps';
+import { logActivity } from '../utils/jobActivity';
 import '../job-modals.css';
 
 /**
@@ -19,7 +20,14 @@ import '../job-modals.css';
  * Distinct from the duty set checklist, which comes from a rotation template
  * and is the same every time that round comes round. These belong to this job.
  */
-const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true, onStateChange, clearRef }) => {
+const JobSteps = ({ job, activeTenantId, currentUserId, userName = null, canInteract = true, onStateChange, clearRef }) => {
+  // Steps are part of the job's story, so adding / ticking / removing one is
+  // recorded in the activity log the same way the other edits are. Best-effort:
+  // a failed log never blocks the step change itself.
+  const logStep = (summary) => logActivity({
+    job, tenantId: activeTenantId, kind: 'step', field: 'steps',
+    summary, userId: currentUserId, userName,
+  });
   const [steps, setSteps] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -82,6 +90,7 @@ const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true, onSt
         job, tenantId: activeTenantId, text, userId: currentUserId, after: steps,
       });
       if (step) setSteps(prev => [...prev, step]);
+      logStep(`added the step “${text}”`);
       setDraft('');
       setError(null);
       inputRef?.current?.focus();
@@ -98,6 +107,7 @@ const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true, onSt
     setSteps(prev => prev?.map(s => (s?.id === step?.id ? { ...s, done: next } : s)));
     try {
       await setJobStepDone({ stepId: step?.id, done: next, userId: currentUserId });
+      logStep(next ? `ticked off the step “${step?.text}”` : `reopened the step “${step?.text}”`);
     } catch (err) {
       console.warn('[JobSteps] toggle failed:', err);
       setSteps(prev => prev?.map(s => (s?.id === step?.id ? { ...s, done: !next } : s)));
@@ -121,6 +131,7 @@ const JobSteps = ({ job, activeTenantId, currentUserId, canInteract = true, onSt
     setSteps(prev => prev?.filter(s => s?.id !== step?.id));
     try {
       await removeJobStep({ stepId: step?.id });
+      logStep(`removed the step “${step?.text}”`);
     } catch (err) {
       console.warn('[JobSteps] remove failed:', err);
       setError('Could not remove that step.');

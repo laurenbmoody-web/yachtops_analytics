@@ -36,6 +36,7 @@ const fmtDate = (v) => {
 const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
   const [activity, setActivity] = useState([]);
   const [loadingActivity, setLoadingActivity] = useState(true);
+  const [activityOpen, setActivityOpen] = useState(false);
   const [signedPhotos, setSignedPhotos] = useState(new Map());
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
@@ -174,8 +175,19 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
         </div>
 
         <div className="jm-section">
-          <p className="jm-label">Activity</p>
-          {loadingActivity ? (
+          <button
+            type="button"
+            className={`ar-acttoggle${activityOpen ? ' open' : ''}`}
+            onClick={() => setActivityOpen(o => !o)}
+            aria-expanded={activityOpen}
+          >
+            <span className="jm-label" style={{ margin: 0 }}>Activity</span>
+            {!loadingActivity && (activity?.length > 0 || legacyItems?.length > 0) && (
+              <span className="ar-actcount">{activity?.length || legacyItems?.length}</span>
+            )}
+            <Icon name="ChevronDown" size={14} className="ar-actchev" />
+          </button>
+          {activityOpen && (loadingActivity ? (
             <div className="jm-loading" style={{ padding: '20px 0' }}>
               <div className="jm-spin" />
             </div>
@@ -218,7 +230,7 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
               <div className="jm-empty-ico"><Icon name="FileText" size={18} /></div>
               <p className="jm-empty-s">No activity recorded for this job.</p>
             </div>
-          )}
+          ))}
         </div>
       </div>
 
