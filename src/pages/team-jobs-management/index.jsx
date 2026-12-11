@@ -2768,6 +2768,45 @@ const TeamJobsManagement = () => {
     if (anytime.length === 0 && groups.length === 0 && completed.length === 0) {
       return <div className="tj-empty" style={{ padding: '24px 12px' }}><p className="tj-empty-s">Nothing here yet.</p></div>;
     }
+
+    // The completed-today band, shared by both layouts.
+    const completedBand = completed.length > 0 ? (() => {
+      const cOpen = isCompletedOpen(colKey);
+      return (
+        <>
+          <button
+            type="button"
+            className={`tj-donebar${cOpen ? ' open' : ''}`}
+            onClick={() => toggleCompleted(colKey)}
+            aria-expanded={cOpen}
+          >
+            <span className="tj-donecheck"><Icon name="Check" size={11} /></span>
+            Completed today
+            <span className="tj-donecnt">{completed.length}</span>
+            <Icon name="ChevronDown" size={14} className="tj-donechev" />
+          </button>
+          {cOpen && <div className="tj-daylist">{completed.map(renderJobCard)}</div>}
+        </>
+      );
+    })() : null;
+
+    // A non-date sort (priority / title / recently created) flattens the column
+    // into a single list in that order and drops the Today/Tomorrow/… day
+    // headers — so the sort does what it says (e.g. highest priority first,
+    // whatever each job's due date). Each card still shows its own due date.
+    // Due-date sorts keep the day grouping, since those groups already run in
+    // due-date order.
+    const flat = sortBy !== 'due-asc' && sortBy !== 'due-desc';
+    if (flat) {
+      const openItems = (items || []).filter(i => i?.status !== 'completed');
+      return (
+        <div className="tj-runlist">
+          {openItems.length > 0 && <div className="tj-daylist">{openItems.map(renderJobCard)}</div>}
+          {completedBand}
+        </div>
+      );
+    }
+
     // When there are no dated jobs, Anytime is the only open work — expanding it
     // fills the column instead of leaving a lone collapsed bar. With dated jobs
     // present it stays a collapsible band (collapsed by default).
@@ -2807,25 +2846,7 @@ const TeamJobsManagement = () => {
             <div className="tj-daylist">{g.items.map(renderJobCard)}</div>
           </section>
         ))}
-        {completed.length > 0 && (() => {
-          const cOpen = isCompletedOpen(colKey);
-          return (
-            <>
-              <button
-                type="button"
-                className={`tj-donebar${cOpen ? ' open' : ''}`}
-                onClick={() => toggleCompleted(colKey)}
-                aria-expanded={cOpen}
-              >
-                <span className="tj-donecheck"><Icon name="Check" size={11} /></span>
-                Completed today
-                <span className="tj-donecnt">{completed.length}</span>
-                <Icon name="ChevronDown" size={14} className="tj-donechev" />
-              </button>
-              {cOpen && <div className="tj-daylist">{completed.map(renderJobCard)}</div>}
-            </>
-          );
-        })()}
+        {completedBand}
       </div>
     );
   };
