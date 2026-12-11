@@ -6,6 +6,7 @@ import { supabase } from '../../../lib/supabaseClient';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isToday, parseISO } from 'date-fns';
 import { normalizeTier } from '../utils/tierPermissions';
 import { recurrenceLabel, isRepeating } from '../utils/recurrence';
+import { loadJobActivity } from '../utils/jobActivity';
 import { signJobPhotos } from '../utils/jobPhotos';
 import '../job-modals.css';
 import '../team-jobs.css';
@@ -56,12 +57,12 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
         if (!cancelled) { setActivity([]); setLoadingActivity(false); }
         return;
       }
-      const { data } = await supabase
-        ?.from('job_activity')
-        ?.select('*')
-        ?.eq('tenant_id', activeTenantId)
-        ?.eq('job_id', jobId)
-        ?.order('created_at', { ascending: false });
+      // loadJobActivity resolves actor names from profiles, so rows written
+      // without a stored name still read as the person rather than "Someone".
+      let data = [];
+      try {
+        data = await loadJobActivity({ job: { supabase_id: jobId, id: jobId }, tenantId: activeTenantId });
+      } catch { data = []; }
       if (!cancelled) {
         setActivity(Array.isArray(data) ? data : []);
         setLoadingActivity(false);
@@ -183,9 +184,9 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
               {activity?.map((entry) => (
                 <div key={entry?.id} className="ar-hist">
                   <div className="ar-hist-top">
-                    <span className="who">{entry?.actor_name || 'Someone'}</span>
-                    {entry?.created_at && (
-                      <span className="when">{format(parseISO(entry?.created_at), 'dd/MM HH:mm')}</span>
+                    <span className="who">{entry?.actorName || 'Crew member'}</span>
+                    {entry?.timestamp && (
+                      <span className="when">{format(parseISO(entry?.timestamp), 'dd/MM HH:mm')}</span>
                     )}
                   </div>
                   {entry?.summary && <p className="what">{entry?.summary}</p>}

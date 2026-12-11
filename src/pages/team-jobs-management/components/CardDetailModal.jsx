@@ -7,6 +7,7 @@ import ModalShell from '../../../components/ui/ModalShell';
 import DutySetChecklist from './DutySetChecklist';
 import AssigneePicker from './AssigneePicker';
 import JobLinksPanel from './JobLinksPanel';
+import { loadJobLinks } from '../utils/jobLinks';
 import JobSteps from './JobSteps';
 import JobReminder from './JobReminder';
 import '../job-modals.css';
@@ -72,6 +73,41 @@ const CardDetailModal = ({
   // is hidden.
   const [openFields, setOpenFields] = useState({ department: false, linked: false, labels: false, notes: false });
   const toggleField = (k) => setOpenFields(s => ({ ...s, [k]: !s?.[k] }));
+  // A job that already has links should show them the moment it opens, not hide
+  // them behind the collapsed "Linked to" button — load the count and, when
+  // there is anything, open the row and badge the button.
+  const [linkCount, setLinkCount] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    if (!activeTenantId) { setLinkCount(0); return undefined; }
+    loadJobLinks({ job: card, tenantId: activeTenantId })
+      .then(ls => {
+        if (!alive) return;
+        const n = Array.isArray(ls) ? ls.length : 0;
+        setLinkCount(n);
+        if (n > 0) setOpenFields(s => ({ ...s, linked: true }));
+      })
+      .catch(() => { /* links are best-effort here */ });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [card?.id, card?.supabase_id, activeTenantId]);
+
+  // The in-place description saves on blur, but dismissing the modal (backdrop,
+  // Esc, Complete) while the field is focused never fires blur — so the typed
+  // text was lost. Track the pending value on every keystroke and flush it on
+  // unmount. descDraftRef is null whenever there is nothing unsaved.
+  const descDraftRef = useRef(null);
+  const cardIdRef = useRef(card?.id);
+  const cardDescRef = useRef(card?.description);
+  cardIdRef.current = card?.id;
+  cardDescRef.current = card?.description;
+  useEffect(() => () => {
+    const v = descDraftRef.current;
+    if (v !== null && v !== (cardDescRef.current || '')) {
+      onUpdate(cardIdRef.current, { description: v || null });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // Steps now collapse like the other rows; JobSteps reports its count up for
   // the collapsed read-out and hands back a clear-all for the row's ×.
   const [stepSummary, setStepSummary] = useState({ total: 0, done: 0 });
@@ -673,14 +709,17 @@ const CardDetailModal = ({
                 rows={1}
                 placeholder="What the crew will need to know…"
                 defaultValue={card?.description || ''}
-                ref={autoGrow}
-                onInput={(e) => autoGrow(e?.target)}
+                ref={(el) => { autoGrow(el); if (el) descDraftRef.current = el.value; }}
+                onInput={(e) => { descDraftRef.current = e?.target?.value; autoGrow(e?.target); }}
                 onBlur={(e) => {
                   const v = e?.target?.value;
                   setEditingDetail(false);
                   if (v !== (card?.description || '')) onUpdate(card?.id, { description: v || null });
+                  descDraftRef.current = null; // saved — nothing pending to flush
                 }}
-                onKeyDown={(e) => { if (e?.key === 'Escape') setEditingDetail(false); }}
+                onKeyDown={(e) => {
+                  if (e?.key === 'Escape') { descDraftRef.current = null; setEditingDetail(false); }
+                }}
               />
             ) : card?.description ? (
               <p
@@ -1122,6 +1161,7 @@ const CardDetailModal = ({
                 {!openFields.linked && (
                   <button type="button" className="cd-fieldbtn" onClick={() => toggleField('linked')}>
                     <Icon name="Link2" size={12} />Linked to
+                    {linkCount > 0 && <span className="cd-fieldcount">{linkCount}</span>}
                   </button>
                 )}
                 {showLabelsBtn && !openFields.labels && (
