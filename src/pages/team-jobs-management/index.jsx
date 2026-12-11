@@ -2768,21 +2768,32 @@ const TeamJobsManagement = () => {
     if (anytime.length === 0 && groups.length === 0 && completed.length === 0) {
       return <div className="tj-empty" style={{ padding: '24px 12px' }}><p className="tj-empty-s">Nothing here yet.</p></div>;
     }
-    const open = isAnytimeOpen(colKey);
+    // When there are no dated jobs, Anytime is the only open work — expanding it
+    // fills the column instead of leaving a lone collapsed bar. With dated jobs
+    // present it stays a collapsible band (collapsed by default).
+    const anytimeOnly = groups.length === 0;
+    const open = anytimeOnly || isAnytimeOpen(colKey);
     return (
       <div className="tj-runlist">
         {anytime.length > 0 && (
           <>
-            <button
-              type="button"
-              className={`tj-anytimebar${open ? ' open' : ''}`}
-              onClick={() => toggleAnytime(colKey)}
-              aria-expanded={open}
-            >
-              Anytime
-              <span className="tj-anytimecnt">{anytime.length}</span>
-              <Icon name="ChevronDown" size={14} className="tj-anytimechev" />
-            </button>
+            {anytimeOnly ? (
+              <p className="tj-anytimebar as-label">
+                Anytime
+                <span className="tj-anytimecnt">{anytime.length}</span>
+              </p>
+            ) : (
+              <button
+                type="button"
+                className={`tj-anytimebar${open ? ' open' : ''}`}
+                onClick={() => toggleAnytime(colKey)}
+                aria-expanded={open}
+              >
+                Anytime
+                <span className="tj-anytimecnt">{anytime.length}</span>
+                <Icon name="ChevronDown" size={14} className="tj-anytimechev" />
+              </button>
+            )}
             {open && <div className="tj-anytimebody">{anytime.map(renderJobCard)}</div>}
           </>
         )}
