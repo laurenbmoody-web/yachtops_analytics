@@ -58,7 +58,9 @@ import { insertJobRow, updateJobRow } from './utils/jobWrites';
 import { nextDueDate, isRepeating, recurrenceLabel } from './utils/recurrence';
 import { signJobPhotos } from './utils/jobPhotos';
 import { logActivity, buildActivitySummaries } from './utils/jobActivity';
-const DEFAULT_SORT = 'due-asc';
+// 'default' = no explicit sort chosen: the board's own order (day-grouped,
+// soonest first). Picking an option from the menu switches away from it.
+const DEFAULT_SORT = 'default';
 
 // Open jobs have been written with three different status strings over time —
 // quick-add uses 'pending', the create modal 'active', regeneration 'OPEN'.
@@ -2796,7 +2798,7 @@ const TeamJobsManagement = () => {
     // whatever each job's due date). Each card still shows its own due date.
     // Due-date sorts keep the day grouping, since those groups already run in
     // due-date order.
-    const flat = sortBy !== 'due-asc' && sortBy !== 'due-desc';
+    const flat = sortBy !== 'default' && sortBy !== 'due-asc' && sortBy !== 'due-desc';
     if (flat) {
       const openItems = (items || []).filter(i => i?.status !== 'completed');
       return (
@@ -3283,7 +3285,7 @@ const TeamJobsManagement = () => {
               >
                 <Icon name="ArrowUpDown" size={15} />
                 <span className="hidden sm:inline">Sort</span>
-                <span className="tj-tool-cur">· {currentSortLabel}</span>
+                {sortBy !== 'default' && <span className="tj-tool-cur">· {currentSortLabel}</span>}
                 <Icon name="ChevronDown" size={13} className={showSortMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
               </button>
               {showSortMenu && (
