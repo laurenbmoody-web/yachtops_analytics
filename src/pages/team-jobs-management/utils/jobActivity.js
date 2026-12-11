@@ -24,7 +24,10 @@ const toEntry = (r) => ({
   summary: r?.summary || '',
   detail: r?.detail || null,
   actorId: r?.actor_id || null,
-  actorName: r?.author_name || r?.actor_name || 'Crew member',
+  // Keep this null when nothing was stored — the loader resolves the name from
+  // profiles and only then falls back, so an unnamed row reads as the person,
+  // not "Crew member".
+  actorName: r?.author_name || r?.actor_name || null,
   timestamp: r?.created_at || null,
 });
 
@@ -38,7 +41,29 @@ export const loadJobActivity = async ({ job, tenantId }) => {
     ?.eq('tenant_id', tenantId)
     ?.order('created_at', { ascending: false });
   if (error) throw error;
-  return (data || []).map(toEntry);
+  const rows = (data || []).map(toEntry);
+
+  // Most rows were written without a name (actor_name is null), so look the
+  // people up once by id and fill them in. Anything still unresolved reads as
+  // "Crew member" rather than leaving the row blank.
+  const ids = [...new Set(rows.filter(r => !r.actorName && r.actorId).map(r => r.actorId))];
+  if (ids.length) {
+    try {
+      const { data: profiles } = await supabase
+        ?.from('profiles')
+        ?.select('id, full_name, first_name, last_name')
+        ?.in('id', ids);
+      const nameById = {};
+      (profiles || []).forEach(p => {
+        nameById[p?.id] = p?.full_name
+          || [p?.first_name, p?.last_name].filter(Boolean).join(' ')
+          || null;
+      });
+      rows.forEach(r => { if (!r.actorName) r.actorName = nameById[r.actorId] || null; });
+    } catch { /* names are a nicety; never fail the load over them */ }
+  }
+  rows.forEach(r => { if (!r.actorName) r.actorName = 'Crew member'; });
+  return rows;
 };
 
 /** Write one activity line. RLS requires actor_id = auth.uid(). */

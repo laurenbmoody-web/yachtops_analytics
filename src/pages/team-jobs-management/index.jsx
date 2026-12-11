@@ -796,12 +796,24 @@ const TeamJobsManagement = () => {
   // Board title editing: only when user can rename
   const canEditBoardTitle = _canRenameBoard;
 
+  // A sign-in never writes the localStorage account record, so currentUser has
+  // no name on a real login — which is why activity lines were logged with a
+  // null actor_name and then read back as "Someone". Fall back to the name on
+  // this user's own tenant-member row so new lines carry it.
+  const myMemberName = teamMembers?.find(
+    m => m?.id === currentUserId || m?.user_id === currentUserId
+  )?.name || null;
+  const myDisplayName = currentUser?.name || currentUser?.fullName
+    || currentTenantMember?.profile?.full_name || myMemberName || null;
+
   const enhancedUser = {
     ...currentUser,
     // The session id, not the localStorage account's — a Supabase sign-in
     // never writes that record, so spreading currentUser alone can leave
     // enhancedUser with no id at all.
     id: currentUserId || currentUser?.id || null,
+    name: myDisplayName,
+    fullName: myDisplayName,
     permission_tier: effectiveTier,
     effectiveTier,
     department_id: userDepartmentId,
@@ -1819,7 +1831,7 @@ const TeamJobsManagement = () => {
           job, tenantId: activeTenantId,
           kind: newStatus === 'completed' ? 'completed' : 'reopened',
           summary: newStatus === 'completed' ? 'marked the job complete' : 'reopened the job',
-          userId: currentUserId, userName: currentUser?.name || currentUser?.fullName,
+          userId: currentUserId, userName: myDisplayName,
         });
       } catch (err) {
         console.warn('Failed to sync completion to Supabase:', err);
@@ -1889,7 +1901,7 @@ const TeamJobsManagement = () => {
         });
       logActivity({
         job, tenantId: activeTenantId, kind: 'completed', summary: 'marked the job complete',
-        userId: currentUserId, userName: currentUser?.name || currentUser?.fullName,
+        userId: currentUserId, userName: myDisplayName,
       });
     }
 
@@ -2014,7 +2026,7 @@ const TeamJobsManagement = () => {
         summary: e.summary,
         detail: e.detail,
         userId: currentUserId,
-        userName: currentUser?.name || currentUser?.fullName,
+        userName: myDisplayName,
       }));
     } catch (err) {
       console.warn('[TeamJobs] Failed to save job change:', err);
