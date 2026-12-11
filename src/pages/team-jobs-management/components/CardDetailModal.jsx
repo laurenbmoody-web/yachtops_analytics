@@ -803,6 +803,7 @@ const CardDetailModal = ({
                 job={card}
                 activeTenantId={activeTenantId}
                 currentUserId={currentUser?.id}
+                userName={currentUser?.name || currentUser?.fullName}
                 canInteract={canInteract}
                 onStateChange={(s) => setStepSummary(prev => (prev.total === s.total && prev.done === s.done) ? prev : s)}
                 clearRef={stepsClearRef}
@@ -1455,6 +1456,7 @@ const CardDetailModal = ({
                 job={card}
                 activeTenantId={activeTenantId}
                 currentUserId={currentUser?.id}
+                userName={currentUser?.name || currentUser?.fullName}
                 canInteract={canInteract}
               />
             </div>

@@ -671,7 +671,20 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   padding-left: 20px; font-variant-numeric: tabular-nums;
 }
-.ar-history { display: flex; flex-direction: column; gap: 7px; }
+/* collapsible Activity header */
+.ar-acttoggle {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: none; border: none; padding: 2px 0; cursor: pointer; text-align: left;
+}
+.ar-actcount {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: #F1F5F9; color: #6B7280;
+  font: 700 10px 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+.ar-actchev { color: #AEB4C2; margin-left: auto; transition: transform 0.15s; }
+.ar-acttoggle.open .ar-actchev { transform: rotate(180deg); }
+.ar-history { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
 .ar-hist {
   padding: 10px 12px; border-radius: 10px;
   background: #F6F8FB; border: 1px solid #EEF0F4;
