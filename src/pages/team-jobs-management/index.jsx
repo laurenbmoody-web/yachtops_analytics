@@ -3596,7 +3596,6 @@ const TeamJobsManagement = () => {
                                 <h2 className="tj-col-title">{displayBoardName}</h2>
                               )
                             )}
-                            <span className="tj-col-count">{openCount} open</span>
                             <button
                               type="button"
                               className="tj-col-focus"
@@ -3645,10 +3644,23 @@ const TeamJobsManagement = () => {
                             )}
                           </div>
                           <div className="tj-col-body">
-                            {boardItems?.length === 0 ? (
-                              renderColumnEmpty('Inbox', 'Nothing on this board', hasToolbarQuery
-                                ? 'No jobs match your search or filters.'
-                                : 'Add a job to get this board moving.')
+                            {openCount === 0 ? (
+                              /* No OPEN jobs — show the same filled empty state
+                                 whether or not the board has completed ones, so
+                                 every board reads alike instead of a board with
+                                 only done work looking half-empty. Completed
+                                 jobs (if any) still appear in their band below. */
+                              <>
+                                {renderColumnEmpty('Inbox',
+                                  boardItems?.length === 0 ? 'Nothing on this board' : 'No jobs open on this board',
+                                  hasToolbarQuery
+                                    ? 'No jobs match your search or filters.'
+                                    : 'Add a job to get this board moving.')}
+                                {boardItems?.length > 0 && renderColumnItems(
+                                  boardItems?.filter(i => i?.status === 'completed'),
+                                  `board:${board?.id}`,
+                                )}
+                              </>
                             ) : (
                               renderColumnItems(boardItems, `board:${board?.id}`)
                             )}
