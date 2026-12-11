@@ -2135,6 +2135,15 @@ const TeamJobsManagement = () => {
     if (next.has(key)) next.delete(key); else next.add(key);
     return next;
   });
+  // Completed-today band: collapsed by default (done work is reference, not the
+  // live list), keyed per column so each board remembers its own state.
+  const [completedOpenKeys, setCompletedOpenKeys] = useState(() => new Set());
+  const isCompletedOpen = (key) => completedOpenKeys?.has(key);
+  const toggleCompleted = (key) => setCompletedOpenKeys((prev) => {
+    const next = new Set(prev);
+    if (next.has(key)) next.delete(key); else next.add(key);
+    return next;
+  });
   // With one board open the page has a whole empty half to its right, so the
   // job detail docks into it as part of the page rather than sliding over it.
   const hasSideRoom = useHasSideRoom();
@@ -2787,12 +2796,25 @@ const TeamJobsManagement = () => {
             <div className="tj-daylist">{g.items.map(renderJobCard)}</div>
           </section>
         ))}
-        {completed.length > 0 && (
-          <>
-            <div className="tj-donerule">Completed today ({completed.length})</div>
-            <div className="tj-daylist">{completed.map(renderJobCard)}</div>
-          </>
-        )}
+        {completed.length > 0 && (() => {
+          const cOpen = isCompletedOpen(colKey);
+          return (
+            <>
+              <button
+                type="button"
+                className={`tj-donebar${cOpen ? ' open' : ''}`}
+                onClick={() => toggleCompleted(colKey)}
+                aria-expanded={cOpen}
+              >
+                <span className="tj-donecheck"><Icon name="Check" size={11} /></span>
+                Completed today
+                <span className="tj-donecnt">{completed.length}</span>
+                <Icon name="ChevronDown" size={14} className="tj-donechev" />
+              </button>
+              {cOpen && <div className="tj-daylist">{completed.map(renderJobCard)}</div>}
+            </>
+          );
+        })()}
       </div>
     );
   };
@@ -3574,6 +3596,7 @@ const TeamJobsManagement = () => {
                                 <h2 className="tj-col-title">{displayBoardName}</h2>
                               )
                             )}
+                            <span className="tj-col-count">{openCount} open</span>
                             <button
                               type="button"
                               className="tj-col-focus"
@@ -3630,10 +3653,6 @@ const TeamJobsManagement = () => {
                               renderColumnItems(boardItems, `board:${board?.id}`)
                             )}
                             <div className="tj-col-foot">
-                              <div className="tj-col-total">
-                                <span>Open</span>
-                                <strong>{openCount}</strong>
-                              </div>
                               <div data-no-dnd="true">
                                 {showQuickAdd ? (
                                   <QuickAddJobInput
