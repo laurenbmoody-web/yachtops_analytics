@@ -797,6 +797,10 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   text-transform: uppercase; color: #8B8478; transition: color 0.12s;
 }
 .tj-anytimebar:hover { color: #1C1B3A; }
+/* When Anytime is the only open content it is shown expanded as a plain label
+   (no chevron, nothing to collapse into). */
+.tj-anytimebar.as-label { cursor: default; }
+.tj-anytimebar.as-label:hover { color: #8B8478; }
 .tj-anytimecnt {
   font-size: 10px; font-weight: 700; color: #AEB4C2;
   font-variant-numeric: tabular-nums;
