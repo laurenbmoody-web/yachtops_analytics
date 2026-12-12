@@ -1234,7 +1234,7 @@ const Routes = () => {
         {/* Crew Routes */}
         <Route path="/crew-management" element={<ProtectedRoute><CrewManagement /></ProtectedRoute>} />
         <Route path="/month-end" element={<ProtectedRoute requiredRoles={['COMMAND', 'CHIEF']}><MonthEnd /></ProtectedRoute>} />
-        <Route path="/vessel-documents" element={<ProtectedRoute requiredRoles={['COMMAND', 'CHIEF']}><VesselDocuments /></ProtectedRoute>} />
+        <Route path="/vessel-documents" element={<ProtectedRoute><VesselDocuments /></ProtectedRoute>} />
         <Route path="/vessel/map" element={<ProtectedRoute><VesselMapPage /></ProtectedRoute>} />
         <Route path="/voyages" element={<ProtectedRoute><VesselVoyages /></ProtectedRoute>} />
         <Route path="/fridge-temps" element={<ProtectedRoute><FridgeTempsPage /></ProtectedRoute>} />

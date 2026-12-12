@@ -26,6 +26,13 @@ const PRE_AUTOINJECT = [
   'fridgeTemps',
 ];
 
+// Documents used to be Command/Chief only, so it sits in everyone's known set
+// even though HODs and crew were never offered it. Track it under its own name
+// for them, so it appears once in dashboards they have already arranged.
+const knownName = (id, tier) => (
+  id === 'vesselDocRenewals' && tier && !['COMMAND', 'CHIEF'].includes(tier) ? `${id}@crew` : id
+);
+
 export const useDashboardLayout = () => {
   const { user, tenantRole } = useAuth();
   const userTier = (tenantRole || '').toUpperCase().trim();
@@ -77,8 +84,9 @@ export const useDashboardLayout = () => {
     let result = base;
     let changed = false;
     for (const id of accessibleIds) {
-      if (known.includes(id)) continue;
-      known.push(id);
+      const name = knownName(id, userTier);
+      if (known.includes(name)) continue;
+      known.push(name);
       changed = true;
       const present = new Set([...result.left, ...result.center, ...result.right]);
       if (present.has(id)) continue; // already placed (new-user default)

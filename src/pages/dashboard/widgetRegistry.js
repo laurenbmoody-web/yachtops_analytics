@@ -118,8 +118,8 @@ export const WIDGET_META = {
   },
   vesselDocRenewals: {
     id: 'vesselDocRenewals',
-    title: 'Document Renewals',
-    allowedTiers: WIDGET_PERMISSIONS.COMMAND_CHIEF,
+    title: 'Documents',
+    allowedTiers: WIDGET_PERMISSIONS.ALL,
     defaultColumn: 'right',
   },
 };

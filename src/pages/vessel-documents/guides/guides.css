@@ -1,0 +1,86 @@
+/* Department guides — reader drawer, editor modal, list extras. The panels are
+   portaled to <body>, so everything is scoped under gd-. */
+.gd { font-family: 'Inter', system-ui, sans-serif; color: #1C1B3A; }
+.gd-drawer { width: min(560px, 100vw); height: 100%; overflow-y: auto; background: #FFFFFF; border-left: 1px solid #E5E7EB; box-shadow: 0 24px 60px -16px rgba(28,27,58,0.32); padding: calc(20px + env(safe-area-inset-top)) 28px calc(40px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.gd-panel { width: min(640px, 100%); margin: auto; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 16px; box-shadow: 0 24px 60px -16px rgba(28,27,58,0.32); padding: 22px 26px; box-sizing: border-box; }
+
+.gd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.gd-top-actions { display: flex; align-items: center; gap: 8px; }
+.gd-label { display: block; margin: 0 0 8px; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.gd-top .gd-label { margin: 0; }
+.gd-label i { font-style: normal; color: #AEB4C2; margin-left: 4px; }
+.gd-label i.req { color: #C65A1A; }
+.gd-title { font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif; font-weight: 400; font-size: 32px; line-height: 1.12; margin: 0 0 10px; overflow-wrap: anywhere; }
+.gd-title.sm { font-size: 22px; margin: 0; }
+.gd-summary { font-size: 15px; line-height: 1.55; color: #4B5063; margin: 0 0 18px; white-space: pre-line; }
+.gd-x { display: inline-flex; padding: 8px; border: 0; background: none; border-radius: 8px; color: #6B7280; cursor: pointer; }
+.gd-x:hover { background: #F1F5F9; color: #1C1B3A; }
+.gd-draft { display: inline-flex; margin-left: 8px; padding: 2px 9px; border-radius: 999px; border: 1px solid #D7DAE2; background: #FFFFFF; font-size: 10px; font-weight: 700; letter-spacing: 0.3px; text-transform: none; color: #6B7280; }
+
+.gd-warning { display: flex; gap: 10px; padding: 13px 15px; margin: 0 0 18px; border-radius: 12px; background: #FEF2F2; color: #9A2B12; }
+.gd-warning svg { flex: 0 0 auto; margin-top: 2px; }
+.gd-warning p { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.gd-warning strong { display: block; }
+
+.gd-file { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid #E5E7EB; border-radius: 12px; background: #F8FAFC; font: inherit; font-size: 14px; font-weight: 600; color: #1C1B3A; text-align: left; cursor: pointer; }
+.gd-file:hover { border-color: #C65A1A; }
+.gd-file span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd-file svg { flex: 0 0 auto; color: #C65A1A; }
+
+.gd-section { margin-top: 22px; }
+.gd-products { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; padding: 0; margin: 0; }
+.gd-products li { padding: 6px 12px; border-radius: 999px; background: #EEF2F7; font-size: 13px; font-weight: 500; }
+.gd-steps { list-style: none; padding: 0; margin: 0; }
+.gd-step { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid #F0F1F5; }
+.gd-num { flex: 0 0 24px; font-family: 'DM Serif Display', Georgia, serif; font-size: 20px; line-height: 1.2; color: #C65A1A; }
+.gd-step-main { flex: 1; min-width: 0; }
+.gd-step-main p { margin: 0; font-size: 15px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.gd-step-main img { display: block; max-width: 100%; border-radius: 12px; }
+.gd-step-main p + img { margin-top: 10px; }
+.gd-photo-wait { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: #8B8478; }
+.gd-foot { margin: 26px 0 0; font-size: 12px; color: #8B8478; }
+
+.gd-form { display: flex; flex-direction: column; gap: 18px; }
+.gd-field { display: block; }
+.gd-input { width: 100%; box-sizing: border-box; padding: 11px 13px; border: 1px solid #E5E7EB; border-radius: 10px; background: #F8FAFC; font: inherit; font-size: 14px; line-height: 1.45; color: #1C1B3A; }
+textarea.gd-input { resize: vertical; }
+.gd-input:focus { outline: none; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198,90,26,0.14); }
+.gd-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.gd-pill { padding: 8px 14px; border: 1px solid #E5E7EB; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #6B7280; cursor: pointer; }
+.gd-pill:hover { color: #1C1B3A; border-color: #D7DAE2; }
+.gd-pill.on { background: #C65A1A; border-color: #C65A1A; color: #FFFFFF; }
+.gd-check { display: flex; align-items: center; gap: 9px; margin-top: -6px; font-size: 13.5px; color: #4B5063; cursor: pointer; }
+.gd-check input { accent-color: #C65A1A; width: 16px; height: 16px; }
+.gd-edit-step { display: flex; gap: 10px; padding: 8px 0; }
+.gd-step-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; align-self: flex-start; }
+.gd-step-tools button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: #6B7280; cursor: pointer; }
+.gd-step-tools button:hover:not(:disabled) { background: #F1F5F9; color: #1C1B3A; }
+.gd-step-tools button:disabled { opacity: 0.3; cursor: default; }
+.gd-thumb { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.gd-thumb img { width: 84px; height: 64px; object-fit: cover; border-radius: 10px; }
+.gd-link { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; padding: 4px 0; font: inherit; font-size: 13px; font-weight: 600; color: #6B7280; cursor: pointer; }
+.gd-link:hover { color: #C65A1A; }
+.gd-link.add { color: #C65A1A; margin-left: 34px; }
+.gd-link.danger { color: #9A2B12; }
+.gd-hint { margin: 8px 0 0; font-size: 12.5px; color: #8B8478; }
+.gd-error { margin: 14px 0 0; font-size: 13.5px; font-weight: 500; color: #9A2B12; }
+
+.gd-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding-top: 16px; border-top: 1px solid #F0F1F5; }
+.gd-actions .grow { margin: 0 auto 0 0; }
+.gd-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 17px; border: 1px solid #C65A1A; border-radius: 10px; background: #C65A1A; font: inherit; font-size: 13.5px; font-weight: 600; color: #FFFFFF; cursor: pointer; }
+.gd-btn:hover:not(:disabled) { background: #B14E16; border-color: #B14E16; }
+.gd-btn.ghost { background: #FFFFFF; border-color: #E5E7EB; color: #1C1B3A; }
+.gd-btn.ghost:hover:not(:disabled) { background: #F8FAFC; border-color: #D7DAE2; }
+.gd-btn.danger { background: #9A2B12; border-color: #9A2B12; }
+.gd-btn:disabled { opacity: 0.55; cursor: default; }
+
+.gd-search { display: flex; align-items: center; gap: 9px; max-width: 360px; margin: 16px 0 6px; padding: 0 13px; border: 1px solid #E5E7EB; border-radius: 10px; background: #FFFFFF; color: #8B8478; }
+.gd-search:focus-within { border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198,90,26,0.14); }
+.gd-search input { flex: 1; min-width: 0; padding: 10px 0; border: 0; outline: 0; background: none; font: inherit; font-size: 14px; color: #1C1B3A; }
+
+@media (max-width: 720px) {
+  .gd-drawer { padding-left: 20px; padding-right: 20px; }
+  .gd-panel { padding: 18px 16px; }
+  .gd-date { display: none; }
+  .gd-input, .gd-search input { font-size: 16px; } /* stops iOS zooming in */
+}
