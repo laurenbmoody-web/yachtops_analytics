@@ -1270,6 +1270,7 @@ const CardDetailModal = ({
                     job={card}
                     activeTenantId={activeTenantId}
                     currentUserId={currentUser?.id}
+                    userName={currentUser?.name || currentUser?.fullName}
                     canInteract={canInteract}
                     headless
                   />

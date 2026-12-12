@@ -17,6 +17,7 @@ import {
   sizesOf,
   suggestsConsumption,
 } from '../utils/jobLinks';
+import { logActivity } from '../utils/jobActivity';
 import '../job-modals.css';
 import PathLabel from '../../../components/ui/PathLabel';
 
@@ -37,7 +38,13 @@ import PathLabel from '../../../components/ui/PathLabel';
  * well, because that is what comes off the shelf. Uses is live for those too;
  * it just needs the size before it will move anything.
  */
-const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true, headless = false }) => {
+const JobLinksPanel = ({ job, activeTenantId, currentUserId, userName = null, canInteract = true, headless = false }) => {
+  // Linking / unlinking stock is part of the job's story, so record it in the
+  // activity log (best-effort; never blocks the link change itself).
+  const logLink = (summary) => logActivity({
+    job, tenantId: activeTenantId, kind: 'link', field: 'links',
+    summary, userId: currentUserId, userName,
+  });
   const [links, setLinks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -112,6 +119,7 @@ const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true,
         userId: currentUserId,
       });
       if (guess) setSuggested(prev => [...prev, target?.id]);
+      logLink(`linked ${target?.name}${guess ? ' (uses stock)' : ''}`);
       setQuery('');
       setPicking(false);
       await refresh();
@@ -191,6 +199,7 @@ const JobLinksPanel = ({ job, activeTenantId, currentUserId, canInteract = true,
     setBusyId(link?.id);
     try {
       await removeJobLink({ linkId: link?.id });
+      logLink(`unlinked ${link?.name}`);
       await refresh();
     } catch (err) {
       console.warn('[JobLinksPanel] remove failed:', err);
