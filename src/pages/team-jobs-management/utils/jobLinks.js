@@ -501,7 +501,10 @@ const moveStockForLink = async ({ link, tenantId, userId, sign }) => {
       tenant_id: tenantId,
       inventory_item_id: item?.id,
       qty_delta: applied,
-      reason: sign < 0 ? 'job' : 'job_reopened',
+      // inventory_movements.reason is constrained to received/consumed/adjusted/
+      // returned/transfer/initial — 'job'/'job_reopened' silently failed the
+      // check, so job stock moves never reached the ledger.
+      reason: sign < 0 ? 'consumed' : 'returned',
       notes: [
         sign < 0 ? 'Used on a job' : 'Returned when the job was reopened',
         link?.size ? `size ${link.size}` : null,
@@ -686,7 +689,7 @@ export const adjustConsumedQty = async ({ link, tenantId, userId, newQty }) => {
       tenant_id: tenantId,
       inventory_item_id: item?.id,
       qty_delta: applied,
-      reason: 'job_adjusted',
+      reason: 'adjusted',
       notes: [
         `Corrected from ${current} to ${next} used on a job`,
         link?.size ? `size ${link.size}` : null,

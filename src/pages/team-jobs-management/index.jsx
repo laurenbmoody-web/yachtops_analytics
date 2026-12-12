@@ -1862,6 +1862,17 @@ const TeamJobsManagement = () => {
           ? await consumeJobLinks({ job, tenantId: activeTenantId, userId })
           : await restoreJobLinks({ job, tenantId: activeTenantId, userId });
         reportStockMoves(moved, newStatus === 'completed');
+        // Record what came off (or went back on) the shelf in the job's history.
+        (Array.isArray(moved) ? moved : [])?.forEach(m => {
+          if (!m?.moved) return;
+          logActivity({
+            job, tenantId: activeTenantId, kind: 'stock', field: 'links',
+            summary: newStatus === 'completed'
+              ? `used ${m.moved} × ${m.name} from stock`
+              : `returned ${m.moved} × ${m.name} to stock`,
+            userId: currentUserId, userName: myDisplayName,
+          });
+        });
       } catch (err) {
         console.warn('[TeamJobs] Failed to move stock for this job:', err);
       }
