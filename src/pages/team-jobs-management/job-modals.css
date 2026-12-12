@@ -72,6 +72,20 @@
 }
 .jm-foot .spacer { margin-left: auto; }
 
+/* ── "Use stock?" completion confirm (sc-*) ─────────────────── */
+.sc-panel { max-width: 440px; }
+.sc-body { padding: 18px 24px 4px; }
+.sc-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sc-item {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 10px 12px; border: 1px solid #E5E7EB; border-radius: 10px; background: #F8FAFC;
+}
+.sc-qty {
+  font: 700 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #C65A1A;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.sc-name { font: 500 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; }
+
 /* ── labels ─────────────────────────────────────────────────── */
 .jm-label {
   display: block;

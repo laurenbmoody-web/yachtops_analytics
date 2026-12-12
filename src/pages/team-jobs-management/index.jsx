@@ -16,7 +16,7 @@ import { getCurrentUser } from '../../utils/authStorage';
 import { loadBoards, saveBoards, loadBoardsFromSupabase, saveBoardToSupabase, deleteBoardFromSupabase, loadBoardOrderFromSupabase, saveBoardOrderToSupabase } from './utils/boardStorage';
 import { loadCards, saveCards } from './utils/cardStorage';
 import { tickAllDutyTasks, clearAutoDutyTasks, rotationAssignmentIdOf } from './utils/dutyProgress';
-import { consumeJobLinks, restoreJobLinks } from './utils/jobLinks';
+import { consumeJobLinks, restoreJobLinks, loadJobLinks, INVENTORY, USES, isVariantItem } from './utils/jobLinks';
 
 
 import {
@@ -216,6 +216,9 @@ const TeamJobsManagement = () => {
   const [newBoardPrivate, setNewBoardPrivate] = useState(false);
   const [showDeptDropdown, setShowDeptDropdown] = useState(false);
   const [completingJobId, setCompletingJobId] = useState(null);
+  // When completing a job would take stock off the shelf, we ask first.
+  // { links: [{name, qty, size, unit}], proceed: () => void }
+  const [stockConfirm, setStockConfirm] = useState(null);
   const [teamMembers, setTeamMembers] = useState([]);
   // Track which completed job IDs should be hidden (refreshed away or day-rolled)
   const [hiddenCompletedIds, setHiddenCompletedIds] = useState(() => {
@@ -1774,6 +1777,28 @@ const TeamJobsManagement = () => {
     }
   };
 
+  // The stock-consuming links a completion would actually move: marked Uses,
+  // a real quantity, not already taken, and (for size-tracked kit) a size set.
+  const pendingUsesLinks = async (job) => {
+    if (!job || !activeTenantId) return [];
+    try {
+      const links = await loadJobLinks({ job, tenantId: activeTenantId });
+      return (links || [])
+        .filter(l => l?.kind === INVENTORY && l?.purpose === USES && l?.qty > 0
+          && !l?.consumedAt && (!isVariantItem(l?.item) || !!l?.size))
+        .map(l => ({ name: l?.name, qty: l?.qty, size: l?.size || null, unit: l?.item?.unit || null }));
+    } catch { return []; }
+  };
+
+  // Completing a job can take real stock off the shelf, so when it would,
+  // confirm first. Uncompleting (which returns stock) never needs a prompt.
+  const completeWithStockGuard = async (job, proceed) => {
+    if (!job || job?.status === 'completed') { proceed(); return; }
+    const links = await pendingUsesLinks(job);
+    if (links.length > 0) { setStockConfirm({ links, proceed }); return; }
+    proceed();
+  };
+
   const handleCompleteJob = async (jobId, e) => {
     if (e) e?.stopPropagation();
     if (completingJobId === jobId) return;
@@ -2605,7 +2630,7 @@ const TeamJobsManagement = () => {
           {/* Completion checkbox — only when canComplete */}
           {showCheckbox && (
             <button
-              onClick={(e) => handleCompleteJob(item?.id, e)}
+              onClick={(e) => { e?.stopPropagation(); completeWithStockGuard(item, () => handleCompleteJob(item?.id)); }}
               disabled={isCheckboxLoading}
               className="tj-check"
               title={isCompleted ? 'Mark as open' : 'Mark as complete'}
@@ -3963,7 +3988,10 @@ const TeamJobsManagement = () => {
             onClose={() => setSelectedCard(null)}
             onUpdate={handleCardUpdate}
             onDelete={handleCardDelete}
-            onComplete={handleCompleteTask}
+            onComplete={(cardId, completedBy) => {
+              const job = cards?.find(c => c?.id === cardId) || supabaseJobs?.find(c => c?.id === cardId) || selectedCard;
+              completeWithStockGuard(job, () => handleCompleteTask(cardId, completedBy));
+            }}
             onArchive={() => {}}
             onUnarchive={() => {}}
             currentUser={enhancedUser}
@@ -3982,6 +4010,44 @@ const TeamJobsManagement = () => {
             canFullEdit={_canEditDept}
             docked={detailDocked}
           />
+        )}
+
+        {/* Confirm before a completion takes real stock off the shelf */}
+        {stockConfirm && (
+          <ModalShell onClose={() => setStockConfirm(null)} panelClassName="jm-panel sc-panel">
+            <div className="jm-head">
+              <div>
+                <p className="jm-eyebrow">Jobs</p>
+                <h2 className="jm-title">Use stock?</h2>
+                <p className="jm-sub">Completing this job takes these off the shelf.</p>
+              </div>
+              <button onClick={() => setStockConfirm(null)} className="jm-x" title="Close">
+                <Icon name="X" size={18} />
+              </button>
+            </div>
+            <div className="sc-body">
+              <ul className="sc-list">
+                {stockConfirm.links.map((l, i) => (
+                  <li key={i} className="sc-item">
+                    <span className="sc-qty">{l.qty}{l.unit && l.unit !== 'each' ? ` ${l.unit}` : '×'}</span>
+                    <span className="sc-name">{l.name}{l.size ? ` · ${l.size}` : ''}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="jm-hint">This changes real stock. Reopening the job puts it back.</p>
+            </div>
+            <div className="jm-foot">
+              <button type="button" className="jm-btn ghost" onClick={() => setStockConfirm(null)}>Cancel</button>
+              <div className="spacer" />
+              <button
+                type="button"
+                className="jm-btn primary"
+                onClick={() => { const p = stockConfirm?.proceed; setStockConfirm(null); p?.(); }}
+              >
+                Complete &amp; use stock
+              </button>
+            </div>
+          </ModalShell>
         )}
 
         {/* Job Edit Modal */}
