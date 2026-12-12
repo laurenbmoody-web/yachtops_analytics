@@ -1763,12 +1763,14 @@ textarea.cd-descline::placeholder { color: #AEB4C2; }
 /* Department / Linked to / Labels / Notes: a row of buttons that each expand
    onto their own line when clicked. */
 .cd-fields { margin: 2px 0; }
-/* One row — the four buttons stay on a single line. */
-.cd-fieldbar { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; }
+/* One row — the buttons share the width evenly so they line up under the
+   full-width row box above instead of clustering to the left. */
+.cd-fieldbar { display: flex; flex-wrap: nowrap; gap: 8px; width: 100%; }
 .cd-fieldbtn {
-  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  white-space: nowrap; flex: 1 1 0; min-width: 0;
   height: 32px; padding: 0 10px; border: 1px solid #E5E7EB; border-radius: 9px;
-  background: #FFFFFF; cursor: pointer; flex: 0 1 auto; min-width: 0;
+  background: #FFFFFF; cursor: pointer;
   font: 600 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
   transition: background 0.12s, border-color 0.12s;
 }
