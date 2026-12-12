@@ -377,6 +377,9 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 }
 .tj-pill.rotation { background: #EEF2F7; border-color: #F3D9CB; color: #C65A1A; }
 .tj-pill.private { background: #F4F5FA; border-color: #E7E9F2; color: #5B5A78; }
+/* "Sent to [team]" — a job this dept issued out to another team (band model). */
+.tj-pill.sentto { background: #EEF2F7; border-color: #DCE3EC; color: #1C1B3A; }
+.tj-pill.sentto svg { color: #C65A1A; }
 /* Icon-only pill (rotation): a compact round badge, no label. */
 .tj-pill.icononly { gap: 0; padding: 3px; }
 
