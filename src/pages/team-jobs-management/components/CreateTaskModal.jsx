@@ -198,19 +198,14 @@ const CreateTaskModal = ({ boards, defaultBoardId, onClose, onCreate, selectedDe
   const handleSubmit = (e) => {
     e?.preventDefault();
     if (!formData?.title?.trim()) return;
-    // Band model (same as the Assign picker's team send): when you have a
-    // department and pick a different one, the job stays on YOUR board (its
-    // home department is yours) and also surfaces in the target team's "From
-    // other teams" band — so the sender keeps sight of it. A same-department
-    // create, or a COMMAND user with no department of their own, just creates
-    // the job in the chosen department. There is no acceptance step.
-    const isCrossDeptSend = myDepartmentId
-      && selectedTargetDeptId && selectedTargetDeptId !== myDepartmentId;
+    // The department is set by context (the board / dept you're adding to),
+    // not a picker. To give a job to another team, create it and use Assign to
+    // — that keeps it on your board and shows it in their "From other teams"
+    // band.
     onCreate({
       ...formData,
       dueDate: new Date(formData?.dueDate)?.toISOString(),
-      department_id: isCrossDeptSend ? myDepartmentId : (selectedTargetDeptId || myDepartmentId || null),
-      targetDepartmentId: isCrossDeptSend ? selectedTargetDeptId : null,
+      department_id: selectedTargetDeptId || myDepartmentId || null,
       status: 'pending',
     });
   };
@@ -270,46 +265,15 @@ const CreateTaskModal = ({ boards, defaultBoardId, onClose, onCreate, selectedDe
           />
         </div>
 
-        {/* Department */}
+        {/* Department — set by where you're adding the job, not a picker. To
+            give a job to another team, create it and use Assign to (it stays
+            on your board and shows in their "From other teams" band). */}
         <div className="jm-section">
-          <label className="jm-label" htmlFor="ctm-dept">
-            Department<span className="req">required</span>
-          </label>
-          {canSelectDept ? (
-            loadingDepts ? (
-              <div className="jm-readonly muted">Loading departments…</div>
-            ) : (
-              <select
-                id="ctm-dept"
-                className="jm-select"
-                value={selectedTargetDeptId || ''}
-                onChange={(e) => setSelectedTargetDeptId(e?.target?.value)}
-              >
-                <option value="">Select department…</option>
-                {deptOptions?.map(o => (
-                  <option key={o?.value} value={o?.value}>{o?.label}</option>
-                ))}
-              </select>
-            )
-          ) : (
-            <div className="jm-readonly">
-              <span>{loadingDepts ? 'Loading…' : getDeptName(myDepartmentId)}</span>
-              <span className="note">locked to your department</span>
-            </div>
-          )}
-        </div>
-
-        {/* A cross-dept pick uses the band model: it goes to the other team's
-            list and also stays on yours. No acceptance step. */}
-        {canSelectDept && isCrossDeptSelected && (
-          <div className="jm-section">
-            <p className="jm-hint">
-              {myDepartmentId
-                ? <>This job will be sent to the <strong>{getDeptName(selectedTargetDeptId)}</strong> team and also stay on your board.</>
-                : <>This job will be created on the <strong>{getDeptName(selectedTargetDeptId)}</strong> board.</>}
-            </p>
+          <label className="jm-label">Department</label>
+          <div className="jm-readonly">
+            <span>{loadingDepts ? 'Loading…' : (getDeptName(selectedTargetDeptId || myDepartmentId) || 'No department')}</span>
           </div>
-        )}
+        </div>
 
         {/* Board */}
         <div className="jm-section">
@@ -329,18 +293,13 @@ const CreateTaskModal = ({ boards, defaultBoardId, onClose, onCreate, selectedDe
           </select>
         </div>
 
-        {/* Assign to — cross-dept locks to the receiving chief */}
+        {/* Assign to */}
         {showAssignTo && (
           <div className="jm-section">
             <label className="jm-label">
               Assign to<span className="opt">optional</span>
             </label>
-            {isCrossDeptSelected ? (
-              <div className="jm-readonly">
-                <span>Department chief</span>
-                <span className="note">goes to all chiefs in {getDeptName(selectedTargetDeptId)}</span>
-              </div>
-            ) : loadingAssignees ? (
+            {loadingAssignees ? (
               <div className="jm-readonly muted">Loading crew members…</div>
             ) : assigneesEmpty ? (
               <div className="jm-readonly muted">No eligible crew in this department</div>

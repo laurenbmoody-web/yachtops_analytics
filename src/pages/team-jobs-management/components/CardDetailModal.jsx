@@ -76,7 +76,7 @@ const CardDetailModal = ({
   // one drops it onto its own line with its detail. Closed by default (their
   // values also live in Job metadata), with a count on the button so nothing
   // is hidden.
-  const [openFields, setOpenFields] = useState({ department: false, linked: false, labels: false, notes: false });
+  const [openFields, setOpenFields] = useState({ photos: false, linked: false, labels: false, notes: false });
   const toggleField = (k) => setOpenFields(s => ({ ...s, [k]: !s?.[k] }));
   // A job that already has links should show them the moment it opens, not hide
   // them behind the collapsed "Linked to" button — load the count and, when
@@ -824,57 +824,6 @@ const CardDetailModal = ({
               />
             </div>
 
-            {/* Photos — collapsible like Steps. Thumbnails + an add tile that
-                opens the camera on a phone, the file picker on desktop. */}
-            <button
-              type="button"
-              className={`cd-row${openQuick === 'photos' ? ' open' : ''}${photos.length ? ' set' : ''}`}
-              onClick={() => setOpenQuick(openQuick === 'photos' ? null : 'photos')}
-            >
-              <span className="cd-rowico"><Icon name="Image" size={15} /></span>
-              <span className="cd-rowlabel">
-                {photos.length ? `Photos · ${photos.length}` : 'Photos'}
-              </span>
-              <Icon name="ChevronDown" size={15} className="cd-rowchev" />
-            </button>
-            {openQuick === 'photos' && (
-              <div className="cd-rowpanel">
-                <div className="cd-photos">
-                  {photos.map((p) => (
-                    <div className="cd-photo" key={p}>
-                      <button
-                        type="button" className="cd-photo-thumb"
-                        onClick={() => { const u = photoUrls.get(p); if (u) setLightbox(u); }}
-                      >
-                        {photoUrls.get(p)
-                          ? <img src={photoUrls.get(p)} alt="Job photo" />
-                          : <span className="cd-photo-ph"><Icon name="Image" size={16} /></span>}
-                      </button>
-                      {canInteract && (
-                        <button type="button" className="cd-photo-x" title="Remove photo"
-                          onClick={() => removePhoto(p)}>
-                          <Icon name="X" size={12} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                  {canInteract && (
-                    <label className={`cd-photo-add${photoBusy ? ' busy' : ''}`}>
-                      <Icon name={photoBusy ? 'Loader' : 'Camera'} size={19} className={photoBusy ? 'animate-spin' : ''} />
-                      <span>{photoBusy ? 'Adding…' : 'Add'}</span>
-                      <input
-                        type="file" accept="image/*" capture="environment" multiple hidden
-                        disabled={photoBusy} onChange={onPickPhotos}
-                      />
-                    </label>
-                  )}
-                  {photos.length === 0 && !canInteract && (
-                    <p className="cd-photo-empty">No photos.</p>
-                  )}
-                </div>
-              </div>
-            )}
-
             {/* Due date */}
             <button
               type="button"
@@ -1154,28 +1103,6 @@ const CardDetailModal = ({
               />
             </div>
 
-            {photos.length > 0 && (
-              <>
-                <p className="jm-secthead"><Icon name="Image" size={14} />Photos</p>
-                <div className="jm-section">
-                  <div className="cd-photos">
-                    {photos.map((p) => (
-                      <div className="cd-photo" key={p}>
-                        <button
-                          type="button" className="cd-photo-thumb"
-                          onClick={() => { const u = photoUrls.get(p); if (u) setLightbox(u); }}
-                        >
-                          {photoUrls.get(p)
-                            ? <img src={photoUrls.get(p)} alt="Job photo" />
-                            : <span className="cd-photo-ph"><Icon name="Image" size={16} /></span>}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-
             <p className="jm-secthead"><Icon name="Calendar" size={14} />Due date</p>
             <div className="jm-section">
               <p className="cd-text">
@@ -1257,9 +1184,10 @@ const CardDetailModal = ({
           return (
             <div className="cd-fields">
               <div className="cd-fieldbar">
-                {!openFields.department && (
-                  <button type="button" className="cd-fieldbtn" onClick={() => toggleField('department')}>
-                    <Icon name="Building2" size={12} />Department
+                {!openFields.photos && (
+                  <button type="button" className="cd-fieldbtn" onClick={() => toggleField('photos')}>
+                    <Icon name="Image" size={12} />Photos
+                    {photos.length > 0 && <span className="cd-fieldcount">{photos.length}</span>}
                   </button>
                 )}
                 {!openFields.linked && (
@@ -1281,28 +1209,49 @@ const CardDetailModal = ({
                 )}
               </div>
 
-              {/* Department — change from a clean dropdown, never chips */}
-              {openFields.department && (
+
+              {/* Photos */}
+              {openFields.photos && (
                 <div className="cd-fieldopen">
                   <div className="cd-fieldlead">
-                    <Icon name="Building2" size={13} className="cd-fieldleadico" />
-                    {canEditDept ? (
-                      <select
-                        className="cd-fieldselect"
-                        value={card?.department_id || card?.department || ''}
-                        onChange={(e) => onUpdate(card?.id, { department: e?.target?.value })}
-                      >
-                        {!deptName && <option value="">Set department…</option>}
-                        {(departments || []).filter(d => d?.id && d?.name).map(d => (
-                          <option key={d.id} value={d.id}>{d.name}</option>
-                        ))}
-                      </select>
-                    ) : (
-                      <span className="cd-fieldval">{deptName || 'No department'}</span>
-                    )}
-                    <button type="button" className="cd-fieldx" title="Close" onClick={() => toggleField('department')}>
+                    <Icon name="Image" size={13} className="cd-fieldleadico" />
+                    <span className="cd-fieldlabel">Photos</span>
+                    <button type="button" className="cd-fieldx" title="Close" onClick={() => toggleField('photos')}>
                       <Icon name="X" size={14} />
                     </button>
+                  </div>
+                  <div className="cd-photos" style={{ marginTop: 10 }}>
+                    {photos.map((p) => (
+                      <div className="cd-photo" key={p}>
+                        <button
+                          type="button" className="cd-photo-thumb"
+                          onClick={() => { const u = photoUrls.get(p); if (u) setLightbox(u); }}
+                        >
+                          {photoUrls.get(p)
+                            ? <img src={photoUrls.get(p)} alt="Job photo" />
+                            : <span className="cd-photo-ph"><Icon name="Image" size={16} /></span>}
+                        </button>
+                        {canInteract && (
+                          <button type="button" className="cd-photo-x" title="Remove photo"
+                            onClick={() => removePhoto(p)}>
+                            <Icon name="X" size={12} />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    {canInteract && (
+                      <label className={`cd-photo-add${photoBusy ? ' busy' : ''}`}>
+                        <Icon name={photoBusy ? 'Loader' : 'Camera'} size={19} className={photoBusy ? 'animate-spin' : ''} />
+                        <span>{photoBusy ? 'Adding…' : 'Add'}</span>
+                        <input
+                          type="file" accept="image/*" capture="environment" multiple hidden
+                          disabled={photoBusy} onChange={onPickPhotos}
+                        />
+                      </label>
+                    )}
+                    {photos.length === 0 && !canInteract && (
+                      <p className="cd-photo-empty">No photos.</p>
+                    )}
                   </div>
                 </div>
               )}
