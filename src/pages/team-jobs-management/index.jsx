@@ -14,7 +14,7 @@ import { useTenant } from '../../contexts/TenantContext';
 import { getCurrentUser } from '../../utils/authStorage';
 
 import { loadBoards, saveBoards, loadBoardsFromSupabase, saveBoardToSupabase, deleteBoardFromSupabase, loadBoardOrderFromSupabase, saveBoardOrderToSupabase } from './utils/boardStorage';
-import { loadCards, saveCards, acceptHandoffJob, rejectHandoffJob, returnHandoffJob } from './utils/cardStorage';
+import { loadCards, saveCards } from './utils/cardStorage';
 import { tickAllDutyTasks, clearAutoDutyTasks, rotationAssignmentIdOf } from './utils/dutyProgress';
 import { consumeJobLinks, restoreJobLinks } from './utils/jobLinks';
 
@@ -44,11 +44,9 @@ import CardDetailModal from './components/CardDetailModal';
 import JobQuickActions from './components/JobQuickActions';
 
 import CreateTaskModal from './components/CreateTaskModal';
-import SelfReportedJobModal from './components/SelfReportedJobModal';
-import ReviewQueuePanel from './components/ReviewQueuePanel';
 
 import { hasCommandAccess, hasChiefAccess } from '../../utils/authStorage';
-import { notifyJobAssigned, notifySenderDeclined, notifySenderAccepted } from './utils/jobNotify';
+import { notifyJobAssigned, notifySenderAccepted } from './utils/jobNotify';
 
 import { normalizeTier, isCommand, isChief, isHod, isCrew, isViewOnly, isOwnDepartmentView as calcIsOwnDeptView, canEditDepartment, canAddJob, canCompleteJob, canComment, canCreateBoard, canDeleteBoard, canRenameBoard, jobModalMode as calcJobModalMode, isPrivateJobOwner, isPrivateBoardOwner, getUserCapabilities } from './utils/tierPermissions';
 import { showToast } from '../../utils/toast';
@@ -208,7 +206,6 @@ const TeamJobsManagement = () => {
   const [showArchiveModal, setShowArchiveModal] = useState(false);
   const [showCreateDutySet, setShowCreateDutySet] = useState(false);
   const [showCreateDutySetBoardId, setShowCreateDutySetBoardId] = useState(null);
-  const [showReviewQueue, setShowReviewQueue] = useState(false);
   const [editingBoardId, setEditingBoardId] = useState(null);
   const [editingBoardName, setEditingBoardName] = useState('');
   const [newBoardName, setNewBoardName] = useState('');
@@ -219,9 +216,7 @@ const TeamJobsManagement = () => {
   const [newBoardPrivate, setNewBoardPrivate] = useState(false);
   const [showDeptDropdown, setShowDeptDropdown] = useState(false);
   const [completingJobId, setCompletingJobId] = useState(null);
-  const [showSelfReportedModal, setShowSelfReportedModal] = useState(false);
   const [teamMembers, setTeamMembers] = useState([]);
-  const [acceptanceJob, setAcceptanceJob] = useState(null);
   // Track which completed job IDs should be hidden (refreshed away or day-rolled)
   const [hiddenCompletedIds, setHiddenCompletedIds] = useState(() => {
     try {
@@ -789,8 +784,6 @@ const TeamJobsManagement = () => {
   const _canComment = !tierLoading && canComment(effectiveTier, _effectiveDeptId, userDepartmentId);
   const _canEditDept = !tierLoading && canEditDepartment(effectiveTier, _effectiveDeptId, userDepartmentId);
 
-  // Pending acceptance visibility
-  const _canSeePending = !tierLoading && !!effectiveTier;
 
   // Archive visibility: COMMAND and CHIEF only
   const canShowArchive = !tierLoading && !!effectiveTier;
@@ -2184,17 +2177,6 @@ const TeamJobsManagement = () => {
     return item?.department_id === filterDeptId;
   });
 
-  const pendingReviewCount = mergedCards?.filter(c => {
-    if (c?.status !== 'pending_acceptance' && c?.status !== 'pending_review') return false;
-    // COMMAND sees all departments
-    if (isCommand(effectiveTier)) return true;
-    // CHIEF sees only their own department
-    if (isChief(effectiveTier)) {
-      if (!userDepartmentId) return true;
-      return c?.department_id === userDepartmentId || c?.department === userDepartmentId;
-    }
-    return false;
-  })?.length || 0;
 
   const today = new Date()?.toISOString()?.split('T')?.[0];
 // replace with local date to avoid timezone mismatch where rotation jobs for "today" are excluded
@@ -2936,60 +2918,6 @@ const TeamJobsManagement = () => {
     );
   };
 
-  // Handle Accept with Edit — opens JobEditModal in acceptance mode
-  const handleAcceptWithEdit = (card) => {
-    setAcceptanceJob(card);
-    setShowReviewQueue(false);
-  };
-
-  // The panel hands back a job id (plus a reason/comment), not a new card list.
-  // Handoffs are held on the local card (team_jobs has no handoff columns).
-  const handleHandoffDecision = (decide, cardId, text = '') => {
-    const userName = enhancedUser?.fullName || enhancedUser?.name || 'Unknown User';
-    const updatedCards = decide(cards, cardId, currentUserId, userName, text);
-    if (!Array.isArray(updatedCards)) return;
-    setCards(updatedCards);
-    saveCards(updatedCards);
-  };
-
-  // Handle Reject pending job — update status and notify sender
-  const handleRejectPending = (cardId, rejectionNotes) => {
-    // The queue lists server jobs as well as local ones, so look in both:
-    // a job someone else created only exists in supabaseJobs here.
-    const card = mergedCards?.find(c => c?.id === cardId);
-    const updatedCards = cards?.map(c =>
-      c?.id === cardId
-        ? { ...c, status: 'rejected', rejectionNotes, rejectedAt: new Date()?.toISOString(), rejectedBy: currentUserId }
-        : c
-    );
-    setCards(updatedCards);
-    saveCards(updatedCards);
-    setSupabaseJobs(prev => prev?.map(j => (j?.id === cardId ? { ...j, status: 'rejected' } : j)));
-
-    // Notify sender
-    const senderId = card?.created_by || card?.createdBy;
-    if (senderId) {
-      const rejectorDept = currentTenantMember?.department?.name || enhancedUser?.department || 'your department';
-      notifySenderDeclined({
-        senderId,
-        jobTitle: card?.title || 'Job',
-        jobId: card?.supabase_id || cardId,
-        byDept: rejectorDept,
-        reason: rejectionNotes,
-      });
-    }
-
-    // Persist rejection to Supabase if possible
-    const supabaseId = card?.supabase_id || (card?.id?.includes('-') && !card?.id?.startsWith('card-') ? card?.id : null);
-    if (supabaseId && activeTenantId) {
-      updateJobRow(supabaseId, activeTenantId, {
-        status: 'rejected',
-        updated_at: new Date()?.toISOString(),
-      }, 'Rejecting a job')?.then(({ error }) => {
-        if (error) console.warn('[TeamJobs] Failed to persist rejection:', error);
-      });
-    }
-  };
 
   // ── Page meta strip figures (scoped to what the page is showing) ──
   const pageMeta = (() => {
@@ -3125,19 +3053,6 @@ const TeamJobsManagement = () => {
             )}
           </div>
           <div className="tj-actions">
-            {/* Pending Acceptance — visible to COMMAND and CHIEF only */}
-            {_canSeePending && (
-              <button
-                onClick={() => setShowReviewQueue(true)}
-                className="tj-btn accent"
-                title="Jobs waiting on your acceptance"
-              >
-                <Icon name="Inbox" size={15} />
-                <span>Pending</span>
-                <span className="tj-btn-count">{pendingReviewCount}</span>
-              </button>
-            )}
-
             {/* Archive — COMMAND and CHIEF only */}
             {canShowArchive && (
               <button
@@ -3988,38 +3903,6 @@ const TeamJobsManagement = () => {
           />
         )}
 
-        {/* Comprehensive Job Modal */}
-        {/* Self Reported Job Modal */}
-        {showSelfReportedModal && (
-          <SelfReportedJobModal
-            onClose={() => setShowSelfReportedModal(false)}
-            onSubmit={handleCreateTask}
-            onSuccess={handleCreateTask}
-            currentUser={enhancedUser}
-            activeTenantId={activeTenantId}
-          />
-        )}
-
-        {/* Review Queue Panel */}
-        {showReviewQueue && (
-          <ReviewQueuePanel
-            cards={mergedCards}
-            onClose={() => setShowReviewQueue(false)}
-            onUpdate={(updatedCards) => { setCards(updatedCards); saveCards(updatedCards); }}
-            onAccept={(updatedCards) => { setCards(updatedCards); saveCards(updatedCards); }}
-            onReject={handleRejectPending}
-            onEdit={(job) => setEditingJob(job)}
-            onConvertToPlanned={(job) => handleCreateTask(job)}
-            onAcceptHandoff={(cardId) => handleHandoffDecision(acceptHandoffJob, cardId)}
-            onRejectHandoff={(cardId, reason) => handleHandoffDecision(rejectHandoffJob, cardId, reason)}
-            onReturnHandoff={(cardId, comment) => handleHandoffDecision(returnHandoffJob, cardId, comment)}
-            onAcceptWithEdit={handleAcceptWithEdit}
-            currentUser={enhancedUser}
-            currentTenantMember={currentTenantMember}
-            selectedDepartmentId={departmentFilter?.id !== 'ALL' ? departmentFilter?.id : null}
-          />
-        )}
-
         {/* Photo lightbox — opened from a card thumbnail, pages through that
             job's photos. */}
         {lightbox && createPortal(
@@ -4113,48 +3996,6 @@ const TeamJobsManagement = () => {
                   byDept: acceptorDept,
                 });
               }
-              fetchJobsFromSupabase(departmentFilter);
-            }}
-            currentUser={enhancedUser}
-            currentUserTier={effectiveTier}
-            activeTenantId={activeTenantId}
-          />
-        )}
-
-        {/* Acceptance Mode Job Edit Modal */}
-        {acceptanceJob && (
-          <JobEditModal
-            job={acceptanceJob}
-            acceptanceMode={true}
-            boards={boards}
-            departments={departments}
-            currentUser={enhancedUser}
-            currentUserTier={effectiveTier}
-            activeTenantId={activeTenantId}
-            onClose={() => setAcceptanceJob(null)}
-            onAccepted={(acceptedJob) => {
-              const updatedCards = cards?.map(c => c?.id === acceptedJob?.id ? acceptedJob : c);
-              setCards(updatedCards);
-              saveCards(updatedCards);
-              setAcceptanceJob(null);
-              // Notify sender of acceptance
-              const senderId = acceptanceJob?.created_by || acceptanceJob?.createdBy;
-              if (senderId) {
-                const acceptorDept = currentTenantMember?.department?.name || enhancedUser?.department || 'your department';
-                notifySenderAccepted({
-                  senderId,
-                  jobTitle: acceptedJob?.title || 'Job',
-                  jobId: acceptedJob?.supabase_id || acceptedJob?.id,
-                  byDept: acceptorDept,
-                });
-              }
-              fetchJobsFromSupabase(departmentFilter);
-            }}
-            onSaved={(updatedJob) => {
-              const updatedCards = cards?.map(c => c?.id === updatedJob?.id ? updatedJob : c);
-              setCards(updatedCards);
-              saveCards(updatedCards);
-              setAcceptanceJob(null);
               fetchJobsFromSupabase(departmentFilter);
             }}
             currentUser={enhancedUser}

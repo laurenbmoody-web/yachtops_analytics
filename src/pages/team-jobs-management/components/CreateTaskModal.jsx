@@ -198,16 +198,16 @@ const CreateTaskModal = ({ boards, defaultBoardId, onClose, onCreate, selectedDe
   const handleSubmit = (e) => {
     e?.preventDefault();
     if (!formData?.title?.trim()) return;
-    // Determine if this is a cross-department send
-    const isCrossDeptSend = canSelectDept &&
-      selectedTargetDeptId && selectedTargetDeptId !== myDepartmentId;
     onCreate({
       ...formData,
       dueDate: new Date(formData?.dueDate)?.toISOString(),
-      targetDepartmentId: selectedTargetDeptId,
-      isCrossDeptSend,
-      // If cross-dept send, mark as pending_acceptance for the target dept chief
-      status: isCrossDeptSend ? 'pending_acceptance' : 'pending',
+      // The chosen department owns the job; it is created open on that
+      // department's board. There is no acceptance step any more — sending a
+      // job to another team as a reference is the Assign picker's job, not
+      // this one. (A pending_acceptance status here was never fetched, so the
+      // job vanished.)
+      department_id: selectedTargetDeptId || myDepartmentId || null,
+      status: 'pending',
     });
   };
 
@@ -295,16 +295,13 @@ const CreateTaskModal = ({ boards, defaultBoardId, onClose, onCreate, selectedDe
           )}
         </div>
 
-        {/* Cross-department warning */}
+        {/* Creating for another department drops the job straight onto their
+            board now — there is no acceptance step. */}
         {canSelectDept && isCrossDeptSelected && (
           <div className="jm-section">
-            <div className="jm-notice warn">
-              <Icon name="AlertTriangle" size={15} />
-              <span>
-                This job will be sent to the <strong>{getDeptName(selectedTargetDeptId)}</strong> chief
-                for acceptance before it lands on their board.
-              </span>
-            </div>
+            <p className="jm-hint">
+              This job will be created on the <strong>{getDeptName(selectedTargetDeptId)}</strong> board.
+            </p>
           </div>
         )}
 
