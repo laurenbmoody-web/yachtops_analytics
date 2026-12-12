@@ -198,15 +198,19 @@ const CreateTaskModal = ({ boards, defaultBoardId, onClose, onCreate, selectedDe
   const handleSubmit = (e) => {
     e?.preventDefault();
     if (!formData?.title?.trim()) return;
+    // Band model (same as the Assign picker's team send): when you have a
+    // department and pick a different one, the job stays on YOUR board (its
+    // home department is yours) and also surfaces in the target team's "From
+    // other teams" band — so the sender keeps sight of it. A same-department
+    // create, or a COMMAND user with no department of their own, just creates
+    // the job in the chosen department. There is no acceptance step.
+    const isCrossDeptSend = myDepartmentId
+      && selectedTargetDeptId && selectedTargetDeptId !== myDepartmentId;
     onCreate({
       ...formData,
       dueDate: new Date(formData?.dueDate)?.toISOString(),
-      // The chosen department owns the job; it is created open on that
-      // department's board. There is no acceptance step any more — sending a
-      // job to another team as a reference is the Assign picker's job, not
-      // this one. (A pending_acceptance status here was never fetched, so the
-      // job vanished.)
-      department_id: selectedTargetDeptId || myDepartmentId || null,
+      department_id: isCrossDeptSend ? myDepartmentId : (selectedTargetDeptId || myDepartmentId || null),
+      targetDepartmentId: isCrossDeptSend ? selectedTargetDeptId : null,
       status: 'pending',
     });
   };
@@ -295,12 +299,14 @@ const CreateTaskModal = ({ boards, defaultBoardId, onClose, onCreate, selectedDe
           )}
         </div>
 
-        {/* Creating for another department drops the job straight onto their
-            board now — there is no acceptance step. */}
+        {/* A cross-dept pick uses the band model: it goes to the other team's
+            list and also stays on yours. No acceptance step. */}
         {canSelectDept && isCrossDeptSelected && (
           <div className="jm-section">
             <p className="jm-hint">
-              This job will be created on the <strong>{getDeptName(selectedTargetDeptId)}</strong> board.
+              {myDepartmentId
+                ? <>This job will be sent to the <strong>{getDeptName(selectedTargetDeptId)}</strong> team and also stay on your board.</>
+                : <>This job will be created on the <strong>{getDeptName(selectedTargetDeptId)}</strong> board.</>}
             </p>
           </div>
         )}

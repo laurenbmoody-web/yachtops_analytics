@@ -1572,6 +1572,10 @@ const TeamJobsManagement = () => {
     const assignedTo = taskData?.assigned_to || taskData?.assignees?.[0] || null;
     // Determine status
     const jobStatus = taskData?.status || 'active';
+    // The team this job is sent to (band model). `targetDepartmentId` is the
+    // current field; `pendingForDepartment` is the legacy name.
+    const rawTarget = taskData?.targetDepartmentId ?? taskData?.pendingForDepartment ?? null;
+    const crossDeptTarget = rawTarget && isValidUUID(rawTarget) ? rawTarget : null;
 
     // If the job already has a supabase_id, it was saved directly to Supabase
     // (e.g. from ComprehensiveJobModal). Just add to local state and refresh.
@@ -1606,6 +1610,8 @@ const TeamJobsManagement = () => {
       status: jobStatus,
       department: departmentId,
       department_id: departmentId,
+      target_department_id: crossDeptTarget,
+      source_department_id: crossDeptTarget ? departmentId : null,
       assigned_to: assignedTo,
       notes: taskData?.notes || [],
       attachments: taskData?.attachments || [],
@@ -1637,13 +1643,12 @@ const TeamJobsManagement = () => {
           priority: taskData?.priority || null,
           is_private: taskData?.isPrivate || taskData?.private || false,
           assigned_to: assignedTo && isValidUUID(assignedTo) ? assignedTo : null,
-          // The cross-department columns are target_department_id and
-          // source_department_id. This named them pending_for_department and
-          // source_department, which are not columns — and PostgREST rejects
-          // the whole insert when it is handed a column it does not know, so
-          // every job created here failed and lived on only in localStorage.
-          target_department_id: taskData?.pendingForDepartment && isValidUUID(taskData?.pendingForDepartment) ? taskData?.pendingForDepartment : null,
-          source_department_id: taskData?.sourceDepartment && isValidUUID(taskData?.sourceDepartment) ? taskData?.sourceDepartment : null,
+          // Cross-department (band model): target_department_id is the team the
+          // job was sent to; source_department_id is the sender's own dept (=
+          // the job's department_id), so the sender keeps it on their board
+          // while it also shows in the target team's "From other teams" band.
+          target_department_id: crossDeptTarget,
+          source_department_id: crossDeptTarget ? (departmentId && isValidUUID(departmentId) ? departmentId : null) : null,
           metadata: taskData?.metadata || [],
         };
         if (boardId && isValidUUID(boardId)) insertPayload.board_id = boardId;
@@ -2572,6 +2577,12 @@ const TeamJobsManagement = () => {
     const due = jobDueDate(item);
     const isOverdue = !isCompleted && !!due && due < todayLocal;
     const priorityClass = ['high', 'medium', 'low']?.includes(item?.priority) ? item?.priority : 'none';
+    // This job was issued to another team: show it on the sender's own card so
+    // they can see it's been sent out. Hidden in the recipient's band, where
+    // the target is the column being viewed (it's already grouped "Sent by …").
+    const sentToName = (item?.target_department_id && item?.target_department_id !== selectedDeptId)
+      ? (departments?.find(d => d?.id === item?.target_department_id)?.name || null)
+      : null;
 
     return (
       <div
@@ -2609,8 +2620,14 @@ const TeamJobsManagement = () => {
           <div className="tj-card-main">
             <p className="tj-card-title">{isDutySet ? item?.name : item?.title}</p>
 
-            {(due || item?.source === 'rotation' || item?.is_private || isRepeating(item?.recurrence)) && (
+            {(due || item?.source === 'rotation' || item?.is_private || isRepeating(item?.recurrence) || sentToName) && (
               <div className="tj-card-meta">
+                {sentToName && (
+                  <span className="tj-pill sentto" title={`Sent to ${sentToName}`}>
+                    <Icon name="Send" size={9} />
+                    {sentToName}
+                  </span>
+                )}
                 {due && (
                   <span className={`due${isOverdue ? ' overdue' : ''}`}>
                     <Icon name={isOverdue ? 'AlertTriangle' : 'Calendar'} size={11} />
