@@ -16,3 +16,22 @@ jobs:
         with:
           node-version: '22'
       - run: node --test src/pages/crew-rota/*.test.mjs src/lib/offline/*.test.mjs
+
+  # Who can read and write what, checked against the real migration files on a
+  # throwaway Postgres. Never touches the live project.
+  access-rules:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql -h localhost -U postgres -f supabase/tests/department_guides_access.sql
+        env:
+          PGPASSWORD: postgres
