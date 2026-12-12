@@ -325,7 +325,7 @@ const Header = () => {
     { label: 'Calendar', path: '/ops-vessel-calendar', icon: 'Calendar' },
     { label: 'Accounts', path: '/accounts', icon: 'DollarSign' },
     { label: 'Activity', path: '/activity', icon: 'Activity' },
-    { label: 'Vessel Documents', path: '/vessel-documents', icon: 'FolderArchive' },
+    { label: 'Documents', path: '/vessel-documents', icon: 'FolderArchive' },
     { label: 'Settings', path: '/settings/vessel', icon: 'Settings' },
   ];
 
@@ -921,6 +921,9 @@ const Header = () => {
                         items: [
                           { show: true, icon: 'User', label: 'My Profile', path: '/my-profile', onClick: () => handleNavigation(`/profile/${session?.user?.id}`, 'My Profile') },
                           { show: isCommandRole || isChiefRole || isHODRole, icon: 'Wallet', label: 'My money', path: '/accounts/my', onClick: () => handleNavigation('/accounts/my', 'My money') },
+                          // HODs and crew: their own documents and department guides.
+                          // Command/Chief have the same page under Administration.
+                          { show: !unberthed && !isCommandRole && !isChiefRole, icon: 'FolderArchive', label: 'Documents', path: '/vessel-documents', onClick: () => handleNavigation('/vessel-documents', 'Documents') },
                           { show: true, icon: 'Settings', label: 'Settings', path: '/settings', onClick: () => handleNavigation('/settings', 'Settings') },
                         ],
                       },
@@ -935,7 +938,7 @@ const Header = () => {
                           // Gated on ownerReporting so an owner/viewer seat still gets
                           // in (/accounts redirects them straight to the report).
                           { show: ownerReporting, icon: 'Wallet', label: 'Accounts', path: '/accounts', onClick: () => handleNavigation('/accounts', 'Accounts') },
-                          { show: isCommandRole || isChiefRole, icon: 'FolderArchive', label: 'Vessel Documents', path: '/vessel-documents', onClick: () => handleNavigation('/vessel-documents', 'Vessel Documents') },
+                          { show: isCommandRole || isChiefRole, icon: 'FolderArchive', label: 'Documents', path: '/vessel-documents', onClick: () => handleNavigation('/vessel-documents', 'Documents') },
                         ],
                       },
                       {

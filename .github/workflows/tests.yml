@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test src/pages/crew-rota/*.test.mjs src/lib/offline/*.test.mjs
+      - run: node --test src/pages/crew-rota/*.test.mjs src/lib/offline/*.test.mjs src/pages/vessel-documents/guides/*.test.mjs
 
   # Who can read and write what, checked against the real migration files on a
   # throwaway Postgres. Never touches the live project.

@@ -1,10 +1,13 @@
-// Vessel Documents — the ship's master documents vault. A file/folder tree for
-// statutory & class certificates, insurance, manuals & plans, and anything else
-// the vessel needs to keep. Command/Chief only. Files carry an optional expiry
-// date so certificate renewals surface with a RAG status pill.
+// Documents — three parent folders, each showing only what you may open:
+//   Vessel       the ship's papers vault (a file/folder tree). Command/Chief.
+//   Crew         crew documents, signed hours of rest, contract templates for
+//                Command/Chief; everyone else sees just their own documents.
+//   Departments  handbooks, SOPs and quick guides, by department (see guides/).
+// The parents are a display layer (virt: ids): nothing in the vault was moved.
+// Files carry an optional expiry date so renewals surface with a RAG pill.
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import Header from '../../components/navigation/Header';
 import Icon from '../../components/AppIcon';
 import '../../styles/editorial.css';
@@ -18,6 +21,14 @@ import {
 } from './vesselDocuments';
 import { DOCUMENT_TYPES, DOC_CATEGORIES } from '../crew-profile/documentTypes';
 import { persistCrewDocument } from '../crew-profile/utils/crewDocuments';
+import {
+  VIRT_VESSEL, VIRT_PEOPLE, VIRT_DEPTS, ALL_CREW, canEditGuides, canOpenFolder, deptFolderId, deptOfFolder,
+  departmentsLanding, departmentsToShow, guidesInFolder, isDeptFolder, ownDocsFolder,
+} from './guides/guideModel';
+import { fetchAccess, fetchDepartments, fetchGuides, fetchStaffedDepartmentIds } from './guides/guides';
+import GuideList from './guides/GuideList';
+import GuideReader from './guides/GuideReader';
+import GuideEditor from './guides/GuideEditor';
 import './vessel-documents.css';
 
 // Editorial RAG colours for expiry pills (mirrors the crew-doc thresholds).
@@ -46,7 +57,16 @@ export default function VesselDocuments() {
   // personal_documents / crew-documents storage RLS).
   const isCommand = String(currentTenantMember?.permission_tier || '').toUpperCase() === 'COMMAND';
 
-  const [cwd, setCwd] = useState(null);          // current folder id (null = root)
+  const [params] = useSearchParams();
+  // ?open=vessel|crew|departments|<folder id> and ?guide=<id> link straight in.
+  const [wanted, setWanted] = useState({ open: params.get('open'), guide: params.get('guide') });
+  const [access, setAccess] = useState(null);    // who is looking: tier + department
+  const [accessError, setAccessError] = useState(false);
+  const [guideData, setGuideData] = useState({ guides: [], departments: [], staffedIds: [] });
+  const [reading, setReading] = useState(null);  // guide open in the reader
+  const [editing, setEditing] = useState(null);  // { guide } | { guide: null } = new
+
+  const [cwd, setCwd] = useState(null);          // current folder id (null = the three parents)
   const [items, setItems] = useState([]);
   const [shelf, setShelf] = useState(null);      // root landing: folder cards + linked + root files
   const [crumbs, setCrumbs] = useState([]);      // [{id, name}] root→here
@@ -67,46 +87,121 @@ export default function VesselDocuments() {
 
   const flash = (msg) => { setToast(msg); setTimeout(() => setToast(''), 2800); };
 
+  const loadAccess = useCallback(async () => {
+    if (!activeTenantId || !userId) return;
+    setAccessError(false);
+    try { setAccess(await fetchAccess({ tenantId: activeTenantId, userId })); } catch (e) {
+      console.error('[documents] access lookup failed', e);
+      setAccessError(true); setLoading(false);
+    }
+  }, [activeTenantId, userId]);
+
+  useEffect(() => { setAccess(null); setCwd(null); loadAccess(); }, [loadAccess]);
+
+  // A second link followed while already here (e.g. from the bell).
+  useEffect(() => {
+    setWanted({ open: params.get('open'), guide: params.get('guide') });
+  }, [params]);
+
+  // Follow a link in, once we know who is asking.
+  useEffect(() => {
+    if (!access || !wanted.open) return;
+    const named = {
+      vessel: VIRT_VESSEL,
+      crew: access.isSenior ? VIRT_PEOPLE : ownDocsFolder(userId),
+      departments: departmentsLanding(access),
+    };
+    const target = named[wanted.open] || wanted.open;
+    setWanted((w) => ({ ...w, open: null }));
+    if (canOpenFolder(target, access)) setCwd(target);
+  }, [access, wanted.open, userId]);
+
+  const loadSeq = useRef(0);
   const load = useCallback(async () => {
-    if (!activeTenantId) return;
+    if (!activeTenantId || !access) return;
+    if (!canOpenFolder(cwd, access)) { setCwd(null); return; }
+    loadSeq.current += 1;
+    const seq = loadSeq.current;
+    const stale = () => seq !== loadSeq.current;   // a later folder was opened
     setLoading(true);
     try {
-      if (!cwd) {
-        // Root → the Shelf (folder cards + linked stores + any loose files).
+      if (!cwd || isDeptFolder(cwd)) {
+        const [guides, departments, staffedIds, s] = await Promise.all([
+          fetchGuides(activeTenantId),
+          fetchDepartments(),
+          access.isCommand ? fetchStaffedDepartmentIds(activeTenantId) : [],
+          !cwd && access.isSenior ? fetchShelf({ tenantId: activeTenantId }) : null,
+        ]);
+        if (stale()) return;
+        setGuideData({ guides, departments, staffedIds });
+        setShelf(s);
+        setItems([]);
+        const dept = deptOfFolder(cwd);
+        setCrumbs(!cwd ? [] : [
+          { id: VIRT_DEPTS, name: 'Departments' },
+          ...(dept ? [{ id: cwd, name: dept === ALL_CREW ? 'All crew' : (departments.find((d) => d.id === dept)?.name || 'Department') }] : []),
+        ]);
+      } else if (cwd === VIRT_VESSEL || cwd === VIRT_PEOPLE) {
+        // The Shelf (folder cards + linked stores + any loose files).
         let s = await fetchShelf({ tenantId: activeTenantId });
         // First time an account opens an empty vault, lay down the starter
         // folders so it doesn't start blank. Idempotent and one-shot per tenant.
-        if (seededRef.current !== activeTenantId && s.folders.length === 0 && s.rootFiles.length === 0) {
+        // Only reachable by Command/Chief (canOpenFolder above), who can write.
+        if (cwd === VIRT_VESSEL && seededRef.current !== activeTenantId && s.folders.length === 0 && s.rootFiles.length === 0) {
           seededRef.current = activeTenantId;
           try {
             const created = await seedDefaultFolders({ tenantId: activeTenantId, createdBy: userId });
             if (created.length) { s = await fetchShelf({ tenantId: activeTenantId }); flash('Added starter folders'); }
           } catch { /* leave the vault empty if seeding fails */ }
         }
+        if (stale()) return;
         setShelf(s);
         setItems([]);
-        setCrumbs([]);
+        setCrumbs([{ id: cwd, name: cwd === VIRT_VESSEL ? 'Vessel' : 'Crew' }]);
       } else {
         // Inside a folder → the Index (editorial list).
         const [kids, chain] = await Promise.all([
           fetchChildren({ tenantId: activeTenantId, parentId: cwd }),
           fetchBreadcrumb({ tenantId: activeTenantId, folderId: cwd }),
         ]);
+        if (stale()) return;
         setItems(kids);
-        setCrumbs(chain);
+        if (!access.isSenior) {
+          // Only your own record: skip the "all crew" levels you can't open.
+          setCrumbs([{ id: ownDocsFolder(userId), name: 'My documents' }, ...chain.slice(3)]);
+        } else {
+          setCrumbs([isVirtualId(cwd) ? { id: VIRT_PEOPLE, name: 'Crew' } : { id: VIRT_VESSEL, name: 'Vessel' }, ...chain]);
+        }
         setShelf(null);
       }
     } catch (e) {
       console.error(e);
-      flash('Couldn’t load the vault');
+      if (!stale()) flash('Couldn’t load these documents');
     } finally {
-      setLoading(false);
+      if (!stale()) setLoading(false);
     }
-  }, [activeTenantId, cwd]);
+  }, [activeTenantId, cwd, access, userId]);
 
   useEffect(() => { load(); }, [load]);
   // Reset per-folder filters when you move between folders.
   useEffect(() => { setCrewDept('all'); setCrewDocCat('all'); }, [cwd]);
+
+  // A linked guide opens once the guides are in; one you may not read isn't there.
+  useEffect(() => {
+    if (!wanted.guide || !guideData.guides.length) return;
+    const g = guideData.guides.find((x) => x.id === wanted.guide);
+    setWanted((w) => ({ ...w, guide: null }));
+    if (g) setReading(g);
+  }, [wanted.guide, guideData.guides]);
+
+  // Where New folder / Upload put things: the vault's root or a real folder.
+  const inVault = !!access?.isSenior && !!cwd && (cwd === VIRT_VESSEL || !isVirtualId(cwd));
+  const vaultParent = cwd === VIRT_VESSEL ? null : cwd;
+  const dept = deptOfFolder(cwd);
+  const deptName = (id) => (id ? (guideData.departments.find((d) => d.id === id)?.name || 'Department') : 'Whole vessel');
+  // In "All crew", a HOD's new guide belongs to their team and is shared.
+  const newGuideDept = dept && dept !== ALL_CREW ? dept : (access?.isCommand ? null : access?.departmentId || null);
+  const canAddGuide = !!dept && canEditGuides(access, newGuideDept);
 
   const folders = items.filter((i) => i.kind === 'folder');
   const files = items.filter((i) => i.kind === 'file');
@@ -121,7 +216,7 @@ export default function VesselDocuments() {
     setBusy(true);
     try {
       if (prompt.mode === 'new-folder') {
-        await createFolder({ tenantId: activeTenantId, parentId: cwd, name: promptValue, createdBy: userId });
+        await createFolder({ tenantId: activeTenantId, parentId: vaultParent, name: promptValue, createdBy: userId });
         flash('Folder created');
       } else if (prompt.mode === 'rename') {
         await renameItem({ id: prompt.item.id, name: promptValue });
@@ -146,7 +241,7 @@ export default function VesselDocuments() {
     setBusy(true);
     try {
       // eslint-disable-next-line no-await-in-loop
-      for (const file of list) await uploadFile({ tenantId: activeTenantId, parentId: cwd, file, createdBy: userId });
+      for (const file of list) await uploadFile({ tenantId: activeTenantId, parentId: vaultParent, file, createdBy: userId });
       flash(list.length === 1 ? 'File uploaded' : `${list.length} files uploaded`);
       await load();
     } catch (err) {
@@ -252,6 +347,56 @@ export default function VesselDocuments() {
     );
   };
 
+  // ── The three parents ─────────────────────────────────────────────────────
+  const renderParentCard = ({ to, icon, name, sub, foot, chip }) => (
+    <button type="button" key={name} className="vd-card" onClick={() => setCwd(to)}>
+      <div className="vd-card-top">
+        <span className="vd-card-ico"><Icon name={icon} size={18} /></span>
+        {chip && <span className={`vd-chip ${chip.cls}`}>{chip.txt}</span>}
+      </div>
+      <h3 className="vd-card-h">{name}</h3>
+      <div className="vd-card-sub">{sub}</div>
+      <div className="vd-card-foot"><span>{foot}</span><Icon name="ChevronRight" size={15} /></div>
+    </button>
+  );
+
+  const renderParents = () => {
+    const sum = (k) => (shelf?.folders || []).reduce((n, f) => n + (f[k] || 0), 0);
+    const loose = (shelf?.rootFiles || []).map((f) => getExpiryStatus(f.expiry_date)?.level);
+    const papers = sum('total') + loose.length;
+    const expired = sum('expired') + loose.filter((l) => l === 'expired').length;
+    const lapsing = sum('lapsing') + loose.filter((l) => l === 'red' || l === 'amber').length;
+    const n = guideData.guides.filter((g) => access.isCommand || !g.department_id || g.shared_with_all || g.department_id === access.departmentId).length;
+    const crewCount = shelf?.linked?.crew || 0;
+    return (
+      <div className="vd-shelf">
+        {access.isSenior && renderParentCard({
+          to: VIRT_VESSEL, icon: 'Ship', name: 'Vessel', sub: 'Ship’s papers, class, insurance and manuals',
+          foot: `${papers} document${papers !== 1 ? 's' : ''}`,
+          chip: expired ? { cls: 'red', txt: `${expired} expired` } : lapsing ? { cls: 'amber', txt: `${lapsing} lapsing` } : null,
+        })}
+        {access.isSenior
+          ? renderParentCard({ to: VIRT_PEOPLE, icon: 'Users', name: 'Crew', sub: 'Certificates, hours of rest and contracts', foot: `${crewCount} crew on file` })
+          : renderParentCard({ to: ownDocsFolder(userId), icon: 'User', name: 'My documents', sub: 'Your certificates, ID and contracts', foot: 'Your own record' })}
+        {renderParentCard({
+          to: departmentsLanding(access), icon: 'BookOpen', name: 'Departments', sub: 'Handbooks, SOPs and quick guides',
+          foot: `${n} guide${n !== 1 ? 's' : ''}`,
+        })}
+      </div>
+    );
+  };
+
+  const renderDeptFolders = () => {
+    const rows = [
+      ...departmentsToShow({ ...guideData, access }),
+      { id: ALL_CREW, name: 'All crew' },
+    ].map((d) => {
+      const n = guidesInFolder(guideData.guides, d.id).length;
+      return { id: deptFolderId(d.id), name: d.name, system: true, dept: true, meta: `${n} guide${n !== 1 ? 's' : ''}` };
+    });
+    return <div className="vd-idx">{rows.map(renderFolder)}</div>;
+  };
+
   const renderLinkedCard = (key, name, sub, count, unit) => (
     <button type="button" key={key} className="vd-card vd-card-linked" onClick={() => setCwd(key)}>
       <div className="vd-card-top">
@@ -271,8 +416,8 @@ export default function VesselDocuments() {
   // ── Index rows (inside a folder) ──────────────────────────────────────────
   const renderFolder = (f) => (
     <button type="button" key={f.id} className={`vd-idx-row vd-idx-folder${f.system ? ' vd-idx-system' : ''}`} onClick={() => setCwd(f.id)}>
-      <span className={`vd-idx-fico${f.system ? ' vd-idx-linked' : ''}`}>
-        <Icon name={f.system ? 'FolderSymlink' : 'Folder'} size={17} />
+      <span className={`vd-idx-fico${f.system && !f.dept ? ' vd-idx-linked' : ''}`}>
+        <Icon name={f.system && !f.dept ? 'FolderSymlink' : 'Folder'} size={17} />
       </span>
       <span className="vd-idx-nm">{f.name}</span>
       <span className="vd-idx-lead" />
@@ -490,25 +635,25 @@ export default function VesselDocuments() {
       <Header />
       <div className="vd-page">
         <div className="vd-wrap">
-          <button type="button" className="vd-back" onClick={() => (cwd ? setCwd(null) : navigate('/dashboard'))}>
-            <Icon name="ChevronLeft" size={16} /> {cwd ? 'Back to Vessel Documents' : 'Back to Dashboard'}
+          <button type="button" className="vd-back" onClick={() => (cwd ? setCwd(crumbs[crumbs.length - 2]?.id || null) : navigate('/dashboard'))}>
+            <Icon name="ChevronLeft" size={16} /> {cwd ? `Back to ${crumbs[crumbs.length - 2]?.name || 'Documents'}` : 'Back to Dashboard'}
           </button>
 
           <div className="vd-head">
             <p className="editorial-meta">
               <span className="dot">●</span>
-              <span>Vessel documents</span>
+              <span>Documents</span>
               <span className="bar" />
-              <span className="muted">Command &amp; Chief</span>
+              <span className="muted">{inVault || cwd === VIRT_PEOPLE ? 'Command & Chief' : isDeptFolder(cwd) ? 'Guides' : cwd ? 'Crew records' : 'Vessel, crew & departments'}</span>
             </p>
-            <h1 className="editorial-greeting">Vessel, <em>documents</em><span className="period">.</span></h1>
+            <h1 className="editorial-greeting">Documents<span className="period">,</span> <em>on board</em><span className="period">.</span></h1>
           </div>
 
           {/* Breadcrumb + toolbar */}
           <div className="vd-bar">
             <div className="vd-crumbs">
               <button type="button" className={`vd-crumb${cwd ? '' : ' is-here'}`} onClick={() => setCwd(null)}>
-                <Icon name="Home" size={14} /> Vault
+                <Icon name="Home" size={14} /> Documents
               </button>
               {crumbs.map((c, i) => (
                 <span key={c.id} className="vd-crumb-wrap">
@@ -526,7 +671,17 @@ export default function VesselDocuments() {
                   <Icon name="Upload" size={15} /> Add document
                 </button>
               )}
-              {!isVirtualId(cwd) && (
+              {canAddGuide && (
+                <button type="button" className="vd-btn vd-btn-primary" disabled={loading} onClick={() => setEditing({ guide: null })}>
+                  <Icon name="Plus" size={15} /> New guide
+                </button>
+              )}
+              {access && !access.isSenior && cwd && !isDeptFolder(cwd) && (
+                <button type="button" className="vd-btn vd-btn-ghost" onClick={() => navigate(`/profile/${userId}?tab=documents`)}>
+                  <Icon name="User" size={15} /> Manage in my profile
+                </button>
+              )}
+              {inVault && (
                 <>
                   <button type="button" className="vd-btn vd-btn-ghost" disabled={busy} onClick={openNewFolder}>
                     <Icon name="FolderPlus" size={15} /> New folder
@@ -543,15 +698,28 @@ export default function VesselDocuments() {
 
           {/* Listing — Shelf at the root, Index inside a folder */}
           <div className="vd-list">
-            {loading ? (
+            {accessError ? (
+              <div className="vd-empty">
+                <Icon name="WifiOff" size={26} />
+                <p>Couldn’t load your documents.</p>
+                <button type="button" className="vd-btn vd-btn-ghost" onClick={() => { setLoading(true); loadAccess(); }}>Try again</button>
+              </div>
+            ) : loading || !access ? (
               <div className="vd-empty">Loading…</div>
-            ) : !cwd ? (
+            ) : !cwd ? renderParents()
+            : cwd === VIRT_DEPTS ? renderDeptFolders()
+            : dept ? (
+              <GuideList key={cwd} guides={guideData.guides} dept={dept} canAdd={canAddGuide} onOpen={setReading} />
+            ) : cwd === VIRT_PEOPLE ? (
+              <div className="vd-shelf">
+                {renderLinkedCard(VIRT_CREW, 'Crew Documents', 'Certs, contracts & docs, by crew member', shelf?.linked?.crew || 0, 'crew member')}
+                {renderLinkedCard(VIRT_HOR, 'Hours of Rest', 'Signed monthly MLC records', shelf?.linked?.hor || 0, 'month')}
+                {renderLinkedCard(VIRT_TEMPLATES, 'Contract Templates', 'Crew SEA & letter templates', shelf?.linked?.templates || 0, 'template')}
+              </div>
+            ) : cwd === VIRT_VESSEL ? (
               <>
                 <div className="vd-shelf">
                   {(shelf?.folders || []).map(renderCard)}
-                  {renderLinkedCard(VIRT_HOR, 'Hours of Rest', 'Signed monthly MLC records', shelf?.linked?.hor || 0, 'month')}
-                  {renderLinkedCard(VIRT_CREW, 'Crew Documents', 'Certs, contracts & docs, by crew member', shelf?.linked?.crew || 0, 'crew member')}
-                  {renderLinkedCard(VIRT_TEMPLATES, 'Contract Templates', 'Crew SEA & letter templates', shelf?.linked?.templates || 0, 'template')}
                   <button type="button" className="vd-card vd-card-new" disabled={busy} onClick={openNewFolder}>
                     <Icon name="Plus" size={20} />
                     <span>New folder</span>
@@ -595,8 +763,8 @@ export default function VesselDocuments() {
                 <Icon name="FolderOpen" size={26} />
                 <p>{isVirtualId(cwd) ? 'Nothing filed here yet.' : 'This folder is empty.'}</p>
                 <span>
-                  {isVirtualId(cwd)
-                    ? 'Records appear here automatically as they’re signed or added.'
+                  {!access.isSenior ? 'Add your certificates and ID in your profile.'
+                    : isVirtualId(cwd) ? 'Records appear here automatically as they’re signed or added.'
                     : 'Create a folder or upload the ship’s papers to get started.'}
                 </span>
               </div>
@@ -681,7 +849,7 @@ export default function VesselDocuments() {
               <h2 className="vd-modal-title">Move “{move.item.name}”</h2>
               <div className="vd-move-crumbs">
                 <button type="button" className={`vd-crumb${move.cwd ? '' : ' is-here'}`} onClick={() => moveBrowse(null)}>
-                  <Icon name="Home" size={13} /> Vault
+                  <Icon name="Home" size={13} /> Vessel
                 </button>
                 {move.crumbs.map((c) => (
                   <span key={c.id} className="vd-crumb-wrap">
@@ -705,11 +873,34 @@ export default function VesselDocuments() {
               <div className="vd-modal-actions">
                 <button type="button" className="vd-btn vd-btn-ghost" disabled={busy} onClick={() => setMove(null)}>Cancel</button>
                 <button type="button" className="vd-btn vd-btn-primary" disabled={busy} onClick={confirmMove}>
-                  {busy ? 'Moving…' : `Move here${move.crumbs.length ? ` · ${move.crumbs[move.crumbs.length - 1].name}` : ' · Vault'}`}
+                  {busy ? 'Moving…' : `Move here${move.crumbs.length ? ` · ${move.crumbs[move.crumbs.length - 1].name}` : ' · Vessel'}`}
                 </button>
               </div>
             </div>
           </div>
+        )}
+
+        {reading && (
+          <GuideReader
+            guide={reading}
+            departmentName={deptName(reading.department_id)}
+            canEdit={canEditGuides(access, reading.department_id)}
+            onEdit={() => { setEditing({ guide: reading }); setReading(null); }}
+            onClose={() => setReading(null)}
+          />
+        )}
+        {editing && (
+          <GuideEditor
+            guide={editing.guide}
+            tenantId={activeTenantId}
+            access={access}
+            departments={guideData.departments}
+            defaultDepartmentId={newGuideDept}
+            defaultShared={dept === ALL_CREW && !access?.isCommand}
+            onSaved={(g) => { setEditing(null); flash(g.status === 'draft' ? 'Draft saved' : 'Guide published'); load(); }}
+            onDeleted={() => { setEditing(null); flash('Guide deleted'); load(); }}
+            onClose={() => { setEditing(null); load(); }}
+          />
         )}
 
         {toast && <div className="vd-toast">{toast}</div>}

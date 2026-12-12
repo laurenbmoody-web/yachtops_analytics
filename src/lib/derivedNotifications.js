@@ -129,7 +129,7 @@ export async function fetchDerivedNotifications(userId = null) {
           title,
           message,
           severity,
-          actionUrl: '/vessel-documents',
+          actionUrl: '/vessel-documents?open=vessel',
           isRead: false,
           createdAt: d.expiry_date ? new Date(d.expiry_date).toISOString() : new Date().toISOString(),
           _source: 'derived',

@@ -3,31 +3,37 @@ import { useNavigate } from 'react-router-dom';
 import Icon from '../../../components/AppIcon';
 import LogoSpinner from '../../../components/LogoSpinner';
 import { useTenant } from '../../../contexts/TenantContext';
-import { fetchVesselDocExpirySummary, fetchCrewDocExpirySummary, getExpiryStatus, formatDocDate } from '../../vessel-documents/vesselDocuments';
+import { useAuth } from '../../../contexts/AuthContext';
+import { fetchVesselDocExpirySummary, fetchCrewDocExpirySummary, fetchOwnDocExpirySummary, getFileUrl, getExpiryStatus } from '../../vessel-documents/vesselDocuments';
+import { fmtDate } from '../../vessel-documents/guides/guides';
 import './doc-renewals.css';
 
-// A compact slice of the vault's compliance ledger: a three-up RAG summary and
-// the soonest-expiring documents that need attention. Ship's papers and crew
-// certs together; each attention row deep-links to the document.
+// Documents on the dashboard. Command/Chief: a three-up RAG summary of ship's
+// papers and crew certs, with the soonest-expiring ones opening directly.
+// HODs and crew: the same for their own certificates. Everyone gets a way
+// straight into the folders they may open.
 const VesselDocRenewalsWidget = () => {
   const navigate = useNavigate();
   const { activeTenantId, currentTenantMember } = useTenant();
+  const { user } = useAuth();
+  const userId = user?.id || null;
   const [docs, setDocs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  // Renewals span ship's papers and crew certificates — a Command/Chief concern.
+  // Ship's papers and other people's certificates are a Command/Chief concern.
   const tier = String(
     currentTenantMember?.permission_tier
     || (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('cargo_tenant_member_role') : '')
     || '',
   ).toUpperCase();
-  const canView = tier === 'COMMAND' || tier === 'CHIEF';
+  const isSenior = tier === 'COMMAND' || tier === 'CHIEF';
 
   const load = useCallback(async () => {
-    if (!activeTenantId || !canView) { setLoading(false); return; }
+    if (!activeTenantId || !tier) return;
     setError(false);
     try {
+      if (!isSenior) { setDocs(await fetchOwnDocExpirySummary(userId)); return; }
       const [vessel, crew] = await Promise.all([
         fetchVesselDocExpirySummary({ tenantId: activeTenantId }),
         fetchCrewDocExpirySummary({ tenantId: activeTenantId }),
@@ -39,25 +45,29 @@ const VesselDocRenewalsWidget = () => {
     } finally {
       setLoading(false);
     }
-  }, [activeTenantId, canView]);
+  }, [activeTenantId, tier, isSenior, userId]);
 
   useEffect(() => { load(); }, [load]);
 
   // Keep it honest — refetch when the crew returns to the tab (a cert may have
   // been renewed in the vault meanwhile).
   useEffect(() => {
-    const onFocus = () => { if (activeTenantId && canView) load(); };
+    const onFocus = () => { if (activeTenantId) load(); };
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
-  }, [load, activeTenantId, canView]);
+  }, [load, activeTenantId]);
 
-  if (!canView) return null;
+  if (!tier) return null;
 
-  const openVault = () => navigate('/vessel-documents');
-  const openDoc = (d) => {
-    if (d.kind === 'crew' && d.userId) navigate(`/profile/${d.userId}?tab=documents`);
-    else openVault();
+  const open = (folder) => navigate(`/vessel-documents${folder ? `?open=${folder}` : ''}`);
+  const openDoc = async (d) => {
+    if (d.kind === 'crew' && d.userId) { navigate(`/profile/${d.userId}?tab=documents`); return; }
+    const url = d.storage_path ? await getFileUrl(d.storage_path).catch(() => null) : null;
+    if (url) window.open(url, '_blank', 'noopener'); else open('vessel');
   };
+  const links = isSenior
+    ? [['vessel', 'Vessel', 'Ship'], ['crew', 'Crew', 'Users'], ['departments', 'Departments', 'BookOpen']]
+    : [['departments', 'Guides & SOPs', 'BookOpen'], ['crew', 'My documents', 'User']];
 
   const ranked = docs.map((d) => ({ ...d, st: getExpiryStatus(d.expiry_date) }));
   const expired = ranked.filter((d) => d.st?.level === 'expired');
@@ -73,16 +83,16 @@ const VesselDocRenewalsWidget = () => {
   else if (expired.length) { statusText = `${expired.length} expired`; attn = true; }
   else if (lapsing.length) { statusText = `${lapsing.length} expiring soon`; attn = true; }
   else if (docs.length) statusText = 'All current';
-  else statusText = 'Nothing tracked yet';
+  else statusText = isSenior ? 'Nothing tracked yet' : 'No certificates with an expiry date yet';
 
   return (
     <div className="ce-card dr rounded-xl p-5">
       <div className="dr-head">
         <div>
-          <h3 className="ce-title">Document renewals</h3>
+          <h3 className="ce-title">Documents</h3>
           <p className={`dr-status${attn ? ' att' : ''}`}>{statusText}</p>
         </div>
-        <button type="button" className="ce-link" onClick={openVault}>View all</button>
+        <button type="button" className="ce-link" onClick={() => open()}>View all</button>
       </div>
 
       {loading ? (
@@ -90,7 +100,7 @@ const VesselDocRenewalsWidget = () => {
       ) : error ? (
         <div className="dr-err">
           <Icon name="AlertTriangle" size={16} />
-          Couldn’t load renewals.
+          Couldn’t load expiry dates.
           <button type="button" className="dr-retry" onClick={load}>Retry</button>
         </div>
       ) : (
@@ -117,18 +127,26 @@ const VesselDocRenewalsWidget = () => {
                   <span className="dr-dot" data-sev={d.st?.level} />
                   <span className="dr-main">
                     <span className="dr-name">{d.name}</span>
-                    <span className="dr-date">Expires {formatDocDate(d.expiry_date)}</span>
+                    <span className="dr-date">Expires {fmtDate(d.expiry_date)}</span>
                   </span>
                   <span className="dr-when" data-sev={d.st?.level}>{d.st?.label}</span>
                 </button>
               ))}
               {attention.length > 4 && (
-                <button type="button" className="dr-more" onClick={openVault}>+{attention.length - 4} more in the vault</button>
+                <button type="button" className="dr-more" onClick={() => open(isSenior ? null : 'crew')}>+{attention.length - 4} more</button>
               )}
             </div>
           )}
         </>
       )}
+
+      <div className="dr-links">
+        {links.map(([folder, label, icon]) => (
+          <button type="button" key={folder} className="dr-link" onClick={() => open(folder)}>
+            <Icon name={icon} size={14} /> {label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 };

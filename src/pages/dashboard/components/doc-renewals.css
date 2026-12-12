@@ -1,4 +1,4 @@
-/* Document renewals widget — editorial rebuild. Hairline-divided stat row
+/* Documents widget — editorial rebuild. Hairline-divided stat row
    (no filled boxes), quiet clickable attention rows, one clean typeface.
    Semantic RAG (red / amber / green) is kept distinct from the app accent. */
 .dr {
@@ -32,6 +32,7 @@
 .dr-dot[data-sev="red"]{background:var(--dr-orange);}
 .dr-dot[data-sev="amber"]{background:var(--dr-amber);}
 .dr-main{min-width:0;flex:1;}
+.dr-name,.dr-date{display:block;}
 .dr-name{font-size:12.5px;font-weight:600;color:var(--dr-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dr-date{font-size:11px;color:var(--dr-faint);margin-top:1px;}
 .dr-when{flex:none;font-size:11px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--dr-amber);}
@@ -39,6 +40,12 @@
 .dr-when[data-sev="red"]{color:var(--dr-orange);}
 .dr-more{background:none;border:0;padding:9px 4px 0;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dr-muted);text-align:left;}
 .dr-more:hover{color:#C65A1A;}
+
+/* Straight into the folders. */
+.dr-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--dr-hair);}
+.dr-link{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--dr-ink);}
+.dr-link svg{color:#C65A1A;}
+.dr-link:hover{color:#C65A1A;}
 
 /* Error + loading. */
 .dr-err{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:11px 12px;border-radius:10px;

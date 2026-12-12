@@ -650,7 +650,7 @@ export async function fetchShelf({ tenantId }) {
 // Powers the dashboard "Document renewals" ledger — classify client-side.
 export async function fetchVesselDocExpirySummary({ tenantId = null } = {}) {
   let q = supabase.from('vessel_documents')
-    .select('id, name, expiry_date')
+    .select('id, name, expiry_date, storage_path')
     .eq('kind', 'file')
     .not('expiry_date', 'is', null)
     .order('expiry_date', { ascending: true });
@@ -685,6 +685,17 @@ export async function fetchCrewDocExpirySummary({ tenantId = null } = {}) {
     name: `${names[d.user_id] || 'Crew'} — ${getDocTypeLabel(d.doc_type) || d.title || 'Document'}`,
     expiry_date: d.expiry_date,
   }));
+}
+
+// One person's own certificates that carry an expiry, for their own dashboard.
+export async function fetchOwnDocExpirySummary(userId) {
+  if (!userId) return [];
+  return (await fetchCrewDocsForUsers([userId]))
+    .filter((d) => d.file_url && d.category !== CREW_DOC_EXCLUDE && !d.historic
+      && d.expiry_date && !isAdvisoryDocType(d.doc_type))
+    .map((d) => ({
+      id: `crew:${d.id}`, kind: 'crew', userId, name: getDocTypeLabel(d.doc_type) || d.title || 'Document', expiry_date: d.expiry_date,
+    }));
 }
 
 // Vessel documents that carry an expiry within `withinDays` (or already lapsed),
