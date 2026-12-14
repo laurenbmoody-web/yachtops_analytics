@@ -135,30 +135,8 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
             : <p className="ar-detail-desc muted">No description.</p>}
         </div>
 
-        {/* Facts — the read-only version of what the editor holds */}
-        <div className="jm-section ar-facts">
-          {dueStr && <span><Icon name="Calendar" size={13} />Due {dueStr}</span>}
-          {repeatLabel && <span><Icon name="RefreshCw" size={13} />{repeatLabel}</span>}
-          {assigneeNames.length > 0 && (
-            <span><Icon name="Users" size={13} />{assigneeNames.join(', ')}</span>
-          )}
-          {job?.board_name && (
-            <span><Icon name="LayoutDashboard" size={13} />{job?.board_name}</span>
-          )}
-          {job?.department && !isUUID(job?.department) && (
-            <span><Icon name="Building2" size={13} />{job?.department}</span>
-          )}
-        </div>
-
-        {labels.length > 0 && (
-          <div className="jm-section">
-            <p className="jm-label">Labels</p>
-            <div className="ar-labels">
-              {labels.map((l, i) => <span key={i} className="ar-label">{l}</span>)}
-            </div>
-          </div>
-        )}
-
+        {/* Same order as the editor: Steps, Due, Assigned, Repeat, Photos,
+            Labels — then where it lived, then when it was done. */}
         {steps.length > 0 && (
           <div className="jm-section">
             <p className="jm-label">Steps · {steps.filter(s => s?.done).length} of {steps.length} done</p>
@@ -170,6 +148,16 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {(dueStr || assigneeNames.length > 0 || repeatLabel) && (
+          <div className="jm-section ar-facts">
+            {dueStr && <span><Icon name="Calendar" size={13} />Due {dueStr}</span>}
+            {assigneeNames.length > 0 && (
+              <span><Icon name="Users" size={13} />{assigneeNames.join(', ')}</span>
+            )}
+            {repeatLabel && <span><Icon name="RefreshCw" size={13} />{repeatLabel}</span>}
           </div>
         )}
 
@@ -185,6 +173,26 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
                 </button>
               ))}
             </div>
+          </div>
+        )}
+
+        {labels.length > 0 && (
+          <div className="jm-section">
+            <p className="jm-label">Labels</p>
+            <div className="ar-labels">
+              {labels.map((l, i) => <span key={i} className="ar-label">{l}</span>)}
+            </div>
+          </div>
+        )}
+
+        {(job?.board_name || (job?.department && !isUUID(job?.department))) && (
+          <div className="jm-section ar-facts">
+            {job?.board_name && (
+              <span><Icon name="LayoutDashboard" size={13} />{job?.board_name}</span>
+            )}
+            {job?.department && !isUUID(job?.department) && (
+              <span><Icon name="Building2" size={13} />{job?.department}</span>
+            )}
           </div>
         )}
 
