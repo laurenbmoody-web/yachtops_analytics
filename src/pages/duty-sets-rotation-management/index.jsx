@@ -421,11 +421,11 @@ const DutySetsRotationManagement = () => {
         {/* Meta strip — canonical editorial inline data */}
         <p className="editorial-meta dsr-metastrip">
           <span className="dot">●</span>
-          <span>Rotation</span>
+          <span>Duties</span>
           <span className="bar" />
           <span className="muted">{activeDeptName}</span>
           <span className="bar" />
-          <span>{templateCount} {templateCount === 1 ? 'Template' : 'Templates'}</span>
+          <span>{templateCount} {templateCount === 1 ? 'Duty' : 'Duties'}</span>
           <span className="bar" />
           <span className="muted">{categoryCount} {categoryCount === 1 ? 'Category' : 'Categories'}</span>
         </p>
@@ -434,9 +434,9 @@ const DutySetsRotationManagement = () => {
         <div className="dsr-header">
           <div>
             <h1 className="dsr-headline">
-              ROTATION<span className="punc">,</span> <em>on schedule</em><span className="punc">.</span>
+              DUTIES<span className="punc">,</span> <em>on schedule</em><span className="punc">.</span>
             </h1>
-            <p className="dsr-subtitle">Recurring duty templates and the crew rotation calendar.</p>
+            <p className="dsr-subtitle">Recurring duties and the crew schedule.</p>
           </div>
           <div className="dsr-actions">
             {/* Department — COMMAND only; CHIEF/HOD are locked to their own */}
@@ -477,7 +477,7 @@ const DutySetsRotationManagement = () => {
             </button>
             <button className="dsr-btn primary" onClick={() => setShowCreateTemplate(true)}>
               <Icon name="Plus" size={15} />
-              New template
+              New duty
             </button>
           </div>
         </div>
@@ -489,14 +489,14 @@ const DutySetsRotationManagement = () => {
             className={`dsr-tab${view === 'templates' ? ' on' : ''}`}
           >
             <Icon name="FileText" size={15} />
-            Templates
+            Duties
           </button>
           <button
             onClick={() => setView('rotation')}
             className={`dsr-tab${view === 'rotation' ? ' on' : ''}`}
           >
             <Icon name="CalendarDays" size={15} />
-            Rotation calendar
+            Schedule
           </button>
         </div>
 
@@ -509,7 +509,7 @@ const DutySetsRotationManagement = () => {
                 <Icon name="Search" size={15} />
                 <input
                   type="text"
-                  placeholder="Search templates — name, category…"
+                  placeholder="Search duties — name, category…"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e?.target?.value)}
                 />
@@ -659,13 +659,13 @@ const DutySetsRotationManagement = () => {
                     <div className="dsr-empty-ico"><Icon name="FileText" size={22} /></div>
                     <h3 className="dsr-empty-t">
                       {searchQuery || filterBoard !== 'all'
-                        ? 'No templates found'
-                        : 'No templates yet for this department'}
+                        ? 'No duties found'
+                        : 'No duties yet for this department'}
                     </h3>
                     <p className="dsr-empty-s">
                       {searchQuery || filterBoard !== 'all'
                         ? 'Try adjusting your search or filter.'
-                        : 'Create your first one with the “New template” button above.'}
+                        : 'Create your first one with the “New duty” button above.'}
                     </p>
                   </div>
                 )}

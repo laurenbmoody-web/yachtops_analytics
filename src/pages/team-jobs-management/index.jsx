@@ -1350,7 +1350,7 @@ const TeamJobsManagement = () => {
     { value: 'unassigned', label: 'Unassigned' },
   ];
   const SOURCE_OPTIONS = [
-    { value: 'rotation', label: 'Rotation' },
+    { value: 'rotation', label: 'Recurring duty' },
     { value: 'manual', label: 'Added manually' },
   ];
   const FILTER_GROUPS = [
@@ -2678,7 +2678,7 @@ const TeamJobsManagement = () => {
                   </span>
                 )}
                 {item?.source === 'rotation' && (
-                  <span className="tj-pill rotation icononly" title="Rotation job" aria-label="Rotation job">
+                  <span className="tj-pill rotation icononly" title="Recurring duty" aria-label="Recurring duty">
                     <Icon name="RefreshCw" size={11} />
                   </span>
                 )}
@@ -3132,10 +3132,10 @@ const TeamJobsManagement = () => {
             <button
               onClick={() => navigate('/duty-sets-rotation-management')}
               className="tj-btn ghost"
-              title="Manage the duty rotation"
+              title="Manage recurring duties"
             >
               <Icon name="CalendarDays" size={15} />
-              <span className="hidden sm:inline">Manage rotation</span>
+              <span className="hidden sm:inline">Manage duties</span>
             </button>
 
             {/* No Create job button. A job is made on the board it belongs to —
