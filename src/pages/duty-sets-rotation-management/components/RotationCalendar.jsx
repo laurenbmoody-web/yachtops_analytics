@@ -6,6 +6,7 @@ import ModalShell from '../../../components/ui/ModalShell';
 import '../../team-jobs-management/job-modals.css';
 import '../duty-sets.css';
 import { supabase } from '../../../lib/supabaseClient';
+import { dutyOccursOn } from '../utils/dutyRecurrence';
 
 // ── Color palette for duty templates ──
 const TEMPLATE_COLORS = [
@@ -342,62 +343,68 @@ const RotationCalendar = ({ templates, departmentId, tenantId, currentUserId }) 
         ?.lte('date', prevEndDate)
         ?.in('member_id', displayedMembers?.map(m => m?.id));
 
-      // ── Step 2: For each member, determine their starting template index ──
-      const memberStartIndex = {};
+      // ── Step 2: who holds each duty on each day already (manual/existing) ──
+      // A duty is done once per day by one person, so if it is already placed
+      // that day we leave it and continue the rotation after whoever has it.
+      const holderByDutyDate = {}; // `${dutyId}__${date}` → member_id
+      Object.values(currentAssignmentsMap)?.forEach(rows =>
+        (rows || [])?.forEach(a => {
+          holderByDutyDate[`${a?.duty_set_template_id}__${a?.date}`] = a?.member_id;
+        })
+      );
 
-      displayedMembers?.forEach((member, memberIdx) => {
-        const memberPrevAssignments = (prevWeekData || [])
-          ?.filter(a => a?.member_id === member?.id)
-          ?.sort((a, b) => b?.date?.localeCompare(a?.date));
-
-        if (memberPrevAssignments?.length > 0) {
-          const lastAssignment = memberPrevAssignments?.[0];
-          const lastTemplateIdx = templates?.findIndex(t => t?.id === lastAssignment?.duty_set_template_id);
-
-          if (lastTemplateIdx !== -1) {
-            memberStartIndex[member?.id] = (lastTemplateIdx + 1) % templates?.length;
-          } else {
-            memberStartIndex[member?.id] = (templates?.length - memberIdx % templates?.length) % templates?.length;
-          }
-        } else {
-          memberStartIndex[member?.id] = (templates?.length - memberIdx % templates?.length) % templates?.length;
-        }
+      // Each duty rotates through the crew independently. Start after whoever
+      // did it most recently last week (continuity), else spread the duties
+      // across the crew so they don't all start on the same person.
+      const memberIds = displayedMembers?.map(m => m?.id) || [];
+      const prevByDuty = {}; // dutyId → most recent prev-week row
+      (prevWeekData || [])?.forEach(a => {
+        const cur = prevByDuty[a?.duty_set_template_id];
+        if (!cur || String(a?.date) > String(cur?.date)) prevByDuty[a?.duty_set_template_id] = a;
+      });
+      const dutyPointer = {};
+      templates?.forEach((tpl, i) => {
+        const prev = prevByDuty[tpl?.id];
+        const prevIdx = prev ? memberIds.indexOf(prev?.member_id) : -1;
+        dutyPointer[tpl?.id] = memberIds.length
+          ? (prevIdx >= 0 ? (prevIdx + 1) % memberIds.length : i % memberIds.length)
+          : 0;
       });
 
-      // ── Step 3: Assign templates for the current week (only fill empty cells) ──
+      // ── Step 3: for each duty, fill its DUE days this week, rotating crew ──
       const newAssignments = {};
       const inserts = [];
 
-      displayedMembers?.forEach((member) => {
-        const startIdx = memberStartIndex?.[member?.id] ?? 0;
+      if (memberIds.length) {
+        templates?.forEach(tpl => {
+          weekDates?.forEach(date => {
+            if (!dutyOccursOn(tpl?.recurrence, date)) return; // honour the repeat rule
+            const dateKey = formatDateKey(date);
 
-        weekDates?.forEach((date, dayIdx) => {
-          const dateKey = formatDateKey(date);
-          const cellKey = `${member?.id}__${dateKey}`;
+            // Already on the board for that day? keep it, advance past the holder.
+            const holderId = holderByDutyDate[`${tpl?.id}__${dateKey}`];
+            if (holderId) {
+              const hIdx = memberIds.indexOf(holderId);
+              if (hIdx >= 0) dutyPointer[tpl?.id] = (hIdx + 1) % memberIds.length;
+              return;
+            }
 
-          // Skip cells that already hold a duty set (respect manual changes)
-          if (currentAssignmentsMap?.[cellKey]?.length) return;
+            const memberId = memberIds[dutyPointer[tpl?.id] % memberIds.length];
+            dutyPointer[tpl?.id] = (dutyPointer[tpl?.id] + 1) % memberIds.length;
 
-          const templateIdx = (startIdx + dayIdx) % templates?.length;
-          const template = templates?.[templateIdx];
-          if (!template) return;
-
-          inserts?.push({
-            tenant_id: tenantId,
-            department_id: departmentId,
-            member_id: member?.id,
-            date: dateKey,
-            duty_set_template_id: template?.id,
+            const cellKey = `${memberId}__${dateKey}`;
+            const row = {
+              tenant_id: tenantId,
+              department_id: departmentId,
+              member_id: memberId,
+              date: dateKey,
+              duty_set_template_id: tpl?.id,
+            };
+            inserts?.push(row);
+            (newAssignments[cellKey] = newAssignments[cellKey] || [])?.push(row);
           });
-          newAssignments[cellKey] = [{
-            tenant_id: tenantId,
-            department_id: departmentId,
-            member_id: member?.id,
-            date: dateKey,
-            duty_set_template_id: template?.id,
-          }];
         });
-      });
+      }
 
       if (!inserts?.length) {
         setAssignments(prev => ({ ...prev, ...currentAssignmentsMap }));
@@ -454,7 +461,15 @@ const RotationCalendar = ({ templates, departmentId, tenantId, currentUserId }) 
         });
       });
 
-      setAssignments(prev => ({ ...prev, ...currentAssignmentsMap, ...insertedMap }));
+      // A cell can now hold an existing duty AND a newly rotated one, so merge
+      // the arrays per cell rather than overwriting.
+      setAssignments(prev => {
+        const merged = { ...prev, ...currentAssignmentsMap };
+        Object.entries(insertedMap)?.forEach(([key, rows]) => {
+          merged[key] = [...(merged[key] || []), ...rows];
+        });
+        return merged;
+      });
     } catch (err) {
       console.warn('[RotationCalendar] autoRotate error:', err);
     } finally {
