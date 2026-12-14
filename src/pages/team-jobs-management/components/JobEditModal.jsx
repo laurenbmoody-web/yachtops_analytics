@@ -1296,7 +1296,7 @@ const JobEditModal = ({
 
         </DrawerSection>
 
-        <DrawerSection icon="Briefcase" title="Duty set" variant="plain">
+        <DrawerSection icon="Briefcase" title="Duty" variant="plain">
         <div className="jm-section">
           <label className="jm-label" htmlFor="jem-dutyset">
             Duty set name<span className="opt">optional</span>

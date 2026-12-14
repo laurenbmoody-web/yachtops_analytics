@@ -103,9 +103,9 @@ const CreateTemplateModal = ({ onClose, onCreate, existingTemplates = [] }) => {
     >
       <div className="jm-head">
         <div>
-          <p className="jm-eyebrow">Rotation</p>
-          <h2 className="jm-title">New duty set</h2>
-          <p className="jm-sub">A reusable template the rotation calendar schedules for you.</p>
+          <p className="jm-eyebrow">Duties</p>
+          <h2 className="jm-title">New duty</h2>
+          <p className="jm-sub">A reusable duty the schedule assigns for you.</p>
         </div>
         <button onClick={onClose} className="jm-x" title="Close">
           <Icon name="X" size={18} />
@@ -365,7 +365,7 @@ const CreateTemplateModal = ({ onClose, onCreate, existingTemplates = [] }) => {
           disabled={!formData?.name?.trim() || formData?.tasks?.length === 0}
         >
           <Icon name="Plus" size={15} />
-          Create template
+          Create duty
         </button>
       </div>
     </ModalShell>

@@ -55,7 +55,7 @@ const DutySetChecklist = ({ job, activeTenantId, currentUserId, canInteract = tr
         setProgress(loaded?.progress || {});
         setLastDone(loaded?.lastDone || {});
       } catch (err) {
-        if (!cancelled) setError(err?.message || 'Could not load this duty set.');
+        if (!cancelled) setError(err?.message || 'Could not load this duty.');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -170,7 +170,7 @@ const DutySetChecklist = ({ job, activeTenantId, currentUserId, canInteract = tr
     return (
       <div className="jm-loading">
         <div className="jm-spin" />
-        <p>Loading the duty set…</p>
+        <p>Loading the duty…</p>
       </div>
     );
   }
@@ -192,8 +192,8 @@ const DutySetChecklist = ({ job, activeTenantId, currentUserId, canInteract = tr
       <div className="jm-notice warn">
         <Icon name="AlertTriangle" size={15} />
         <span>
-          This job came from a duty set that no longer exists, so its task list
-          can’t be shown. Re-assign the day from Manage rotation to relink it.
+          This job came from a duty that no longer exists, so its task list
+          can’t be shown. Re-assign the day from Manage duties to relink it.
         </span>
       </div>
     );

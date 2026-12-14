@@ -544,10 +544,10 @@ const RotationCalendar = ({ templates, departmentId, tenantId, currentUserId }) 
             onClick={handleAutoRotate}
             disabled={autoRotating || clearingWeek || !templates?.length || !displayedMembers?.length}
             className="dsr-btn primary"
-            title="Auto-fill empty slots for this week with rotated duty assignments"
+            title="Auto-fill empty slots for this week, cycling duties through the crew"
           >
             {autoRotating ? <LogoSpinner size={15} /> : <Icon name="RefreshCw" size={15} />}
-            <span>{autoRotating ? 'Rotating…' : 'Auto rotate'}</span>
+            <span>{autoRotating ? 'Filling…' : 'Auto-fill'}</span>
           </button>
           <button className="dsr-btn ghost" onClick={() => setSelectedWeek(prev => prev + 1)}>
             <span className="hidden sm:inline">Next</span>
@@ -745,8 +745,8 @@ const DutySetAssignModal = ({ member, date, templates, currentAssignments = [], 
     <ModalShell onClose={onClose} isBusy={saving} panelClassName="jm-panel sm">
       <div className="jm-head">
         <div>
-          <p className="jm-eyebrow">Rotation</p>
-          <h3 className="jm-title">Assign duty sets</h3>
+          <p className="jm-eyebrow">Duties</p>
+          <h3 className="jm-title">Assign duties</h3>
           <p className="jm-sub">{member?.name} · {dateLabel}</p>
         </div>
         <button onClick={onClose} className="jm-x" title="Close">
