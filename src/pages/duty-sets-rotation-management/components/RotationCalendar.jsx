@@ -79,7 +79,7 @@ const deleteJobForAssignment = async (linkedJobId) => {
   }
 };
 
-const RotationCalendar = ({ templates, departmentId, tenantId, currentUserId }) => {
+const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentUserId }) => {
   const [selectedWeek, setSelectedWeek] = useState(0);
   const [members, setMembers] = useState([]);
   const [includedMemberIds, setIncludedMemberIds] = useState([]);
@@ -354,20 +354,46 @@ const RotationCalendar = ({ templates, departmentId, tenantId, currentUserId }) 
         })
       );
 
-      // Each duty rotates through the crew independently. Start after whoever
-      // did it most recently last week (continuity), else spread the duties
+      // ── Build the rotation UNITS ──
+      // A bundle is a set of duties the chief wants done together by one person
+      // (dayheads + captain's cabin, say). Each bundle rotates as ONE unit — the
+      // whole bundle lands on the same crew member for a given day. Any duty not
+      // in a bundle is its own unit and rotates on its own, exactly as before.
+      // The chief owns balance by deciding what goes in a bundle; Auto-fill only
+      // cycles the units fairly through the crew.
+      const templateById = {};
+      templates?.forEach(t => { if (t?.id) templateById[t?.id] = t; });
+      const bundleIdsOf = (b) => (b?.template_ids || b?.templateIds || [])?.filter(id => templateById[id]) || [];
+
+      const claimed = new Set();
+      const units = []; // { key, templateIds: [] }
+      (bundles || [])?.forEach(b => {
+        const ids = bundleIdsOf(b)?.filter(id => !claimed.has(id)) || [];
+        ids?.forEach(id => claimed.add(id));
+        if (ids?.length) units.push({ key: `bundle__${b?.id}`, templateIds: ids });
+      });
+      templates?.forEach(t => {
+        if (t?.id && !claimed.has(t?.id)) units.push({ key: `loose__${t?.id}`, templateIds: [t?.id] });
+      });
+
+      // Each unit rotates through the crew independently. Start after whoever
+      // did it most recently last week (continuity), else spread the units
       // across the crew so they don't all start on the same person.
       const memberIds = displayedMembers?.map(m => m?.id) || [];
-      const prevByDuty = {}; // dutyId → most recent prev-week row
+      const unitOfTemplate = {}; // templateId → unit.key
+      units?.forEach(u => u?.templateIds?.forEach(id => { unitOfTemplate[id] = u?.key; }));
+      const prevByUnit = {}; // unit.key → most recent prev-week row for any duty in the unit
       (prevWeekData || [])?.forEach(a => {
-        const cur = prevByDuty[a?.duty_set_template_id];
-        if (!cur || String(a?.date) > String(cur?.date)) prevByDuty[a?.duty_set_template_id] = a;
+        const ukey = unitOfTemplate[a?.duty_set_template_id];
+        if (!ukey) return;
+        const cur = prevByUnit[ukey];
+        if (!cur || String(a?.date) > String(cur?.date)) prevByUnit[ukey] = a;
       });
-      const dutyPointer = {};
-      templates?.forEach((tpl, i) => {
-        const prev = prevByDuty[tpl?.id];
+      const unitPointer = {};
+      units?.forEach((u, i) => {
+        const prev = prevByUnit[u?.key];
         const prevIdx = prev ? memberIds.indexOf(prev?.member_id) : -1;
-        dutyPointer[tpl?.id] = memberIds.length
+        unitPointer[u?.key] = memberIds.length
           ? (prevIdx >= 0 ? (prevIdx + 1) % memberIds.length : i % memberIds.length)
           : 0;
       });
@@ -402,47 +428,63 @@ const RotationCalendar = ({ templates, departmentId, tenantId, currentUserId }) 
         return !status || status === 'active';
       };
 
-      // ── Step 3: for each duty, fill its DUE days this week, rotating crew ──
+      // ── Step 3: for each unit, fill its DUE days this week, rotating crew ──
+      // The whole unit (bundle or lone duty) lands on one crew member per day,
+      // only for the duties that are actually due that day (recurrence decides
+      // WHICH, the bundle decides WHO). The unit's pointer advances once per day
+      // it is performed, so the bundle moves through the crew as a single thing.
       const newAssignments = {};
       const inserts = [];
 
       if (memberIds.length) {
-        templates?.forEach(tpl => {
+        units?.forEach(unit => {
           weekDates?.forEach(date => {
-            if (!dutyOccursOn(tpl?.recurrence, date)) return; // honour the repeat rule
             const dateKey = formatDateKey(date);
+            // Which duties in this unit are due today?
+            const dueIds = unit?.templateIds?.filter(id =>
+              dutyOccursOn(templateById[id]?.recurrence, date)) || [];
+            if (!dueIds?.length) return;
 
-            // Already on the board for that day? keep it, advance past the holder.
-            const holderId = holderByDutyDate[`${tpl?.id}__${dateKey}`];
-            if (holderId) {
-              const hIdx = memberIds.indexOf(holderId);
-              if (hIdx >= 0) dutyPointer[tpl?.id] = (hIdx + 1) % memberIds.length;
-              return;
+            // If any of the unit's due duties is already on the board that day
+            // (manual placement), keep the bundle together on that holder.
+            let memberId = null;
+            for (const id of dueIds) {
+              const h = holderByDutyDate[`${id}__${dateKey}`];
+              if (h) { memberId = h; break; }
             }
 
-            // Next AVAILABLE crew member in the rotation; skip anyone on leave
-            // that day. If everyone is away, leave the duty unassigned.
-            let memberId = null;
-            for (let k = 0; k < memberIds.length; k++) {
-              const idx = (dutyPointer[tpl?.id] + k) % memberIds.length;
-              if (availableOn(memberIds[idx], date)) {
-                memberId = memberIds[idx];
-                dutyPointer[tpl?.id] = (idx + 1) % memberIds.length;
-                break;
+            if (memberId) {
+              const hIdx = memberIds.indexOf(memberId);
+              if (hIdx >= 0) unitPointer[unit?.key] = (hIdx + 1) % memberIds.length;
+            } else {
+              // Next AVAILABLE crew member in the rotation; skip anyone on leave
+              // that day. If everyone is away, leave the unit unassigned.
+              for (let k = 0; k < memberIds.length; k++) {
+                const idx = (unitPointer[unit?.key] + k) % memberIds.length;
+                if (availableOn(memberIds[idx], date)) {
+                  memberId = memberIds[idx];
+                  unitPointer[unit?.key] = (idx + 1) % memberIds.length;
+                  break;
+                }
               }
             }
             if (!memberId) return;
 
-            const cellKey = `${memberId}__${dateKey}`;
-            const row = {
-              tenant_id: tenantId,
-              department_id: departmentId,
-              member_id: memberId,
-              date: dateKey,
-              duty_set_template_id: tpl?.id,
-            };
-            inserts?.push(row);
-            (newAssignments[cellKey] = newAssignments[cellKey] || [])?.push(row);
+            // Place every due duty in the unit that isn't already on the board.
+            dueIds?.forEach(id => {
+              if (holderByDutyDate[`${id}__${dateKey}`]) return; // already placed
+              const cellKey = `${memberId}__${dateKey}`;
+              const row = {
+                tenant_id: tenantId,
+                department_id: departmentId,
+                member_id: memberId,
+                date: dateKey,
+                duty_set_template_id: id,
+              };
+              inserts?.push(row);
+              (newAssignments[cellKey] = newAssignments[cellKey] || [])?.push(row);
+              holderByDutyDate[`${id}__${dateKey}`] = memberId; // guard duplicates
+            });
           });
         });
       }
