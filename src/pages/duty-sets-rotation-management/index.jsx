@@ -11,6 +11,7 @@ import DutySetTemplateCard from './components/DutySetTemplateCard';
 import RotationCalendar from './components/RotationCalendar';
 import CreateTemplateModal from './components/CreateTemplateModal';
 import EditTemplateModal from './components/EditTemplateModal';
+import BundleModal from './components/BundleModal';
 import '../../styles/editorial.css';
 import './duty-sets.css';
 
@@ -46,6 +47,11 @@ const DutySetsRotationManagement = () => {
   // Real duty set templates from Supabase
   const [templates, setTemplates] = useState([]);
   const [loadingTemplates, setLoadingTemplates] = useState(false);
+
+  // Reusable bundles — chief-defined groups of duties that Auto-fill rotates
+  // as one unit.
+  const [bundles, setBundles] = useState([]);
+  const [editingBundle, setEditingBundle] = useState(null); // bundle obj, or {} for new
 
   // ── Derive user department info ──
   const normalizedTenantRole = tenantRole?.toUpperCase()?.trim();
@@ -141,6 +147,62 @@ const DutySetsRotationManagement = () => {
       setTemplates([]);
     }
   }, [activeTenantId, effectiveDepartmentId, fetchTemplates]);
+
+  // ── Fetch duty bundles ──
+  const fetchBundles = useCallback(async () => {
+    if (!activeTenantId || !effectiveDepartmentId) { setBundles([]); return; }
+    try {
+      const { data, error } = await supabase
+        ?.from('duty_bundles')
+        ?.select('id, name, template_ids, department_id, tenant_id')
+        ?.eq('tenant_id', activeTenantId)
+        ?.eq('department_id', effectiveDepartmentId)
+        ?.order('created_at', { ascending: true });
+      if (error) throw error;
+      setBundles((data || []).map(b => ({ ...b, template_ids: Array.isArray(b?.template_ids) ? b.template_ids : [] })));
+    } catch (err) {
+      console.warn('[DutySets] fetchBundles error:', err);
+    }
+  }, [activeTenantId, effectiveDepartmentId]);
+
+  useEffect(() => { fetchBundles(); }, [fetchBundles]);
+
+  // ── Create / update a bundle ──
+  const handleSaveBundle = async ({ id, name, templateIds }) => {
+    if (!activeTenantId || !effectiveDepartmentId || !name?.trim()) return;
+    const ids = (templateIds || []).filter(Boolean);
+    try {
+      if (id) {
+        const { error } = await supabase?.from('duty_bundles')
+          ?.update({ name: name.trim(), template_ids: ids, updated_at: new Date().toISOString() })
+          ?.eq('id', id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase?.from('duty_bundles')?.insert({
+          tenant_id: activeTenantId,
+          department_id: effectiveDepartmentId,
+          name: name.trim(),
+          template_ids: ids,
+          created_by: actingUserId,
+        });
+        if (error) throw error;
+      }
+      setEditingBundle(null);
+      await fetchBundles();
+    } catch (err) {
+      console.warn('[DutySets] saveBundle error:', err);
+    }
+  };
+
+  const handleDeleteBundle = async (bundleId) => {
+    try {
+      const { error } = await supabase?.from('duty_bundles')?.delete()?.eq('id', bundleId);
+      if (error) throw error;
+      setBundles(prev => prev?.filter(b => b?.id !== bundleId));
+    } catch (err) {
+      console.warn('[DutySets] deleteBundle error:', err);
+    }
+  };
 
   // ── When was each task last ticked off? ──
   // Drives the monthly "last done" line and the over-three-weeks flag. One
@@ -492,6 +554,13 @@ const DutySetsRotationManagement = () => {
             Duties
           </button>
           <button
+            onClick={() => setView('bundles')}
+            className={`dsr-tab${view === 'bundles' ? ' on' : ''}`}
+          >
+            <Icon name="Layers" size={15} />
+            Bundles
+          </button>
+          <button
             onClick={() => setView('rotation')}
             className={`dsr-tab${view === 'rotation' ? ' on' : ''}`}
           >
@@ -674,10 +743,65 @@ const DutySetsRotationManagement = () => {
           </div>
         )}
 
+        {/* Bundles View */}
+        {view === 'bundles' && (
+          <div className="dsr-bundles">
+            <div className="dsr-bundles-head">
+              <p className="dsr-bundles-intro">
+                Group duties into “a fair day’s work”. Auto-fill rotates each bundle
+                through the crew as one unit, so bundled duties stay together.
+              </p>
+              <button className="dsr-btn primary" onClick={() => setEditingBundle({})}>
+                <Icon name="Plus" size={15} />
+                New bundle
+              </button>
+            </div>
+            {bundles?.length === 0 ? (
+              <div className="dsr-empty">
+                <div className="dsr-empty-ico"><Icon name="Layers" size={22} /></div>
+                <h3 className="dsr-empty-t">No bundles yet</h3>
+                <p className="dsr-empty-s">
+                  Create one to group duties (e.g. Dayheads + Captain’s Cabin) that
+                  should go to the same person.
+                </p>
+              </div>
+            ) : (
+              <div className="dsr-bundlelist">
+                {bundles.map(b => {
+                  const items = (b?.template_ids || [])
+                    .map(id => templates?.find(t => t?.id === id))
+                    .filter(Boolean);
+                  return (
+                    <div key={b?.id} className="dsr-bundlecard">
+                      <div className="dsr-bundlecard-head">
+                        <h3 className="dsr-bundlecard-name">{b?.name}</h3>
+                        <div className="dsr-bundlecard-actions">
+                          <button className="dsr-iconbtn" title="Edit bundle" onClick={() => setEditingBundle(b)}>
+                            <Icon name="Pencil" size={14} />
+                          </button>
+                          <button className="dsr-iconbtn danger" title="Delete bundle" onClick={() => handleDeleteBundle(b?.id)}>
+                            <Icon name="Trash2" size={14} />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="dsr-bundlechips">
+                        {items.length === 0
+                          ? <span className="dsr-bundlechip muted">No duties — add some</span>
+                          : items.map(t => <span key={t?.id} className="dsr-bundlechip">{t?.name}</span>)}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Rotation Calendar View */}
         {view === 'rotation' && (
           <RotationCalendar
             templates={templates}
+            bundles={bundles}
             departmentId={effectiveDepartmentId}
             tenantId={activeTenantId}
             currentUserId={actingUserId}
@@ -700,6 +824,15 @@ const DutySetsRotationManagement = () => {
           existingTemplates={templates}
           onClose={() => setEditingTemplate(null)}
           onSave={handleEditTemplate}
+        />
+      )}
+
+      {editingBundle && (
+        <BundleModal
+          bundle={editingBundle}
+          templates={templates}
+          onClose={() => setEditingBundle(null)}
+          onSave={handleSaveBundle}
         />
       )}
     </div>
