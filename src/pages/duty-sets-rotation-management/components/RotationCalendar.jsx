@@ -7,6 +7,7 @@ import '../../team-jobs-management/job-modals.css';
 import '../duty-sets.css';
 import { supabase } from '../../../lib/supabaseClient';
 import { dutyOccursOn } from '../utils/dutyRecurrence';
+import { buildStatusPeriods, getStatusForDay } from '../../../utils/crewStatus';
 
 // ── Color palette for duty templates ──
 const TEMPLATE_COLORS = [
@@ -371,6 +372,36 @@ const RotationCalendar = ({ templates, departmentId, tenantId, currentUserId }) 
           : 0;
       });
 
+      // ── Availability: skip crew who are on leave on a given day ──
+      // Status comes from crew_status_history; buildStatusPeriods extends the
+      // latest status forward, so someone on leave now stays unavailable across
+      // the week being filled.
+      const userIdByMember = {};
+      displayedMembers?.forEach(m => { userIdByMember[m?.id] = m?.user_id || null; });
+      const availUserIds = [...new Set(Object.values(userIdByMember)?.filter(Boolean))];
+      const periodsByUser = {};
+      if (availUserIds.length) {
+        const { data: statusRows } = await supabase
+          ?.from('crew_status_history')
+          ?.select('user_id, new_status, changed_at')
+          ?.eq('tenant_id', tenantId)
+          ?.in('user_id', availUserIds)
+          ?.neq('source', 'calendar')
+          ?.order('changed_at', { ascending: true });
+        const byUser = {};
+        (statusRows || [])?.forEach(r => { (byUser[r?.user_id] = byUser[r?.user_id] || [])?.push(r); });
+        Object.entries(byUser)?.forEach(([uid, rows]) => { periodsByUser[uid] = buildStatusPeriods(rows); });
+      }
+      // Available = Active (or no status history at all). Any leave/travel
+      // status makes the member unavailable for that date.
+      const availableOn = (memberId, date) => {
+        const uid = userIdByMember[memberId];
+        const periods = uid ? periodsByUser[uid] : null;
+        if (!periods || !periods.length) return true;
+        const status = getStatusForDay(periods, date);
+        return !status || status === 'active';
+      };
+
       // ── Step 3: for each duty, fill its DUE days this week, rotating crew ──
       const newAssignments = {};
       const inserts = [];
@@ -389,8 +420,18 @@ const RotationCalendar = ({ templates, departmentId, tenantId, currentUserId }) 
               return;
             }
 
-            const memberId = memberIds[dutyPointer[tpl?.id] % memberIds.length];
-            dutyPointer[tpl?.id] = (dutyPointer[tpl?.id] + 1) % memberIds.length;
+            // Next AVAILABLE crew member in the rotation; skip anyone on leave
+            // that day. If everyone is away, leave the duty unassigned.
+            let memberId = null;
+            for (let k = 0; k < memberIds.length; k++) {
+              const idx = (dutyPointer[tpl?.id] + k) % memberIds.length;
+              if (availableOn(memberIds[idx], date)) {
+                memberId = memberIds[idx];
+                dutyPointer[tpl?.id] = (idx + 1) % memberIds.length;
+                break;
+              }
+            }
+            if (!memberId) return;
 
             const cellKey = `${memberId}__${dateKey}`;
             const row = {
