@@ -9,6 +9,19 @@ import { supabase } from '../../../lib/supabaseClient';
 import { dutyOccursOn } from '../utils/dutyRecurrence';
 import { buildStatusPeriods, getStatusForDay } from '../../../utils/crewStatus';
 
+// ── One consistent colour per duty ──
+// Not chunky pills — just a dot + the duty name tinted, so the same duty keeps
+// the same colour every day and you can trace how it flows across the week.
+// Deep, readable tones on white (brand terracotta sits in the set).
+const DUTY_COLORS = [
+  '#2563EB', '#059669', '#C65A1A', '#7C3AED', '#DB2777',
+  '#0891B2', '#CA8A04', '#4F46E5', '#DC2626', '#0D9488',
+];
+const getDutyColor = (templateId, templates) => {
+  const idx = templates?.findIndex(t => t?.id === templateId);
+  return DUTY_COLORS[(idx >= 0 ? idx : 0) % DUTY_COLORS.length];
+};
+
 // ── Sync a team_job for a rotation assignment ──
 // Creates a new job if none exists, updates if one already exists.
 // Returns the job id.
@@ -319,28 +332,9 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
     return row;
   };
 
-  // ── Drop a whole bundle onto a cell ──
-  // Adds every duty in the bundle that isn't already on that person's day, so
-  // bundled duties land together on the one person — the same grouping
-  // Auto-fill produces, placed by hand (drag or drop).
-  const applyBundleToCell = async (bundle, memberId, date) => {
-    if (!bundle || !memberId || !date) return;
-    const ids = (bundle?.template_ids || bundle?.templateIds || [])?.filter(Boolean) || [];
-    setSavingAssignment(true);
-    try {
-      for (const templateId of ids) {
-        await addDutyToCell(templateId, memberId, date);
-      }
-    } catch (err) {
-      console.warn('[RotationCalendar] applyBundle error:', err);
-    } finally {
-      setSavingAssignment(false);
-    }
-  };
-
-  // ── Drag-and-drop: payload is { kind:'duty'|'bundle', id } ──
-  const handlePaletteDragStart = (kind, id) => (e) => {
-    try { e.dataTransfer.setData('text/plain', JSON.stringify({ kind, id })); } catch {}
+  // ── Drag-and-drop: drag a duty from the palette onto a day cell ──
+  const handlePaletteDragStart = (templateId) => (e) => {
+    try { e.dataTransfer.setData('text/plain', String(templateId)); } catch {}
     if (e?.dataTransfer) e.dataTransfer.effectAllowed = 'copy';
     setDragging(true);
   };
@@ -354,17 +348,11 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
     e.preventDefault();
     setDragOverKey(null);
     setDragging(false);
-    let payload = null;
-    try { payload = JSON.parse(e.dataTransfer.getData('text/plain')); } catch { return; }
-    if (!payload?.id) return;
+    const templateId = e?.dataTransfer?.getData('text/plain');
+    if (!templateId) return;
     setSavingAssignment(true);
     try {
-      if (payload.kind === 'bundle') {
-        const bundle = (bundles || [])?.find(b => b?.id === payload.id);
-        await applyBundleToCell(bundle, memberId, date);
-      } else {
-        await addDutyToCell(payload.id, memberId, date);
-      }
+      await addDutyToCell(templateId, memberId, date);
     } catch (err) {
       console.warn('[RotationCalendar] drop error:', err);
     } finally {
@@ -737,29 +725,16 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
             Drag onto the schedule
           </span>
           <div className="rc-palette-chips">
-            {(bundles || [])?.filter(b => (b?.template_ids || b?.templateIds || [])?.length)?.map(b => (
-              <span
-                key={`b-${b?.id}`}
-                className="rc-chip bundle"
-                draggable
-                onDragStart={handlePaletteDragStart('bundle', b?.id)}
-                onDragEnd={() => { setDragging(false); setDragOverKey(null); }}
-                title={`Bundle · ${(b?.template_ids || b?.templateIds || [])?.length} duties`}
-              >
-                <Icon name="Layers" size={12} />
-                {b?.name}
-              </span>
-            ))}
             {templates?.map(template => (
               <span
                 key={template?.id}
                 className="rc-chip"
                 draggable
-                onDragStart={handlePaletteDragStart('duty', template?.id)}
+                onDragStart={handlePaletteDragStart(template?.id)}
                 onDragEnd={() => { setDragging(false); setDragOverKey(null); }}
                 title="Drag onto a day"
               >
-                <span className="rc-chip-dot" />
+                <span className="rc-chip-dot" style={{ background: getDutyColor(template?.id, templates) }} />
                 {template?.name}
               </span>
             ))}
@@ -854,9 +829,11 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
               const entries = cell?.map(a => ({
                 id: a?.id,
                 name: getTemplateName(a?.duty_set_template_id),
+                color: getDutyColor(a?.duty_set_template_id, templates),
               }))?.filter(e => e?.name);
               const cellKey = `${member?.id}__${formatDateKey(date)}`;
               const isOver = dragOverKey === cellKey;
+              const lead = entries?.[0]?.color;
               return (
                 <div
                   key={idx}
@@ -865,6 +842,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
                   onDragLeave={() => { if (dragOverKey === cellKey) setDragOverKey(null); }}
                   onDrop={handleCellDrop(member?.id, date)}
                   className={`rc-cell rc-daycell${entries?.length ? ' filled' : ''}${isOver ? ' dragover' : ''}`}
+                  style={entries?.length && !isOver ? { boxShadow: `inset 3px 0 0 ${lead}` } : undefined}
                   title={entries?.length
                     ? `${entries?.map(e => e?.name)?.join(' + ')} — click to change`
                     : `Assign duty to ${member?.name} on ${date?.toLocaleDateString(dateLocale())}`}
@@ -872,8 +850,8 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
                   {entries?.length > 0 ? (
                     <span className="rc-dutystack">
                       {entries?.map(e => (
-                        <span key={e?.id} className="rc-dutyname">
-                          <span className="dot" />
+                        <span key={e?.id} className="rc-dutyname" style={{ color: e?.color }}>
+                          <span className="dot" style={{ background: e?.color }} />
                           {e?.name}
                         </span>
                       ))}

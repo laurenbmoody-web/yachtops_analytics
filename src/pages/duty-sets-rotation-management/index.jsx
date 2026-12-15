@@ -511,35 +511,68 @@ const DutySetsRotationManagement = () => {
           </div>
         </div>
 
-        {/* View toggle */}
-        <div className="dsr-tabs">
-          <button
-            onClick={() => setView('templates')}
-            className={`dsr-tab${view === 'templates' ? ' on' : ''}`}
-          >
-            <Icon name="FileText" size={15} />
-            Duties
-          </button>
-          <button
-            onClick={() => setView('bundles')}
-            className={`dsr-tab${view === 'bundles' ? ' on' : ''}`}
-          >
-            <Icon name="Layers" size={15} />
-            Bundles
-          </button>
-          <button
-            onClick={() => setView('rotation')}
-            className={`dsr-tab${view === 'rotation' ? ' on' : ''}`}
-          >
-            <Icon name="CalendarDays" size={15} />
-            Schedule
-          </button>
+        {/* View toggle — department sits here so it's reachable from every tab */}
+        <div className="dsr-tabsbar">
+          <div className="dsr-tabs">
+            <button
+              onClick={() => setView('templates')}
+              className={`dsr-tab${view === 'templates' ? ' on' : ''}`}
+            >
+              <Icon name="FileText" size={15} />
+              Duties
+            </button>
+            <button
+              onClick={() => setView('bundles')}
+              className={`dsr-tab${view === 'bundles' ? ' on' : ''}`}
+            >
+              <Icon name="Layers" size={15} />
+              Bundles
+            </button>
+            <button
+              onClick={() => setView('rotation')}
+              className={`dsr-tab${view === 'rotation' ? ' on' : ''}`}
+            >
+              <Icon name="CalendarDays" size={15} />
+              Schedule
+            </button>
+          </div>
+
+          {/* Department — COMMAND picks any; CHIEF/HOD locked to their own */}
+          {isCommandUser && departments?.length > 0 && (
+            <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
+              <button className="dsr-tool" onClick={() => { setShowDeptMenu(v => !v); setShowSortMenu(false); }}>
+                <Icon name="Building2" size={15} />
+                <span>{departments?.find(d => d?.id === selectedDepartmentId)?.name || 'Select department'}</span>
+                <Icon name="ChevronDown" size={13} className={showDeptMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
+              </button>
+              {showDeptMenu && (
+                <div className="dsr-menu">
+                  {departments?.map(d => (
+                    <button
+                      key={d?.id}
+                      className={`dsr-menuitem${selectedDepartmentId === d?.id ? ' on' : ''}`}
+                      onClick={() => { setSelectedDepartmentId(d?.id); setShowDeptMenu(false); }}
+                    >
+                      {d?.name}
+                      {selectedDepartmentId === d?.id && <Icon name="Check" size={14} />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          {isChiefOrHod && userDepartmentId && departments?.length > 0 && (
+            <span className="dsr-deptchip">
+              <Icon name="Building2" size={14} />
+              {departments?.find(d => d?.id === userDepartmentId)?.name || 'My department'}
+            </span>
+          )}
         </div>
 
         {/* Templates View */}
         {view === 'templates' && (
           <div>
-            {/* Toolbar — full-width search, then department + sort beneath */}
+            {/* Toolbar — full-length search with sort to its right */}
             <div className="dsr-toolbar">
               <div className="dsr-search">
                 <Icon name="Search" size={15} />
@@ -557,39 +590,6 @@ const DutySetsRotationManagement = () => {
               </div>
 
               <div className="dsr-toolrow">
-                {/* Department — COMMAND picks; CHIEF/HOD are locked to their own */}
-                {isCommandUser && departments?.length > 0 && (
-                  <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
-                    <button className="dsr-tool" onClick={() => { setShowDeptMenu(v => !v); setShowSortMenu(false); }}>
-                      <Icon name="Building2" size={15} />
-                      <span>
-                        {departments?.find(d => d?.id === selectedDepartmentId)?.name || 'Select department'}
-                      </span>
-                      <Icon name="ChevronDown" size={13} className={showDeptMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
-                    </button>
-                    {showDeptMenu && (
-                      <div className="dsr-menu left">
-                        {departments?.map(d => (
-                          <button
-                            key={d?.id}
-                            className={`dsr-menuitem${selectedDepartmentId === d?.id ? ' on' : ''}`}
-                            onClick={() => { setSelectedDepartmentId(d?.id); setShowDeptMenu(false); }}
-                          >
-                            {d?.name}
-                            {selectedDepartmentId === d?.id && <Icon name="Check" size={14} />}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-                {isChiefOrHod && userDepartmentId && departments?.length > 0 && (
-                  <span className="dsr-deptchip">
-                    <Icon name="Building2" size={14} />
-                    {departments?.find(d => d?.id === userDepartmentId)?.name || 'My department'}
-                  </span>
-                )}
-
                 {/* Sort — reads "Sort" until an order is chosen */}
                 <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
                   <button
