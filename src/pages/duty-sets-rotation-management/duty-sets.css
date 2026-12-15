@@ -74,11 +74,14 @@
 .dsr-tab.on svg { color: #C65A1A; }
 
 /* ── toolbar ────────────────────────────────────────────────── */
-/* one row: full-length search grows, department + sort sit to its right */
-.dsr-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
-.dsr-search { position: relative; flex: 1 1 320px; min-width: 240px; max-width: none; }
+/* controls bar — matched to the Jobs page exactly: header margin-bottom 22px
+   + toolbar padding-top 10px = same gap, search flex:1 min-width:200px left */
+.dsr-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; margin: 0; }
+.dsr-search { position: relative; flex: 1; min-width: 200px; max-width: none; }
 /* controls (department + sort) sit to the right of the search on every view */
 .dsr-toolrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex-shrink: 0; margin-left: auto; }
+/* view tabs sit on their own line just below the controls bar */
+.dsr-toolbar + .dsr-tabs { margin: 6px 0 20px; }
 .dsr-search > svg {
   position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
   color: #AEB4C2; pointer-events: none;
