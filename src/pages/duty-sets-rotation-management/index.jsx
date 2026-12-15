@@ -27,12 +27,6 @@ const TEMPLATE_SORT_OPTIONS = [
   { value: 'tasks-desc', label: 'Most tasks' },
 ];
 
-const BUNDLE_SORT_OPTIONS = [
-  { value: 'name-asc', label: 'Name (A \u2192 Z)' },
-  { value: 'name-desc', label: 'Name (Z \u2192 A)' },
-  { value: 'duties-desc', label: 'Most duties' },
-];
-
 const DutySetsRotationManagement = () => {
   const navigate = useNavigate();
   const { currentUser, tenantRole, session, bootstrapComplete } = useAuth();
@@ -61,9 +55,6 @@ const DutySetsRotationManagement = () => {
   // as one unit.
   const [bundles, setBundles] = useState([]);
   const [editingBundle, setEditingBundle] = useState(null); // bundle obj, or {} for new
-  const [bundleSearch, setBundleSearch] = useState('');
-  const [bundleSort, setBundleSort] = useState('default');
-  const [showBundleSort, setShowBundleSort] = useState(false);
 
   // ── Derive user department info ──
   const normalizedTenantRole = tenantRole?.toUpperCase()?.trim();
@@ -445,33 +436,22 @@ const DutySetsRotationManagement = () => {
   const activeDeptName =
     departments?.find(d => d?.id === (effectiveDepartmentId || userDepartmentId))?.name || 'All departments';
 
-  // Bundles — search + sort for the Bundles view's toolbar
-  const bundleSortLabel = BUNDLE_SORT_OPTIONS?.find(o => o?.value === bundleSort)?.label;
-  const visibleBundles = (() => {
-    const q = bundleSearch?.toLowerCase()?.trim();
-    const matched = (bundles || [])?.filter(b => !q || b?.name?.toLowerCase()?.includes(q));
-    const count = (b) => (b?.template_ids || [])?.length;
-    return [...matched]?.sort((a, b) => {
-      switch (bundleSort) {
-        case 'name-asc': return String(a?.name || '')?.localeCompare(String(b?.name || ''));
-        case 'name-desc': return String(b?.name || '')?.localeCompare(String(a?.name || ''));
-        case 'duties-desc': return count(b) - count(a);
-        default: return 0; // natural (created) order
-      }
+  // Which bundle(s) each duty belongs to — shown as a tag on its duty card
+  const bundleNamesByTemplate = (() => {
+    const map = {};
+    (bundles || [])?.forEach(b => {
+      (b?.template_ids || [])?.forEach(id => { (map[id] = map[id] || [])?.push(b?.name); });
     });
+    return map;
   })();
 
-  // ── View tabs — live on the controls row (left of search) so the
-  // search/department/sort bar lands in the same place as the Jobs page ──
+  // ── View tabs — sit inside the content card's header strip (Option E).
+  // Two tabs only: bundling now happens inside the Duties view itself. ──
   const renderTabs = () => (
     <div className="dsr-tabs">
       <button onClick={() => setView('templates')} className={`dsr-tab${view === 'templates' ? ' on' : ''}`}>
         <Icon name="FileText" size={15} />
         Duties
-      </button>
-      <button onClick={() => setView('bundles')} className={`dsr-tab${view === 'bundles' ? ' on' : ''}`}>
-        <Icon name="Layers" size={15} />
-        Bundles
       </button>
       <button onClick={() => setView('rotation')} className={`dsr-tab${view === 'rotation' ? ' on' : ''}`}>
         <Icon name="CalendarDays" size={15} />
@@ -553,7 +533,7 @@ const DutySetsRotationManagement = () => {
   }
 
   return (
-    <div className="dsr-page" onClick={() => { setShowDeptMenu(false); setShowBoardMenu(false); setShowSortMenu(false); setShowBundleSort(false); }}>
+    <div className="dsr-page" onClick={() => { setShowDeptMenu(false); setShowBoardMenu(false); setShowSortMenu(false); }}>
       <Header />
       <div className="dsr-wrap">
         {/* Back to jobs — Manage rotation is reached from the Jobs header */}
@@ -580,16 +560,6 @@ const DutySetsRotationManagement = () => {
             <h1 className="dsr-headline">
               DUTIES<span className="punc">,</span> <em>on schedule</em><span className="punc">.</span>
             </h1>
-          </div>
-          <div className="dsr-actions">
-            <button className="dsr-btn ghost">
-              <Icon name="Download" size={15} />
-              <span className="hidden sm:inline">Export schedule</span>
-            </button>
-            <button className="dsr-btn primary" onClick={() => setShowCreateTemplate(true)}>
-              <Icon name="Plus" size={15} />
-              New duty
-            </button>
           </div>
         </div>
 
@@ -654,15 +624,55 @@ const DutySetsRotationManagement = () => {
               </div>
             </div>
 
-            {renderTabs()}
-
-            {/* Template library */}
-            {loadingTemplates ? (
-              <div className="dsr-empty">
-                <LogoSpinner size={32} className="mx-auto mb-4" />
-                <p className="dsr-empty-s">Loading templates…</p>
+            <div className="dsr-viewcard">
+              <div className="dsr-viewcard-bar">
+                {renderTabs()}
+                <div className="dsr-viewcard-barright">
+                  <span className="dsr-viewcard-meta">
+                    {templateCount} {templateCount === 1 ? 'duty' : 'duties'}
+                  </span>
+                  <button className="dsr-cardadd" onClick={() => setShowCreateTemplate(true)} title="New duty">
+                    <Icon name="Plus" size={15} />
+                    <span className="lbl">New duty</span>
+                  </button>
+                </div>
               </div>
-            ) : (
+
+              {/* Bundles — managed right here, not a separate tab. A bundle is
+                  just a group of duties that rotate to one person in Auto-fill. */}
+              <div className="dsr-bundlestrip">
+                <span className="dsr-bundlestrip-label">Bundles</span>
+                {bundles?.map(b => (
+                  <button
+                    key={b?.id}
+                    className="dsr-bundlepill"
+                    onClick={() => setEditingBundle(b)}
+                    title="Edit bundle"
+                  >
+                    <Icon name="Layers" size={12} />
+                    {b?.name}
+                    <span className="n">{(b?.template_ids || [])?.length}</span>
+                  </button>
+                ))}
+                <button
+                  className="dsr-bundlestrip-new"
+                  onClick={() => setEditingBundle({})}
+                  disabled={!templates?.length}
+                  title={templates?.length ? 'Group duties into a bundle' : 'Create some duties first'}
+                >
+                  <Icon name="Plus" size={13} />
+                  New bundle
+                </button>
+              </div>
+
+              <div className="dsr-viewcard-body">
+                {/* Template library */}
+                {loadingTemplates ? (
+                  <div className="dsr-empty">
+                    <LogoSpinner size={32} className="mx-auto mb-4" />
+                    <p className="dsr-empty-s">Loading templates…</p>
+                  </div>
+                ) : (
               <div>
                 {Object.entries(groupedTemplates)?.map(([category, categoryTemplates]) => (
                   <div key={category} className="dsr-cat">
@@ -715,6 +725,7 @@ const DutySetsRotationManagement = () => {
                           onDelete={handleDeleteTemplate}
                           onEdit={setEditingTemplate}
                           lastDoneById={lastDoneById}
+                          bundleNames={bundleNamesByTemplate[template?.id] || []}
                         />
                       ))}
                     </div>
@@ -738,128 +749,12 @@ const DutySetsRotationManagement = () => {
                 )}
               </div>
             )}
+              </div>
+            </div>
           </div>
         )}
 
-        {/* Bundles View */}
-        {view === 'bundles' && (
-          <div className="dsr-bundles">
-            {/* Controls bar — search at the exact Jobs-page position/spacing */}
-            <div className="dsr-toolbar">
-              <div className="dsr-search">
-                <Icon name="Search" size={15} />
-                <input
-                  type="text"
-                  placeholder="Search bundles…"
-                  value={bundleSearch}
-                  onChange={(e) => setBundleSearch(e?.target?.value)}
-                />
-                {bundleSearch && (
-                  <button className="dsr-search-clear" onClick={() => setBundleSearch('')} title="Clear search">
-                    <Icon name="X" size={14} />
-                  </button>
-                )}
-              </div>
-              <div className="dsr-toolrow">
-                {renderDeptPicker()}
-                <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
-                  <button
-                    className={`dsr-tool${bundleSort !== 'default' ? ' on' : ''}`}
-                    onClick={() => { setShowBundleSort(v => !v); setShowDeptMenu(false); }}
-                  >
-                    <Icon name="ArrowUpDown" size={15} />
-                    <span>Sort</span>
-                    {bundleSortLabel && <span className="dsr-tool-cur">· {bundleSortLabel}</span>}
-                    <Icon name="ChevronDown" size={13} className={showBundleSort ? 'rotate-180 transition-transform' : 'transition-transform'} />
-                  </button>
-                  {showBundleSort && (
-                    <div className="dsr-menu">
-                      {BUNDLE_SORT_OPTIONS?.map(o => (
-                        <button
-                          key={o?.value}
-                          className={`dsr-menuitem${bundleSort === o?.value ? ' on' : ''}`}
-                          onClick={() => { setBundleSort(o?.value); setShowBundleSort(false); }}
-                        >
-                          {o?.label}
-                          {bundleSort === o?.value && <Icon name="Check" size={14} />}
-                        </button>
-                      ))}
-                      <div className="dsr-menu-foot">
-                        <button
-                          className="dsr-menu-clear"
-                          disabled={bundleSort === 'default'}
-                          onClick={() => setBundleSort('default')}
-                        >
-                          Reset
-                        </button>
-                        <button className="dsr-menu-done" onClick={() => setShowBundleSort(false)}>Done</button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {renderTabs()}
-
-            <div className="dsr-bundles-head">
-              <p className="dsr-bundles-intro">
-                Group duties into “a fair day’s work”. Auto-fill rotates each bundle
-                through the crew as one unit, so bundled duties stay together.
-              </p>
-              <button className="dsr-btn primary" onClick={() => setEditingBundle({})}>
-                <Icon name="Plus" size={15} />
-                New bundle
-              </button>
-            </div>
-            {bundles?.length === 0 ? (
-              <div className="dsr-empty">
-                <div className="dsr-empty-ico"><Icon name="Layers" size={22} /></div>
-                <h3 className="dsr-empty-t">No bundles yet</h3>
-                <p className="dsr-empty-s">
-                  Create one to group duties (e.g. Dayheads + Captain’s Cabin) that
-                  should go to the same person.
-                </p>
-              </div>
-            ) : visibleBundles?.length === 0 ? (
-              <div className="dsr-empty">
-                <div className="dsr-empty-ico"><Icon name="Search" size={22} /></div>
-                <h3 className="dsr-empty-t">No bundles match</h3>
-                <p className="dsr-empty-s">Try a different search.</p>
-              </div>
-            ) : (
-              <div className="dsr-bundlelist">
-                {visibleBundles.map(b => {
-                  const items = (b?.template_ids || [])
-                    .map(id => templates?.find(t => t?.id === id))
-                    .filter(Boolean);
-                  return (
-                    <div key={b?.id} className="dsr-bundlecard">
-                      <div className="dsr-bundlecard-head">
-                        <h3 className="dsr-bundlecard-name">{b?.name}</h3>
-                        <div className="dsr-bundlecard-actions">
-                          <button className="dsr-iconbtn" title="Edit bundle" onClick={() => setEditingBundle(b)}>
-                            <Icon name="Pencil" size={14} />
-                          </button>
-                          <button className="dsr-iconbtn danger" title="Delete bundle" onClick={() => handleDeleteBundle(b?.id)}>
-                            <Icon name="Trash2" size={14} />
-                          </button>
-                        </div>
-                      </div>
-                      <div className="dsr-bundlechips">
-                        {items.length === 0
-                          ? <span className="dsr-bundlechip muted">No duties — add some</span>
-                          : items.map(t => <span key={t?.id} className="dsr-bundlechip">{t?.name}</span>)}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Rotation Calendar View */}
+        {/* Schedule View */}
         {view === 'rotation' && (
           <div>
             {/* Controls bar — department at the exact Jobs-page slot */}
@@ -869,15 +764,27 @@ const DutySetsRotationManagement = () => {
               </div>
             </div>
 
-            {renderTabs()}
-
-            <RotationCalendar
-              templates={templates}
-              bundles={bundles}
-              departmentId={effectiveDepartmentId}
-              tenantId={activeTenantId}
-              currentUserId={actingUserId}
-            />
+            <div className="dsr-viewcard">
+              <div className="dsr-viewcard-bar">
+                {renderTabs()}
+                <div className="dsr-viewcard-barright">
+                  {/* Export lives here — only on the Schedule view */}
+                  <button className="dsr-btn ghost" title="Export the schedule">
+                    <Icon name="Download" size={15} />
+                    <span className="hidden sm:inline">Export schedule</span>
+                  </button>
+                </div>
+              </div>
+              <div className="dsr-viewcard-body sched">
+                <RotationCalendar
+                  templates={templates}
+                  bundles={bundles}
+                  departmentId={effectiveDepartmentId}
+                  tenantId={activeTenantId}
+                  currentUserId={actingUserId}
+                />
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -906,6 +813,7 @@ const DutySetsRotationManagement = () => {
           templates={templates}
           onClose={() => setEditingBundle(null)}
           onSave={handleSaveBundle}
+          onDelete={handleDeleteBundle}
         />
       )}
     </div>

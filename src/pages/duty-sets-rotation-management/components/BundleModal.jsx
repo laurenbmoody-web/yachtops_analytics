@@ -6,7 +6,7 @@ import '../duty-sets.css';
 
 // Create / edit a reusable duty bundle: a name and the duties that belong to
 // it. Auto-fill rotates the bundle through the crew as one unit.
-const BundleModal = ({ bundle, templates = [], onClose, onSave }) => {
+const BundleModal = ({ bundle, templates = [], onClose, onSave, onDelete }) => {
   const isEdit = !!bundle?.id;
   const [name, setName] = useState(bundle?.name || '');
   const [selected, setSelected] = useState(() => new Set(bundle?.template_ids || []));
@@ -83,7 +83,19 @@ const BundleModal = ({ bundle, templates = [], onClose, onSave }) => {
       </div>
 
       <div className="jm-foot">
-        <button type="button" className="jm-btn ghost" onClick={onClose}>Cancel</button>
+        {isEdit && onDelete ? (
+          <button
+            type="button"
+            className="jm-btn danger"
+            disabled={saving}
+            onClick={() => { onDelete(bundle?.id); onClose(); }}
+          >
+            <Icon name="Trash2" size={15} />
+            Delete
+          </button>
+        ) : (
+          <button type="button" className="jm-btn ghost" onClick={onClose}>Cancel</button>
+        )}
         <div className="spacer" />
         <button type="button" className="jm-btn primary" disabled={!canSave} onClick={submit}>
           <Icon name="Check" size={15} />

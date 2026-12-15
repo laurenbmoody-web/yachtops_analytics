@@ -4,7 +4,7 @@ import '../duty-sets.css';
 import { groupTemplateTasks } from '../../team-jobs-management/utils/dutyTasks';
 import { isoToUK } from '../../../utils/dateFormat';
 
-const DutySetTemplateCard = ({ template, onDuplicate, onDelete, onEdit, lastDoneById = {} }) => {
+const DutySetTemplateCard = ({ template, onDuplicate, onDelete, onEdit, lastDoneById = {}, bundleNames = [] }) => {
   const [showMenu, setShowMenu] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const menuRef = useRef(null);
@@ -76,6 +76,17 @@ const DutySetTemplateCard = ({ template, onDuplicate, onDelete, onEdit, lastDone
           </span>
         )}
       </div>
+
+      {bundleNames?.length > 0 && (
+        <div className="dsr-card-bundles">
+          {bundleNames.map((name, i) => (
+            <span key={i} className="dsr-card-bundletag" title={`In bundle “${name}” — rotates together in Auto-fill`}>
+              <Icon name="Layers" size={11} />
+              {name}
+            </span>
+          ))}
+        </div>
+      )}
 
       {taskCount > 0 && (
         <button onClick={() => setExpanded(!expanded)} className="dsr-card-toggle">
