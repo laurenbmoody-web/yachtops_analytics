@@ -55,6 +55,7 @@ const DutySetsRotationManagement = () => {
   // as one unit.
   const [bundles, setBundles] = useState([]);
   const [editingBundle, setEditingBundle] = useState(null); // bundle obj, or {} for new
+  const [showBundleMenu, setShowBundleMenu] = useState(false);
 
   // ── Derive user department info ──
   const normalizedTenantRole = tenantRole?.toUpperCase()?.trim();
@@ -533,7 +534,7 @@ const DutySetsRotationManagement = () => {
   }
 
   return (
-    <div className="dsr-page" onClick={() => { setShowDeptMenu(false); setShowBoardMenu(false); setShowSortMenu(false); }}>
+    <div className="dsr-page" onClick={() => { setShowDeptMenu(false); setShowBoardMenu(false); setShowSortMenu(false); setShowBundleMenu(false); }}>
       <Header />
       <div className="dsr-wrap">
         {/* Back to jobs — Manage rotation is reached from the Jobs header */}
@@ -628,41 +629,56 @@ const DutySetsRotationManagement = () => {
               <div className="dsr-viewcard-bar">
                 {renderTabs()}
                 <div className="dsr-viewcard-barright">
-                  <span className="dsr-viewcard-meta">
-                    {templateCount} {templateCount === 1 ? 'duty' : 'duties'}
-                  </span>
+                  {/* Bundles — a quiet dropdown, not a bar. Group duties that
+                      rotate to one person in Auto-fill. */}
+                  <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
+                    <button
+                      className="dsr-tool"
+                      onClick={() => { setShowBundleMenu(v => !v); setShowDeptMenu(false); setShowSortMenu(false); }}
+                      title="Group duties into bundles"
+                    >
+                      <Icon name="Layers" size={15} />
+                      <span>Bundles</span>
+                      {bundles?.length > 0 && <span className="dsr-tool-cur">· {bundles.length}</span>}
+                      <Icon name="ChevronDown" size={13} className={showBundleMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                    </button>
+                    {showBundleMenu && (
+                      <div className="dsr-menu left" style={{ minWidth: 240 }}>
+                        {bundles?.length === 0 ? (
+                          <p className="dsr-menu-empty">No bundles yet. Group duties that should go to one person.</p>
+                        ) : (
+                          bundles.map(b => (
+                            <button
+                              key={b?.id}
+                              className="dsr-menuitem"
+                              onClick={() => { setEditingBundle(b); setShowBundleMenu(false); }}
+                            >
+                              <span className="dsr-menuitem-main">
+                                <Icon name="Layers" size={13} />
+                                {b?.name}
+                              </span>
+                              <span className="dsr-menuitem-count">{(b?.template_ids || [])?.length}</span>
+                            </button>
+                          ))
+                        )}
+                        <div className="dsr-menu-foot">
+                          <span />
+                          <button
+                            className="dsr-menu-done"
+                            disabled={!templates?.length}
+                            onClick={() => { setEditingBundle({}); setShowBundleMenu(false); }}
+                          >
+                            + New bundle
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                   <button className="dsr-cardadd" onClick={() => setShowCreateTemplate(true)} title="New duty">
                     <Icon name="Plus" size={15} />
                     <span className="lbl">New duty</span>
                   </button>
                 </div>
-              </div>
-
-              {/* Bundles — managed right here, not a separate tab. A bundle is
-                  just a group of duties that rotate to one person in Auto-fill. */}
-              <div className="dsr-bundlestrip">
-                <span className="dsr-bundlestrip-label">Bundles</span>
-                {bundles?.map(b => (
-                  <button
-                    key={b?.id}
-                    className="dsr-bundlepill"
-                    onClick={() => setEditingBundle(b)}
-                    title="Edit bundle"
-                  >
-                    <Icon name="Layers" size={12} />
-                    {b?.name}
-                    <span className="n">{(b?.template_ids || [])?.length}</span>
-                  </button>
-                ))}
-                <button
-                  className="dsr-bundlestrip-new"
-                  onClick={() => setEditingBundle({})}
-                  disabled={!templates?.length}
-                  title={templates?.length ? 'Group duties into a bundle' : 'Create some duties first'}
-                >
-                  <Icon name="Plus" size={13} />
-                  New bundle
-                </button>
               </div>
 
               <div className="dsr-viewcard-body">
