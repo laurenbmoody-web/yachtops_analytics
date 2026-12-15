@@ -53,7 +53,7 @@
 .dsr-deptchip {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 9px 15px; border-radius: 999px;
-  background: #EEF2F7; border: 1px solid #F3D9CB; color: #C65A1A;
+  background: #EEF2F7; border: 1px solid rgba(198, 90, 26, 0.22); color: #C65A1A;
   font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 .dsr-deptchip svg { color: #C65A1A; }
@@ -74,8 +74,11 @@
 .dsr-tab.on svg { color: #C65A1A; }
 
 /* ── toolbar ────────────────────────────────────────────────── */
-.dsr-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
-.dsr-search { position: relative; flex: 1; min-width: 220px; max-width: 520px; }
+.dsr-toolbar { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.dsr-search { position: relative; width: 100%; max-width: none; }
+/* controls sit on their own row beneath the full-width search */
+.dsr-toolrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dsr-toolrow-spacer { flex: 1 1 auto; min-width: 0; }
 .dsr-search > svg {
   position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
   color: #AEB4C2; pointer-events: none;
@@ -553,3 +556,25 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .dsr-bundlepick-meta { flex-shrink: 0; font: 400 11px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+
+/* ── Bundle quick-add inside the assign modal ─────────────────── */
+.rc-bundlebar {
+  margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px solid #F0F1F5;
+}
+.rc-bundlebar-label {
+  margin: 0 0 8px; font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: 1px; text-transform: uppercase; color: #8B8478;
+}
+.rc-bundlebar-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.rc-bundlebtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 13px; border-radius: 999px; cursor: pointer;
+  background: #FFFFFF; border: 1px solid rgba(198, 90, 26, 0.3); color: #C65A1A;
+  font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.rc-bundlebtn:hover:not(:disabled) { background: #C65A1A; border-color: #C65A1A; color: #FFFFFF; }
+.rc-bundlebtn:hover:not(:disabled) svg { color: #FFFFFF; }
+.rc-bundlebtn svg { color: #C65A1A; }
+.rc-bundlebtn:disabled { opacity: 0.5; cursor: default; border-color: #E5E7EB; color: #8B8478; }
+.rc-bundlebtn:disabled svg { color: #8B8478; }
