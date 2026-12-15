@@ -590,8 +590,6 @@ const DutySetsRotationManagement = () => {
                   </span>
                 )}
 
-                <div className="dsr-toolrow-spacer" />
-
                 {/* Sort — reads "Sort" until an order is chosen */}
                 <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
                   <button
