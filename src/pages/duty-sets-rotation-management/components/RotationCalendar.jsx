@@ -71,7 +71,7 @@ const deleteJobForAssignment = async (linkedJobId) => {
   }
 };
 
-const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentUserId }) => {
+const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentUserId, memberFilter = '', memberSort = 'default' }) => {
   const [selectedWeek, setSelectedWeek] = useState(0);
   const [members, setMembers] = useState([]);
   const [includedMemberIds, setIncludedMemberIds] = useState([]);
@@ -201,7 +201,14 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
     );
   };
 
-  const displayedMembers = members?.filter(m => includedMemberIds?.includes(m?.id));
+  const displayedMembers = (() => {
+    let list = members?.filter(m => includedMemberIds?.includes(m?.id)) || [];
+    const q = memberFilter?.toLowerCase()?.trim();
+    if (q) list = list.filter(m => m?.name?.toLowerCase()?.includes(q));
+    if (memberSort === 'name-asc') list = [...list].sort((a, b) => String(a?.name || '').localeCompare(String(b?.name || '')));
+    else if (memberSort === 'name-desc') list = [...list].sort((a, b) => String(b?.name || '').localeCompare(String(a?.name || '')));
+    return list;
+  })();
 
   // ── Handle day cell click ──
   const handleDayClick = (memberId, date) => {

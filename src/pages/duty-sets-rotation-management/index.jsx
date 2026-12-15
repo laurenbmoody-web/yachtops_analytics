@@ -56,6 +56,12 @@ const DutySetsRotationManagement = () => {
   const [bundles, setBundles] = useState([]);
   const [editingBundle, setEditingBundle] = useState(null); // bundle obj, or {} for new
   const [showBundleMenu, setShowBundleMenu] = useState(false);
+  // Schedule view — search/sort the crew rows (fills the controls bar so it
+  // reads the same as the Duties view rather than sitting empty)
+  const [schedSearch, setSchedSearch] = useState('');
+  const [schedSort, setSchedSort] = useState('default');
+  const [showSchedSort, setShowSchedSort] = useState(false);
+  const schedSortLabel = { 'name-asc': 'Name (A → Z)', 'name-desc': 'Name (Z → A)' }[schedSort];
 
   // ── Derive user department info ──
   const normalizedTenantRole = tenantRole?.toUpperCase()?.trim();
@@ -534,7 +540,7 @@ const DutySetsRotationManagement = () => {
   }
 
   return (
-    <div className="dsr-page" onClick={() => { setShowDeptMenu(false); setShowBoardMenu(false); setShowSortMenu(false); setShowBundleMenu(false); }}>
+    <div className="dsr-page" onClick={() => { setShowDeptMenu(false); setShowBoardMenu(false); setShowSortMenu(false); setShowBundleMenu(false); setShowSchedSort(false); }}>
       <Header />
       <div className="dsr-wrap">
         {/* Back to jobs — Manage rotation is reached from the Jobs header */}
@@ -773,10 +779,54 @@ const DutySetsRotationManagement = () => {
         {/* Schedule View */}
         {view === 'rotation' && (
           <div>
-            {/* Controls bar — department at the exact Jobs-page slot */}
+            {/* Controls bar — crew search + department + sort, same shape as
+                the Duties view so the bar isn't empty */}
             <div className="dsr-toolbar">
+              <div className="dsr-search">
+                <Icon name="Search" size={15} />
+                <input
+                  type="text"
+                  placeholder="Search crew…"
+                  value={schedSearch}
+                  onChange={(e) => setSchedSearch(e?.target?.value)}
+                />
+                {schedSearch && (
+                  <button className="dsr-search-clear" onClick={() => setSchedSearch('')} title="Clear search">
+                    <Icon name="X" size={14} />
+                  </button>
+                )}
+              </div>
               <div className="dsr-toolrow">
                 {renderDeptPicker()}
+                <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
+                  <button
+                    className={`dsr-tool${schedSort !== 'default' ? ' on' : ''}`}
+                    onClick={() => { setShowSchedSort(v => !v); setShowDeptMenu(false); }}
+                  >
+                    <Icon name="ArrowUpDown" size={15} />
+                    <span>Sort</span>
+                    {schedSortLabel && <span className="dsr-tool-cur">· {schedSortLabel}</span>}
+                    <Icon name="ChevronDown" size={13} className={showSchedSort ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                  </button>
+                  {showSchedSort && (
+                    <div className="dsr-menu">
+                      {[{ value: 'name-asc', label: 'Name (A → Z)' }, { value: 'name-desc', label: 'Name (Z → A)' }]?.map(o => (
+                        <button
+                          key={o?.value}
+                          className={`dsr-menuitem${schedSort === o?.value ? ' on' : ''}`}
+                          onClick={() => { setSchedSort(o?.value); setShowSchedSort(false); }}
+                        >
+                          {o?.label}
+                          {schedSort === o?.value && <Icon name="Check" size={14} />}
+                        </button>
+                      ))}
+                      <div className="dsr-menu-foot">
+                        <button className="dsr-menu-clear" disabled={schedSort === 'default'} onClick={() => setSchedSort('default')}>Reset</button>
+                        <button className="dsr-menu-done" onClick={() => setShowSchedSort(false)}>Done</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -798,6 +848,8 @@ const DutySetsRotationManagement = () => {
                   departmentId={effectiveDepartmentId}
                   tenantId={activeTenantId}
                   currentUserId={actingUserId}
+                  memberFilter={schedSearch}
+                  memberSort={schedSort}
                 />
               </div>
             </div>
