@@ -27,6 +27,12 @@ const TEMPLATE_SORT_OPTIONS = [
   { value: 'tasks-desc', label: 'Most tasks' },
 ];
 
+const BUNDLE_SORT_OPTIONS = [
+  { value: 'name-asc', label: 'Name (A \u2192 Z)' },
+  { value: 'name-desc', label: 'Name (Z \u2192 A)' },
+  { value: 'duties-desc', label: 'Most duties' },
+];
+
 const DutySetsRotationManagement = () => {
   const navigate = useNavigate();
   const { currentUser, tenantRole, session, bootstrapComplete } = useAuth();
@@ -55,6 +61,9 @@ const DutySetsRotationManagement = () => {
   // as one unit.
   const [bundles, setBundles] = useState([]);
   const [editingBundle, setEditingBundle] = useState(null); // bundle obj, or {} for new
+  const [bundleSearch, setBundleSearch] = useState('');
+  const [bundleSort, setBundleSort] = useState('default');
+  const [showBundleSort, setShowBundleSort] = useState(false);
 
   // ── Derive user department info ──
   const normalizedTenantRole = tenantRole?.toUpperCase()?.trim();
@@ -436,6 +445,61 @@ const DutySetsRotationManagement = () => {
   const activeDeptName =
     departments?.find(d => d?.id === (effectiveDepartmentId || userDepartmentId))?.name || 'All departments';
 
+  // Bundles — search + sort for the Bundles view's toolbar
+  const bundleSortLabel = BUNDLE_SORT_OPTIONS?.find(o => o?.value === bundleSort)?.label;
+  const visibleBundles = (() => {
+    const q = bundleSearch?.toLowerCase()?.trim();
+    const matched = (bundles || [])?.filter(b => !q || b?.name?.toLowerCase()?.includes(q));
+    const count = (b) => (b?.template_ids || [])?.length;
+    return [...matched]?.sort((a, b) => {
+      switch (bundleSort) {
+        case 'name-asc': return String(a?.name || '')?.localeCompare(String(b?.name || ''));
+        case 'name-desc': return String(b?.name || '')?.localeCompare(String(a?.name || ''));
+        case 'duties-desc': return count(b) - count(a);
+        default: return 0; // natural (created) order
+      }
+    });
+  })();
+
+  // ── Department picker — same control on every view's toolbar row ──
+  // COMMAND can switch department; CHIEF/HOD are locked to their own (a chip).
+  const renderDeptPicker = () => {
+    if (isCommandUser && departments?.length > 0) {
+      return (
+        <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
+          <button className="dsr-tool" onClick={() => { setShowDeptMenu(v => !v); setShowSortMenu(false); }}>
+            <Icon name="Building2" size={15} />
+            <span>{departments?.find(d => d?.id === selectedDepartmentId)?.name || 'Select department'}</span>
+            <Icon name="ChevronDown" size={13} className={showDeptMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
+          </button>
+          {showDeptMenu && (
+            <div className="dsr-menu left">
+              {departments?.map(d => (
+                <button
+                  key={d?.id}
+                  className={`dsr-menuitem${selectedDepartmentId === d?.id ? ' on' : ''}`}
+                  onClick={() => { setSelectedDepartmentId(d?.id); setShowDeptMenu(false); }}
+                >
+                  {d?.name}
+                  {selectedDepartmentId === d?.id && <Icon name="Check" size={14} />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+    if (isChiefOrHod && userDepartmentId && departments?.length > 0) {
+      return (
+        <span className="dsr-deptchip">
+          <Icon name="Building2" size={14} />
+          {departments?.find(d => d?.id === userDepartmentId)?.name || 'My department'}
+        </span>
+      );
+    }
+    return null;
+  };
+
   // Show loading while auth is bootstrapping
   if (!bootstrapComplete) {
     return (
@@ -470,7 +534,7 @@ const DutySetsRotationManagement = () => {
   }
 
   return (
-    <div className="dsr-page" onClick={() => { setShowDeptMenu(false); setShowBoardMenu(false); setShowSortMenu(false); }}>
+    <div className="dsr-page" onClick={() => { setShowDeptMenu(false); setShowBoardMenu(false); setShowSortMenu(false); setShowBundleSort(false); }}>
       <Header />
       <div className="dsr-wrap">
         {/* Back to jobs — Manage rotation is reached from the Jobs header */}
@@ -511,62 +575,29 @@ const DutySetsRotationManagement = () => {
           </div>
         </div>
 
-        {/* View toggle — department sits here so it's reachable from every tab */}
-        <div className="dsr-tabsbar">
-          <div className="dsr-tabs">
-            <button
-              onClick={() => setView('templates')}
-              className={`dsr-tab${view === 'templates' ? ' on' : ''}`}
-            >
-              <Icon name="FileText" size={15} />
-              Duties
-            </button>
-            <button
-              onClick={() => setView('bundles')}
-              className={`dsr-tab${view === 'bundles' ? ' on' : ''}`}
-            >
-              <Icon name="Layers" size={15} />
-              Bundles
-            </button>
-            <button
-              onClick={() => setView('rotation')}
-              className={`dsr-tab${view === 'rotation' ? ' on' : ''}`}
-            >
-              <Icon name="CalendarDays" size={15} />
-              Schedule
-            </button>
-          </div>
-
-          {/* Department — COMMAND picks any; CHIEF/HOD locked to their own */}
-          {isCommandUser && departments?.length > 0 && (
-            <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
-              <button className="dsr-tool" onClick={() => { setShowDeptMenu(v => !v); setShowSortMenu(false); }}>
-                <Icon name="Building2" size={15} />
-                <span>{departments?.find(d => d?.id === selectedDepartmentId)?.name || 'Select department'}</span>
-                <Icon name="ChevronDown" size={13} className={showDeptMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
-              </button>
-              {showDeptMenu && (
-                <div className="dsr-menu">
-                  {departments?.map(d => (
-                    <button
-                      key={d?.id}
-                      className={`dsr-menuitem${selectedDepartmentId === d?.id ? ' on' : ''}`}
-                      onClick={() => { setSelectedDepartmentId(d?.id); setShowDeptMenu(false); }}
-                    >
-                      {d?.name}
-                      {selectedDepartmentId === d?.id && <Icon name="Check" size={14} />}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-          {isChiefOrHod && userDepartmentId && departments?.length > 0 && (
-            <span className="dsr-deptchip">
-              <Icon name="Building2" size={14} />
-              {departments?.find(d => d?.id === userDepartmentId)?.name || 'My department'}
-            </span>
-          )}
+        {/* View toggle */}
+        <div className="dsr-tabs">
+          <button
+            onClick={() => setView('templates')}
+            className={`dsr-tab${view === 'templates' ? ' on' : ''}`}
+          >
+            <Icon name="FileText" size={15} />
+            Duties
+          </button>
+          <button
+            onClick={() => setView('bundles')}
+            className={`dsr-tab${view === 'bundles' ? ' on' : ''}`}
+          >
+            <Icon name="Layers" size={15} />
+            Bundles
+          </button>
+          <button
+            onClick={() => setView('rotation')}
+            className={`dsr-tab${view === 'rotation' ? ' on' : ''}`}
+          >
+            <Icon name="CalendarDays" size={15} />
+            Schedule
+          </button>
         </div>
 
         {/* Templates View */}
@@ -590,6 +621,7 @@ const DutySetsRotationManagement = () => {
               </div>
 
               <div className="dsr-toolrow">
+                {renderDeptPicker()}
                 {/* Sort — reads "Sort" until an order is chosen */}
                 <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
                   <button
@@ -717,6 +749,62 @@ const DutySetsRotationManagement = () => {
         {/* Bundles View */}
         {view === 'bundles' && (
           <div className="dsr-bundles">
+            {/* Toolbar — same row pattern as Duties: search, department, sort */}
+            <div className="dsr-toolbar">
+              <div className="dsr-search">
+                <Icon name="Search" size={15} />
+                <input
+                  type="text"
+                  placeholder="Search bundles…"
+                  value={bundleSearch}
+                  onChange={(e) => setBundleSearch(e?.target?.value)}
+                />
+                {bundleSearch && (
+                  <button className="dsr-search-clear" onClick={() => setBundleSearch('')} title="Clear search">
+                    <Icon name="X" size={14} />
+                  </button>
+                )}
+              </div>
+              <div className="dsr-toolrow">
+                {renderDeptPicker()}
+                <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
+                  <button
+                    className={`dsr-tool${bundleSort !== 'default' ? ' on' : ''}`}
+                    onClick={() => { setShowBundleSort(v => !v); setShowDeptMenu(false); }}
+                  >
+                    <Icon name="ArrowUpDown" size={15} />
+                    <span>Sort</span>
+                    {bundleSortLabel && <span className="dsr-tool-cur">· {bundleSortLabel}</span>}
+                    <Icon name="ChevronDown" size={13} className={showBundleSort ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                  </button>
+                  {showBundleSort && (
+                    <div className="dsr-menu">
+                      {BUNDLE_SORT_OPTIONS?.map(o => (
+                        <button
+                          key={o?.value}
+                          className={`dsr-menuitem${bundleSort === o?.value ? ' on' : ''}`}
+                          onClick={() => { setBundleSort(o?.value); setShowBundleSort(false); }}
+                        >
+                          {o?.label}
+                          {bundleSort === o?.value && <Icon name="Check" size={14} />}
+                        </button>
+                      ))}
+                      <div className="dsr-menu-foot">
+                        <button
+                          className="dsr-menu-clear"
+                          disabled={bundleSort === 'default'}
+                          onClick={() => setBundleSort('default')}
+                        >
+                          Reset
+                        </button>
+                        <button className="dsr-menu-done" onClick={() => setShowBundleSort(false)}>Done</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
             <div className="dsr-bundles-head">
               <p className="dsr-bundles-intro">
                 Group duties into “a fair day’s work”. Auto-fill rotates each bundle
@@ -736,9 +824,15 @@ const DutySetsRotationManagement = () => {
                   should go to the same person.
                 </p>
               </div>
+            ) : visibleBundles?.length === 0 ? (
+              <div className="dsr-empty">
+                <div className="dsr-empty-ico"><Icon name="Search" size={22} /></div>
+                <h3 className="dsr-empty-t">No bundles match</h3>
+                <p className="dsr-empty-s">Try a different search.</p>
+              </div>
             ) : (
               <div className="dsr-bundlelist">
-                {bundles.map(b => {
+                {visibleBundles.map(b => {
                   const items = (b?.template_ids || [])
                     .map(id => templates?.find(t => t?.id === id))
                     .filter(Boolean);
@@ -770,13 +864,23 @@ const DutySetsRotationManagement = () => {
 
         {/* Rotation Calendar View */}
         {view === 'rotation' && (
-          <RotationCalendar
-            templates={templates}
-            bundles={bundles}
-            departmentId={effectiveDepartmentId}
-            tenantId={activeTenantId}
-            currentUserId={actingUserId}
-          />
+          <div>
+            {/* Same toolbar slot as the other views — department picker here */}
+            {renderDeptPicker() && (
+              <div className="dsr-toolbar">
+                <div className="dsr-toolrow">
+                  {renderDeptPicker()}
+                </div>
+              </div>
+            )}
+            <RotationCalendar
+              templates={templates}
+              bundles={bundles}
+              departmentId={effectiveDepartmentId}
+              tenantId={activeTenantId}
+              currentUserId={actingUserId}
+            />
+          </div>
         )}
       </div>
 
