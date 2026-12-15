@@ -461,6 +461,25 @@ const DutySetsRotationManagement = () => {
     });
   })();
 
+  // ── View tabs — live on the controls row (left of search) so the
+  // search/department/sort bar lands in the same place as the Jobs page ──
+  const renderTabs = () => (
+    <div className="dsr-tabs">
+      <button onClick={() => setView('templates')} className={`dsr-tab${view === 'templates' ? ' on' : ''}`}>
+        <Icon name="FileText" size={15} />
+        Duties
+      </button>
+      <button onClick={() => setView('bundles')} className={`dsr-tab${view === 'bundles' ? ' on' : ''}`}>
+        <Icon name="Layers" size={15} />
+        Bundles
+      </button>
+      <button onClick={() => setView('rotation')} className={`dsr-tab${view === 'rotation' ? ' on' : ''}`}>
+        <Icon name="CalendarDays" size={15} />
+        Schedule
+      </button>
+    </div>
+  );
+
   // ── Department picker — same control on every view's toolbar row ──
   // COMMAND can switch department; CHIEF/HOD are locked to their own (a chip).
   const renderDeptPicker = () => {
@@ -561,7 +580,6 @@ const DutySetsRotationManagement = () => {
             <h1 className="dsr-headline">
               DUTIES<span className="punc">,</span> <em>on schedule</em><span className="punc">.</span>
             </h1>
-            <p className="dsr-subtitle">Recurring duties and the crew schedule.</p>
           </div>
           <div className="dsr-actions">
             <button className="dsr-btn ghost">
@@ -575,36 +593,13 @@ const DutySetsRotationManagement = () => {
           </div>
         </div>
 
-        {/* View toggle */}
-        <div className="dsr-tabs">
-          <button
-            onClick={() => setView('templates')}
-            className={`dsr-tab${view === 'templates' ? ' on' : ''}`}
-          >
-            <Icon name="FileText" size={15} />
-            Duties
-          </button>
-          <button
-            onClick={() => setView('bundles')}
-            className={`dsr-tab${view === 'bundles' ? ' on' : ''}`}
-          >
-            <Icon name="Layers" size={15} />
-            Bundles
-          </button>
-          <button
-            onClick={() => setView('rotation')}
-            className={`dsr-tab${view === 'rotation' ? ' on' : ''}`}
-          >
-            <Icon name="CalendarDays" size={15} />
-            Schedule
-          </button>
-        </div>
-
         {/* Templates View */}
         {view === 'templates' && (
           <div>
-            {/* Toolbar — full-length search with sort to its right */}
+            {/* Header row — tabs + search + department + sort, one line,
+                landing in the same place as the Jobs page controls bar */}
             <div className="dsr-toolbar">
+              {renderTabs()}
               <div className="dsr-search">
                 <Icon name="Search" size={15} />
                 <input
@@ -749,8 +744,9 @@ const DutySetsRotationManagement = () => {
         {/* Bundles View */}
         {view === 'bundles' && (
           <div className="dsr-bundles">
-            {/* Toolbar — same row pattern as Duties: search, department, sort */}
+            {/* Header row — tabs + search + department + sort (same slot) */}
             <div className="dsr-toolbar">
+              {renderTabs()}
               <div className="dsr-search">
                 <Icon name="Search" size={15} />
                 <input
@@ -865,14 +861,13 @@ const DutySetsRotationManagement = () => {
         {/* Rotation Calendar View */}
         {view === 'rotation' && (
           <div>
-            {/* Same toolbar slot as the other views — department picker here */}
-            {renderDeptPicker() && (
-              <div className="dsr-toolbar">
-                <div className="dsr-toolrow">
-                  {renderDeptPicker()}
-                </div>
+            {/* Header row — tabs + department, same slot as the other views */}
+            <div className="dsr-toolbar">
+              {renderTabs()}
+              <div className="dsr-toolrow">
+                {renderDeptPicker()}
               </div>
-            )}
+            </div>
             <RotationCalendar
               templates={templates}
               bundles={bundles}
