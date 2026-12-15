@@ -681,42 +681,6 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
 
   return (
     <div className="rc">
-      {/* Week navigation */}
-      <div className="rc-weeknav">
-        <button className="dsr-btn ghost" onClick={() => setSelectedWeek(prev => prev - 1)}>
-          <Icon name="ChevronLeft" size={15} />
-          <span className="hidden sm:inline">Previous</span>
-        </button>
-        <h3 className="rc-weeklabel">
-          {weekDates?.[0]?.toLocaleDateString(dateLocale(), { month: 'long', day: 'numeric' })} –{' '}
-          {weekDates?.[6]?.toLocaleDateString(dateLocale(), { month: 'long', day: 'numeric', year: 'numeric' })}
-        </h3>
-        <div className="rc-weekactions">
-          <button
-            onClick={handleClearWeek}
-            disabled={clearingWeek || autoRotating}
-            className="dsr-btn ghost"
-            title="Remove all duty assignments for this week"
-          >
-            {clearingWeek ? <LogoSpinner size={15} /> : <Icon name="Trash2" size={15} />}
-            <span className="hidden sm:inline">{clearingWeek ? 'Clearing…' : 'Clear week'}</span>
-          </button>
-          <button
-            onClick={handleAutoRotate}
-            disabled={autoRotating || clearingWeek || !templates?.length || !displayedMembers?.length}
-            className="dsr-btn primary"
-            title="Auto-fill empty slots for this week, cycling duties through the crew"
-          >
-            {autoRotating ? <LogoSpinner size={15} /> : <Icon name="RefreshCw" size={15} />}
-            <span>{autoRotating ? 'Filling…' : 'Auto-fill'}</span>
-          </button>
-          <button className="dsr-btn ghost" onClick={() => setSelectedWeek(prev => prev + 1)}>
-            <span className="hidden sm:inline">Next</span>
-            <Icon name="ChevronRight" size={15} />
-          </button>
-        </div>
-      </div>
-
       {/* Duty palette — drag a duty (or a whole bundle) onto any day cell */}
       {templates?.length > 0 && (
         <div className="rc-palette">
@@ -744,6 +708,51 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
 
       {/* Calendar grid */}
       <div className="rc-grid">
+        {/* Week bar — lives inside the schedule's own border so the ‹ date ›
+            stepper and the week actions read as one unit with the grid */}
+        <div className="rc-gridbar">
+          <div className="rc-stepper">
+            <button
+              className="rc-stepbtn"
+              onClick={() => setSelectedWeek(prev => prev - 1)}
+              title="Previous week"
+            >
+              <Icon name="ChevronLeft" size={16} />
+            </button>
+            <span className="rc-stepwk">
+              {weekDates?.[0]?.toLocaleDateString(dateLocale(), { month: 'long', day: 'numeric' })} –{' '}
+              {weekDates?.[6]?.toLocaleDateString(dateLocale(), { month: 'long', day: 'numeric', year: 'numeric' })}
+            </span>
+            <button
+              className="rc-stepbtn"
+              onClick={() => setSelectedWeek(prev => prev + 1)}
+              title="Next week"
+            >
+              <Icon name="ChevronRight" size={16} />
+            </button>
+          </div>
+          <div className="rc-gridbar-actions">
+            <button
+              onClick={handleClearWeek}
+              disabled={clearingWeek || autoRotating}
+              className="dsr-btn ghost"
+              title="Remove all duty assignments for this week"
+            >
+              {clearingWeek ? <LogoSpinner size={15} /> : <Icon name="Trash2" size={15} />}
+              <span className="hidden sm:inline">{clearingWeek ? 'Clearing…' : 'Clear week'}</span>
+            </button>
+            <button
+              onClick={handleAutoRotate}
+              disabled={autoRotating || clearingWeek || !templates?.length || !displayedMembers?.length}
+              className="dsr-btn primary"
+              title="Auto-fill empty slots for this week, cycling duties through the crew"
+            >
+              {autoRotating ? <LogoSpinner size={15} /> : <Icon name="RefreshCw" size={15} />}
+              <span>{autoRotating ? 'Filling…' : 'Auto-fill'}</span>
+            </button>
+          </div>
+        </div>
+
         {/* Header row */}
         <div className="rc-row rc-row-head">
           <div className="rc-cell rc-namecell rc-headcell">
