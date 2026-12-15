@@ -58,9 +58,9 @@
 }
 .dsr-deptchip svg { color: #C65A1A; }
 
-/* ── view toggle ────────────────────────────────────────────── */
+/* ── view toggle (sits inline on the controls row) ──────────── */
 .dsr-tabs {
-  display: inline-flex; gap: 3px; padding: 3px; margin-bottom: 20px;
+  display: inline-flex; gap: 3px; padding: 3px; flex-shrink: 0;
   background: #F0F1F5; border-radius: 999px;
 }
 .dsr-tab {
