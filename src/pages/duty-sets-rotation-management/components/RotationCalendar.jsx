@@ -297,6 +297,64 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
     }
   };
 
+  // ── Drop a whole bundle onto one cell ──
+  // Adds every duty in the bundle that isn't already on that person's day, so
+  // the chief can place a bundle by hand exactly as Auto-fill would — bundled
+  // duties land together on the one person.
+  const handleApplyBundle = async (bundle) => {
+    if (!assignModal || !tenantId || !departmentId || !bundle) return;
+    setSavingAssignment(true);
+    const dateKey = formatDateKey(assignModal?.date);
+    const key = `${assignModal?.memberId}__${dateKey}`;
+    const current = assignments?.[key] || [];
+    const memberRecord = members?.find(m => m?.id === assignModal?.memberId);
+    const memberUserId = memberRecord?.user_id || assignModal?.memberId;
+    const ids = (bundle?.template_ids || bundle?.templateIds || [])?.filter(Boolean) || [];
+    const toAdd = ids?.filter(id => !current?.some(a => a?.duty_set_template_id === id));
+    try {
+      const added = [];
+      for (const templateId of toAdd) {
+        const { data: inserted } = await supabase
+          ?.from('rotation_assignments')
+          ?.insert({
+            tenant_id: tenantId,
+            department_id: departmentId,
+            member_id: assignModal?.memberId,
+            date: dateKey,
+            duty_set_template_id: templateId,
+          })
+          ?.select()
+          ?.single();
+        if (!inserted) continue;
+        const templateName = templates?.find(t => t?.id === templateId)?.name || null;
+        const jobId = await syncJobForAssignment({
+          assignmentId: inserted?.id,
+          linkedJobId: null,
+          tenantId,
+          departmentId,
+          memberId: memberUserId,
+          dateKey,
+          templateName,
+          createdBy: currentUserId,
+        });
+        if (jobId) {
+          await supabase
+            ?.from('rotation_assignments')
+            ?.update({ linked_job_id: jobId })
+            ?.eq('id', inserted?.id);
+        }
+        added.push({ ...inserted, linked_job_id: jobId || null });
+      }
+      if (added?.length) {
+        setAssignments(prev => ({ ...prev, [key]: [...(prev?.[key] || []), ...added] }));
+      }
+    } catch (err) {
+      console.warn('[RotationCalendar] applyBundle error:', err);
+    } finally {
+      setSavingAssignment(false);
+    }
+  };
+
   const getAssignmentsForCell = (memberId, date) => {
     const key = `${memberId}__${formatDateKey(date)}`;
     return assignments?.[key] || [];
@@ -817,10 +875,12 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
           member={members?.find(m => m?.id === assignModal?.memberId)}
           date={assignModal?.date}
           templates={templates}
+          bundles={bundles}
           currentAssignments={getAssignmentsForCell(assignModal?.memberId, assignModal?.date)}
           saving={savingAssignment}
           onClose={() => setAssignModal(null)}
           onToggle={handleToggleAssignment}
+          onApplyBundle={handleApplyBundle}
         />
       )}
     </div>
@@ -832,9 +892,11 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
 // Multi-select: a person can hold more than one duty set on a day (stairs and
 // bridge, say). Which pairing is up to the crew on the day, so nothing here is
 // tied to a weekday — tick as many as apply.
-const DutySetAssignModal = ({ member, date, templates, currentAssignments = [], saving, onClose, onToggle }) => {
+const DutySetAssignModal = ({ member, date, templates, bundles = [], currentAssignments = [], saving, onClose, onToggle, onApplyBundle }) => {
   const dateLabel = date?.toLocaleDateString(dateLocale(), { weekday: 'long', month: 'long', day: 'numeric' });
   const selectedIds = (currentAssignments || [])?.map(a => a?.duty_set_template_id);
+  // A bundle is "fully on" this cell when every duty in it is already placed.
+  const usableBundles = (bundles || [])?.filter(b => (b?.template_ids || b?.templateIds || [])?.length);
   const selectedNames = templates
     ?.filter(t => selectedIds?.includes(t?.id))
     ?.map(t => t?.name);
@@ -861,6 +923,30 @@ const DutySetAssignModal = ({ member, date, templates, currentAssignments = [], 
           </div>
         ) : (
           <>
+            {usableBundles?.length > 0 && (
+              <div className="rc-bundlebar">
+                <p className="rc-bundlebar-label">Quick add a bundle</p>
+                <div className="rc-bundlebar-row">
+                  {usableBundles?.map(b => {
+                    const ids = (b?.template_ids || b?.templateIds || []);
+                    const allOn = ids?.every(id => selectedIds?.includes(id));
+                    return (
+                      <button
+                        key={b?.id}
+                        type="button"
+                        className="rc-bundlebtn"
+                        disabled={saving || allOn}
+                        onClick={() => onApplyBundle?.(b)}
+                        title={allOn ? 'Already on this day' : `Add ${ids?.length} duties to this day`}
+                      >
+                        <Icon name={allOn ? 'Check' : 'Layers'} size={13} />
+                        {b?.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             <p className="jm-hint" style={{ marginTop: 0, marginBottom: 12 }}>
               Tick every duty set this person is covering. More than one is fine.
             </p>

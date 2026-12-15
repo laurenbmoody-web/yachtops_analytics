@@ -15,7 +15,9 @@ import BundleModal from './components/BundleModal';
 import '../../styles/editorial.css';
 import './duty-sets.css';
 
-const DEFAULT_TEMPLATE_SORT = 'name-asc';
+// No sort chosen \u2192 the page keeps its own natural (created) order and the
+// button just reads "Sort". Picking an option switches to that order.
+const DEFAULT_TEMPLATE_SORT = 'default';
 
 const TEMPLATE_SORT_OPTIONS = [
   { value: 'name-asc', label: 'Name (A \u2192 Z)' },
@@ -39,6 +41,7 @@ const DutySetsRotationManagement = () => {
   const [showSortMenu, setShowSortMenu] = useState(false);
   const [lastDoneById, setLastDoneById] = useState({});
   const [sortBy, setSortBy] = useState(DEFAULT_TEMPLATE_SORT);
+  const sortLabel = TEMPLATE_SORT_OPTIONS?.find(o => o?.value === sortBy)?.label;
 
   // Department state
   const [departments, setDepartments] = useState([]);
@@ -401,11 +404,12 @@ const DutySetsRotationManagement = () => {
     const tasks = (t) => t?.taskCount ?? t?.task_count ?? t?.tasks?.length ?? 0;
     return [...matched]?.sort((a, b) => {
       switch (sortBy) {
+        case 'name-asc': return String(a?.name || '')?.localeCompare(String(b?.name || ''));
         case 'name-desc': return String(b?.name || '')?.localeCompare(String(a?.name || ''));
         case 'duration-asc': return dur(a) - dur(b);
         case 'duration-desc': return dur(b) - dur(a);
         case 'tasks-desc': return tasks(b) - tasks(a);
-        default: return String(a?.name || '')?.localeCompare(String(b?.name || ''));
+        default: return 0; // 'default' → keep the natural (created) order
       }
     });
   })();
@@ -417,11 +421,6 @@ const DutySetsRotationManagement = () => {
     acc?.[category]?.push(template);
     return acc;
   }, {});
-
-  const boardOptions = [
-    { value: 'all', label: 'All Duties' },
-    ...Array.from(new Set(templates?.map(t => t?.category)?.filter(Boolean)))?.map(cat => ({ value: cat, label: cat }))
-  ];
 
   // Check if user has Command or Chief access
   const hasRotationAccess = (
@@ -501,38 +500,6 @@ const DutySetsRotationManagement = () => {
             <p className="dsr-subtitle">Recurring duties and the crew schedule.</p>
           </div>
           <div className="dsr-actions">
-            {/* Department — COMMAND only; CHIEF/HOD are locked to their own */}
-            {isCommandUser && departments?.length > 0 && (
-              <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
-                <button className="dsr-tool" onClick={() => setShowDeptMenu(v => !v)}>
-                  <Icon name="Building2" size={15} />
-                  <span>
-                    {departments?.find(d => d?.id === selectedDepartmentId)?.name || 'Select department'}
-                  </span>
-                  <Icon name="ChevronDown" size={13} className={showDeptMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
-                </button>
-                {showDeptMenu && (
-                  <div className="dsr-menu left">
-                    {departments?.map(d => (
-                      <button
-                        key={d?.id}
-                        className={`dsr-menuitem${selectedDepartmentId === d?.id ? ' on' : ''}`}
-                        onClick={() => { setSelectedDepartmentId(d?.id); setShowDeptMenu(false); }}
-                      >
-                        {d?.name}
-                        {selectedDepartmentId === d?.id && <Icon name="Check" size={14} />}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-            {isChiefOrHod && userDepartmentId && departments?.length > 0 && (
-              <span className="dsr-deptchip">
-                <Icon name="Building2" size={14} />
-                {departments?.find(d => d?.id === userDepartmentId)?.name || 'My department'}
-              </span>
-            )}
             <button className="dsr-btn ghost">
               <Icon name="Download" size={15} />
               <span className="hidden sm:inline">Export schedule</span>
@@ -572,7 +539,7 @@ const DutySetsRotationManagement = () => {
         {/* Templates View */}
         {view === 'templates' && (
           <div>
-            {/* Toolbar — search + category filter */}
+            {/* Toolbar — full-width search, then department + sort beneath */}
             <div className="dsr-toolbar">
               <div className="dsr-search">
                 <Icon name="Search" size={15} />
@@ -588,78 +555,79 @@ const DutySetsRotationManagement = () => {
                   </button>
                 )}
               </div>
-              <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
-                <button
-                  className={`dsr-tool${filterBoard !== 'all' ? ' on' : ''}`}
-                  onClick={() => setShowBoardMenu(v => !v)}
-                >
-                  <Icon name="SlidersHorizontal" size={15} />
-                  <span>{boardOptions?.find(o => o?.value === filterBoard)?.label || 'All duties'}</span>
-                  <Icon name="ChevronDown" size={13} className={showBoardMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
-                </button>
-                {showBoardMenu && (
-                  <div className="dsr-menu">
-                    {boardOptions?.map(o => (
-                      <button
-                        key={o?.value}
-                        className={`dsr-menuitem${filterBoard === o?.value ? ' on' : ''}`}
-                        onClick={() => { setFilterBoard(o?.value); setShowBoardMenu(false); }}
-                      >
-                        {o?.label}
-                        {filterBoard === o?.value && <Icon name="Check" size={14} />}
-                      </button>
-                    ))}
-                    <div className="dsr-menu-foot">
-                      <button
-                        className="dsr-menu-clear"
-                        disabled={filterBoard === 'all'}
-                        onClick={() => { setFilterBoard('all'); setShowBoardMenu(false); }}
-                      >
-                        Clear all
-                      </button>
-                      <button className="dsr-menu-done" onClick={() => setShowBoardMenu(false)}>Done</button>
-                    </div>
-                  </div>
-                )}
-              </div>
 
-              {/* Sort */}
-              <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
-                <button
-                  className={`dsr-tool${sortBy !== DEFAULT_TEMPLATE_SORT ? ' on' : ''}`}
-                  onClick={() => { setShowSortMenu(v => !v); setShowBoardMenu(false); }}
-                >
-                  <Icon name="ArrowUpDown" size={15} />
-                  <span className="hidden sm:inline">Sort</span>
-                  <span className="dsr-tool-cur">
-                    · {TEMPLATE_SORT_OPTIONS?.find(o => o?.value === sortBy)?.label}
-                  </span>
-                  <Icon name="ChevronDown" size={13} className={showSortMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
-                </button>
-                {showSortMenu && (
-                  <div className="dsr-menu">
-                    {TEMPLATE_SORT_OPTIONS?.map(o => (
-                      <button
-                        key={o?.value}
-                        className={`dsr-menuitem${sortBy === o?.value ? ' on' : ''}`}
-                        onClick={() => { setSortBy(o?.value); setShowSortMenu(false); }}
-                      >
-                        {o?.label}
-                        {sortBy === o?.value && <Icon name="Check" size={14} />}
-                      </button>
-                    ))}
-                    <div className="dsr-menu-foot">
-                      <button
-                        className="dsr-menu-clear"
-                        disabled={sortBy === DEFAULT_TEMPLATE_SORT}
-                        onClick={() => setSortBy(DEFAULT_TEMPLATE_SORT)}
-                      >
-                        Reset
-                      </button>
-                      <button className="dsr-menu-done" onClick={() => setShowSortMenu(false)}>Done</button>
-                    </div>
+              <div className="dsr-toolrow">
+                {/* Department — COMMAND picks; CHIEF/HOD are locked to their own */}
+                {isCommandUser && departments?.length > 0 && (
+                  <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
+                    <button className="dsr-tool" onClick={() => { setShowDeptMenu(v => !v); setShowSortMenu(false); }}>
+                      <Icon name="Building2" size={15} />
+                      <span>
+                        {departments?.find(d => d?.id === selectedDepartmentId)?.name || 'Select department'}
+                      </span>
+                      <Icon name="ChevronDown" size={13} className={showDeptMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                    </button>
+                    {showDeptMenu && (
+                      <div className="dsr-menu left">
+                        {departments?.map(d => (
+                          <button
+                            key={d?.id}
+                            className={`dsr-menuitem${selectedDepartmentId === d?.id ? ' on' : ''}`}
+                            onClick={() => { setSelectedDepartmentId(d?.id); setShowDeptMenu(false); }}
+                          >
+                            {d?.name}
+                            {selectedDepartmentId === d?.id && <Icon name="Check" size={14} />}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
+                {isChiefOrHod && userDepartmentId && departments?.length > 0 && (
+                  <span className="dsr-deptchip">
+                    <Icon name="Building2" size={14} />
+                    {departments?.find(d => d?.id === userDepartmentId)?.name || 'My department'}
+                  </span>
+                )}
+
+                <div className="dsr-toolrow-spacer" />
+
+                {/* Sort — reads "Sort" until an order is chosen */}
+                <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
+                  <button
+                    className={`dsr-tool${sortBy !== DEFAULT_TEMPLATE_SORT ? ' on' : ''}`}
+                    onClick={() => { setShowSortMenu(v => !v); setShowDeptMenu(false); }}
+                  >
+                    <Icon name="ArrowUpDown" size={15} />
+                    <span>Sort</span>
+                    {sortLabel && <span className="dsr-tool-cur">· {sortLabel}</span>}
+                    <Icon name="ChevronDown" size={13} className={showSortMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                  </button>
+                  {showSortMenu && (
+                    <div className="dsr-menu">
+                      {TEMPLATE_SORT_OPTIONS?.map(o => (
+                        <button
+                          key={o?.value}
+                          className={`dsr-menuitem${sortBy === o?.value ? ' on' : ''}`}
+                          onClick={() => { setSortBy(o?.value); setShowSortMenu(false); }}
+                        >
+                          {o?.label}
+                          {sortBy === o?.value && <Icon name="Check" size={14} />}
+                        </button>
+                      ))}
+                      <div className="dsr-menu-foot">
+                        <button
+                          className="dsr-menu-clear"
+                          disabled={sortBy === DEFAULT_TEMPLATE_SORT}
+                          onClick={() => setSortBy(DEFAULT_TEMPLATE_SORT)}
+                        >
+                          Reset
+                        </button>
+                        <button className="dsr-menu-done" onClick={() => setShowSortMenu(false)}>Done</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -673,6 +641,10 @@ const DutySetsRotationManagement = () => {
               <div>
                 {Object.entries(groupedTemplates)?.map(([category, categoryTemplates]) => (
                   <div key={category} className="dsr-cat">
+                    {/* The category heading only earns its place when duties span
+                        more than one category — otherwise it just echoes the
+                        department already shown in the picker and meta strip. */}
+                    {categoryCount > 1 && (
                     <div className="dsr-cat-head">
                       {renamingCategory?.old === category ? (
                         <>
@@ -708,6 +680,7 @@ const DutySetsRotationManagement = () => {
                         </>
                       )}
                     </div>
+                    )}
                     <div className="dsr-grid">
                       {categoryTemplates?.map(template => (
                         <DutySetTemplateCard
