@@ -596,10 +596,8 @@ const DutySetsRotationManagement = () => {
         {/* Templates View */}
         {view === 'templates' && (
           <div>
-            {/* Header row — tabs + search + department + sort, one line,
-                landing in the same place as the Jobs page controls bar */}
+            {/* Controls bar — search at the exact Jobs-page position/spacing */}
             <div className="dsr-toolbar">
-              {renderTabs()}
               <div className="dsr-search">
                 <Icon name="Search" size={15} />
                 <input
@@ -655,6 +653,8 @@ const DutySetsRotationManagement = () => {
                 </div>
               </div>
             </div>
+
+            {renderTabs()}
 
             {/* Template library */}
             {loadingTemplates ? (
@@ -744,9 +744,8 @@ const DutySetsRotationManagement = () => {
         {/* Bundles View */}
         {view === 'bundles' && (
           <div className="dsr-bundles">
-            {/* Header row — tabs + search + department + sort (same slot) */}
+            {/* Controls bar — search at the exact Jobs-page position/spacing */}
             <div className="dsr-toolbar">
-              {renderTabs()}
               <div className="dsr-search">
                 <Icon name="Search" size={15} />
                 <input
@@ -800,6 +799,8 @@ const DutySetsRotationManagement = () => {
                 </div>
               </div>
             </div>
+
+            {renderTabs()}
 
             <div className="dsr-bundles-head">
               <p className="dsr-bundles-intro">
@@ -861,13 +862,15 @@ const DutySetsRotationManagement = () => {
         {/* Rotation Calendar View */}
         {view === 'rotation' && (
           <div>
-            {/* Header row — tabs + department, same slot as the other views */}
+            {/* Controls bar — department at the exact Jobs-page slot */}
             <div className="dsr-toolbar">
-              {renderTabs()}
               <div className="dsr-toolrow">
                 {renderDeptPicker()}
               </div>
             </div>
+
+            {renderTabs()}
+
             <RotationCalendar
               templates={templates}
               bundles={bundles}
