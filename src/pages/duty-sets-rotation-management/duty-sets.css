@@ -59,10 +59,16 @@
 .dsr-deptchip svg { color: #C65A1A; }
 
 /* ── view toggle ────────────────────────────────────────────── */
+/* tabs on the left, department picker on the right — on every view */
+.dsr-tabsbar {
+  display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.dsr-tabsbar .dsr-menuwrap, .dsr-tabsbar .dsr-deptchip { margin-left: auto; }
 .dsr-tabs {
   display: inline-flex; gap: 3px; padding: 3px; margin-bottom: 20px;
   background: #F0F1F5; border-radius: 999px;
 }
+.dsr-tabsbar .dsr-tabs { margin-bottom: 0; }
 .dsr-tab {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 9px 18px; border-radius: 999px; border: none; background: none;
