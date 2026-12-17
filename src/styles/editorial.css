@@ -24,9 +24,11 @@
 .editorial-greeting {
   font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif;
   font-weight: 500;
-  font-size: 58px;
-  line-height: 0.96;
-  letter-spacing: -1.5px;
+  /* unified to the management-page scale (Jobs / Duties / Inventory) so every
+     editorial header reads at the same size across the app */
+  font-size: 46px;
+  line-height: 0.98;
+  letter-spacing: -1px;
   color: #1C1B3A;
   text-transform: uppercase;
   margin: 0 0 16px;
@@ -63,7 +65,8 @@
   letter-spacing: 2px;
   text-transform: uppercase;
   color: #1C1B3A;
-  margin: 0 0 10px;
+  /* unified meta→headline gap to match the management pages (was 0 0 10px) */
+  margin: 2px 0 4px;
   white-space: nowrap;
 }
 .editorial-meta .dot { color: #C65A1A; margin-right: 5px; }
