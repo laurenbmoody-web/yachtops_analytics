@@ -70,7 +70,7 @@ export default function AssignMenu({ options = [], onSelect, onNew, label = 'Ass
         <div className="bg-am-panel" ref={panelRef}
           style={coords ? { top: coords.top, left: coords.left, width: coords.width, maxHeight: coords.maxH } : { visibility: 'hidden' }}>
           <div className="bg-am-search">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#6B7280" strokeWidth="1.6"><circle cx="7" cy="7" r="4.5" /><path d="M11 11l3 3" strokeLinecap="round" /></svg>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#8B8478" strokeWidth="1.6"><circle cx="7" cy="7" r="4.5" /><path d="M11 11l3 3" strokeLinecap="round" /></svg>
             <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search categories…" />
           </div>
           <div className="bg-am-list">

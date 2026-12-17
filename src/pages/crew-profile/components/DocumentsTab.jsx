@@ -210,7 +210,7 @@ const DocumentsTab = ({ userId, tenantId, createdBy, canEdit, crewName, crewDob,
               type="button"
               onClick={() => setOpenPrev((s) => ({ ...s, [d.id]: !s[d.id] }))}
               className="inline-flex items-center gap-1 text-[11px]"
-              style={{ color: '#6B7280' }}
+              style={{ color: '#8B8478' }}
             >
               <Icon name={open ? 'ChevronUp' : 'ChevronDown'} size={12} />
               {prev.length} earlier version{prev.length > 1 ? 's' : ''} on file

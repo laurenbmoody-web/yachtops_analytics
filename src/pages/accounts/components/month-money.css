@@ -4,7 +4,7 @@
 
 .mm-lab {
   font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  color: #6B7280; margin: 0;
+  color: #8B8478; margin: 0;
 }
 .mm-req { font-style: normal; color: #C65A1A; letter-spacing: .4px; text-transform: none; font-size: 9.5px; }
 
@@ -63,7 +63,7 @@
 .mm-field input.is-ok { border-color: #CFE3DA; }
 .mm-field input:disabled { color: #6B7280; background: #F8FAFC; }
 .mm-diff { font-size: 10.5px; font-weight: 700; color: #C65A1A; font-variant-numeric: tabular-nums; }
-.mm-why { margin: 16px 0 0; font-size: 12px; color: #6B7280; }
+.mm-why { margin: 16px 0 0; font-size: 12px; color: #8B8478; }
 .mm-match { font-size: 10.5px; font-weight: 700; color: #2F7A64; }
 .mm-none { font-size: 10.5px; font-weight: 500; color: #AEB4C2; font-style: italic; }
 
@@ -74,7 +74,7 @@
 .mm-cand:last-of-type { border-bottom: 0; }
 .mm-cand-amt { grid-column: 1 / -1; font-size: 12.5px; font-weight: 600; color: #C65A1A; font-variant-numeric: tabular-nums; }
 .mm-cand-txt { font-size: 12.5px; color: #1C1B3A; min-width: 0; }
-.mm-cand-txt em { display: block; font-style: normal; font-size: 11.5px; color: #6B7280; margin-top: 2px; }
+.mm-cand-txt em { display: block; font-style: normal; font-size: 11.5px; color: #8B8478; margin-top: 2px; }
 .mm-cand-go {
   display: inline-flex; align-items: center; gap: 4px; align-self: start;
   border: 0; background: none; padding: 0; cursor: pointer; white-space: nowrap;
@@ -103,7 +103,7 @@
 .mm-btn.primary:hover:not(:disabled) { background: #B14E16; }
 .mm-btn.primary:disabled { background: #E5E7EB; border-color: #E5E7EB; color: #AEB4C2; cursor: not-allowed; }
 .mm-btn.ghost:disabled { opacity: .5; cursor: not-allowed; }
-.mm-locked { margin: 14px 0 0; font-size: 12px; color: #6B7280; }
+.mm-locked { margin: 14px 0 0; font-size: 12px; color: #8B8478; }
 
 @media (max-width: 700px) { .mm-fields { grid-template-columns: minmax(0, 1fr); } }
 
@@ -123,7 +123,7 @@
 .mm-drift-rows .r:last-child { border-bottom: 0; }
 .mm-drift-rows .r b { font-size: 14px; font-weight: 600; color: #1C1B3A; font-variant-numeric: tabular-nums; }
 .mm-drift-rows .r.is-now b { color: #C65A1A; }
-.mm-drift-foot { margin: 10px 0 0; font-size: 11.5px; color: #6B7280; line-height: 1.5; }
+.mm-drift-foot { margin: 10px 0 0; font-size: 11.5px; color: #8B8478; line-height: 1.5; }
 
 .mm-done { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 14px; }
 .mm-done .mm-locked { margin: 0; }
@@ -148,4 +148,4 @@
   margin: 14px 0 0; font-size: 12.5px; color: #6B7280; line-height: 1.5;
 }
 .mm-signed svg { flex: 0 0 auto; color: #2F855A; transform: translateY(2px); }
-.mm-signed em { font-style: normal; color: #6B7280; }
+.mm-signed em { font-style: normal; color: #8B8478; }

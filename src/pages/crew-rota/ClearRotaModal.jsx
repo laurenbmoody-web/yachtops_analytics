@@ -44,11 +44,11 @@ export default function ClearRotaModal({ open, busy, dateLabel, onCancel, onClea
           <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: '#1C1B3A' }}>
             Choose what to delete. This can’t be undone.
           </p>
-          <ul style={{ margin: '12px 0 0', paddingLeft: 18, fontSize: 12, color: '#6B7280', lineHeight: 1.6 }}>
+          <ul style={{ margin: '12px 0 0', paddingLeft: 18, fontSize: 12, color: '#8B8478', lineHeight: 1.6 }}>
             <li><b>This day</b> — every shift on {dateLabel || 'the selected day'}, across all departments.</li>
             <li><b>Entire rota</b> — every shift on this rota, all days and departments.</li>
           </ul>
-          <p style={{ margin: '12px 0 0', fontSize: 12, color: '#6B7280' }}>
+          <p style={{ margin: '12px 0 0', fontSize: 12, color: '#8B8478' }}>
             Any department left mid-review can be cleared from the inbox with Reject.
           </p>
         </div>

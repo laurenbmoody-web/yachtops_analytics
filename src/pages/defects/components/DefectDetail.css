@@ -17,12 +17,12 @@
 .dd-p-Critical { background: #F7E7E5; color: #A32D2D; } .dd-p-Critical .cd { background: #A32D2D; }
 .dd-p-High { background: #F7EEDD; color: #B9761A; } .dd-p-High .cd { background: #B9761A; }
 .dd-p-Medium { background: #EEF2F7; color: #C65A1A; } .dd-p-Medium .cd { background: #C65A1A; }
-.dd-p-Low { background: #EEF0F2; color: #6B7280; } .dd-p-Low .cd { background: #AEB4C2; }
+.dd-p-Low { background: #EEF0F2; color: #8B8478; } .dd-p-Low .cd { background: #AEB4C2; }
 .dd-s-open { background: #E5EDF2; color: #3E6B89; } .dd-s-open .cd { background: #3E6B89; }
 .dd-s-pending { background: #F7EEDD; color: #B9761A; } .dd-s-pending .cd { background: #B9761A; }
 .dd-s-progress { background: #E5EDF2; color: #3E6B89; } .dd-s-progress .cd { background: #3E6B89; }
 .dd-s-fixed { background: #E4F1EA; color: #2E7D5A; } .dd-s-fixed .cd { background: #2E7D5A; }
-.dd-s-closed { background: #F0F1F5; color: #6B7280; } .dd-s-closed .cd { background: #AEB4C2; }
+.dd-s-closed { background: #F0F1F5; color: #8B8478; } .dd-s-closed .cd { background: #AEB4C2; }
 .dd-s-declined { background: #F7E7E5; color: #A32D2D; } .dd-s-declined .cd { background: #A32D2D; }
 .dd-c-dept { background: #EEF0F2; color: #6B7280; }
 .dd-chip-warranty { background: #E4F1EA; color: #2E7D5A; gap: 4px; }
@@ -37,7 +37,7 @@
   color: #B9761A; cursor: pointer; text-decoration: underline; }
 .dd-warn-link:hover { color: #8a5a12; }
 /* warranty line in the repair card */
-.dd-warranty { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; color: #6B7280; }
+.dd-warranty { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; color: #8B8478; }
 .dd-warranty svg { color: #AEB4C2; }
 .dd-warranty.active { color: #2E7D5A; }
 .dd-warranty.active svg { color: #2E7D5A; }
@@ -61,7 +61,7 @@
 /* work tabs (left pane) */
 .dd-wtabs { display: flex; gap: 2px; border-bottom: 1px solid #E5E7EB; margin-bottom: 2px; }
 .dd-wtab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
-  padding: 9px 13px; font-family: inherit; font-size: 12.5px; font-weight: 600; color: #6B7280; cursor: pointer; white-space: nowrap; }
+  padding: 9px 13px; font-family: inherit; font-size: 12.5px; font-weight: 600; color: #8B8478; cursor: pointer; white-space: nowrap; }
 .dd-wtab:hover { color: #1C1B3A; }
 .dd-wtab.on { color: #C65A1A; border-color: #C65A1A; }
 .dd-wpane { display: flex; flex-direction: column; gap: 16px; }
@@ -77,18 +77,18 @@
   font-family: inherit; font-size: 11.5px; font-weight: 600; color: #C65A1A; cursor: pointer; }
 .dd-more-toggle:hover { color: #B14E16; }
 
-.dd-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin: 0 0 8px; }
+.dd-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin: 0 0 8px; }
 
 /* editorial rhythm — hairline rules separate the left-column sections */
 .dd-main > .dd-block { border-top: 1px solid #F0F1F5; padding-top: 15px; }
 
 /* collapsible section header (Activity) */
 .dd-collapse-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: none;
-  border: 0; padding: 0; font-family: inherit; cursor: pointer; color: #6B7280; }
+  border: 0; padding: 0; font-family: inherit; cursor: pointer; color: #8B8478; }
 .dd-collapse-h:hover { color: #1C1B3A; }
 .dd-collapse-h svg { color: #AEB4C2; flex: none; }
 .dd-collapse-h:hover svg { color: #1C1B3A; }
-.dd-activity-peek { margin-top: 6px; font-size: 11.5px; color: #6B7280; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-activity-peek { margin-top: 6px; font-size: 11.5px; color: #8B8478; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* gallery */
 .dd-gallery { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; height: 200px; }
@@ -107,7 +107,7 @@
 .dd-chip-action { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #E5E7EB; border-radius: 999px;
   padding: 7px 13px; font-family: inherit; font-size: 12.5px; font-weight: 600; color: #1C1B3A; cursor: pointer; }
 .dd-chip-action:hover { border-color: #C65A1A; color: #C65A1A; }
-.dd-chip-action svg { color: #6B7280; }
+.dd-chip-action svg { color: #8B8478; }
 .dd-chip-action:hover svg { color: #C65A1A; }
 
 /* comments */
@@ -160,7 +160,7 @@
 .dd-btn.block { width: 100%; }
 .dd-actions { display: flex; flex-direction: column; gap: 8px; }
 .dd-err { font-size: 12px; color: #A32D2D; margin: 0; }
-.dd-loading { padding: 30px; text-align: center; color: #6B7280; font-size: 13px; }
+.dd-loading { padding: 30px; text-align: center; color: #8B8478; font-size: 13px; }
 
 /* edit affordance + contractor card */
 .dd-edit-btn { background: none; border: 1px solid #E5E7EB; border-radius: 8px; padding: 6px 11px; font-family: inherit;
@@ -174,7 +174,7 @@
 /* repair stage stepper — a clickable, labelled control (not a passive bar) */
 .dd-stage { margin: 2px 0 14px; }
 .dd-stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.dd-stage-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
+.dd-stage-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
 .dd-stage-hint { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: #C65A1A; }
 .dd-stage-now-txt { font-size: 12px; font-weight: 600; color: #1C1B3A; }
 .dd-stage-steps { display: flex; gap: 2px; overflow-x: auto; padding-bottom: 2px; }
@@ -191,7 +191,7 @@
 .dd-stage-step.cur .dd-stage-dot { border-color: #C65A1A; color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); }
 .dd-stage-step.cur.done .dd-stage-dot { color: #fff; }
 .dd-stage-step:not(:disabled):hover .dd-stage-dot { border-color: #C65A1A; }
-.dd-stage-name { font-size: 9.5px; font-weight: 600; line-height: 1.2; text-align: center; color: #6B7280; }
+.dd-stage-name { font-size: 9.5px; font-weight: 600; line-height: 1.2; text-align: center; color: #8B8478; }
 .dd-stage-step.cur .dd-stage-name { color: #1C1B3A; font-weight: 700; }
 .dd-stage-step.done .dd-stage-name { color: #6B5A4A; }
 .dd-fixform { display: flex; flex-direction: column; gap: 12px; }
@@ -242,7 +242,7 @@ a.dd-contact .cc, .dd-contact a.cc { color: #3E6B89; }
 .dd-docs { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
 .dd-cost { display: flex; gap: 8px; }
 .dd-cost-cell { flex: 1; background: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 10px; padding: 7px 10px; display: flex; flex-direction: column; gap: 1px; }
-.dd-cost-cell .k { font-size: 9px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #6B7280; }
+.dd-cost-cell .k { font-size: 9px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #8B8478; }
 .dd-cost-cell .v { font-size: 13px; font-weight: 700; color: #1C1B3A; font-variant-numeric: tabular-nums; }
 .dd-cost-cell .v.over { color: #A32D2D; }
 .dd-cost-cell .v.under { color: #2E7D5A; }
@@ -251,7 +251,7 @@ a.dd-contact .cc, .dd-contact a.cc { color: #3E6B89; }
 .dd-doc-badge { flex: none; font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; border-radius: 999px; padding: 3px 8px; }
 .dd-doc-badge.k-quote { background: #E5EDF2; color: #3E6B89; }
 .dd-doc-badge.k-invoice { background: #E4F1EA; color: #2E7D5A; }
-.dd-doc-badge.k-other { background: #F0F1F5; color: #6B7280; }
+.dd-doc-badge.k-other { background: #F0F1F5; color: #8B8478; }
 .dd-doc-name { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #3E6B89;
   text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dd-doc-name:hover { color: #C65A1A; }
@@ -299,14 +299,14 @@ a.dd-contact .cc, .dd-contact a.cc { color: #3E6B89; }
 .dd-locshot-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .dd-locshot-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .dd-locshot-lbl { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; font-weight: 700;
-  letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
+  letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
 .dd-locshot-lbl svg { color: #C65A1A; }
 .dd-locshot-place { font-size: 13px; font-weight: 600; color: #1C1B3A; }
 
 /* edit form */
 .dd-edit { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
 .dd-field { display: flex; flex-direction: column; gap: 5px; }
-.dd-field-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
+.dd-field-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
 .dd-input, .dd-textarea { width: 100%; font-family: inherit; font-size: 13px; color: #1C1B3A; background: #F8FAFC;
   border: 1px solid #E1E3E6; border-radius: 9px; padding: 9px 11px; outline: none; }
 .dd-input:focus, .dd-textarea:focus { border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); background: #fff; }
@@ -314,4 +314,4 @@ a.dd-contact .cc, .dd-contact a.cc { color: #3E6B89; }
 .dd-row2 { display: flex; gap: 12px; flex-wrap: wrap; }
 .dd-row2 > * { flex: 1; min-width: 160px; }
 .dd-edit-actions { display: flex; gap: 8px; padding-top: 4px; }
-.dd-sub { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin: 4px 0 -4px; }
+.dd-sub { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin: 4px 0 -4px; }

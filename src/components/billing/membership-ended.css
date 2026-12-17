@@ -24,7 +24,7 @@
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   padding-top: 18px;
   border-top: 1px solid #F0F1F5;
 }
@@ -48,7 +48,7 @@
 .mex-btn-primary:hover:not(:disabled) { background: #B14E16; border-color: #B14E16; }
 .mex-btn-ghost { color: #1C1B3A; background: #fff; border-color: #E5E7EB; }
 .mex-btn-ghost:hover:not(:disabled) { border-color: #C9CDD6; }
-.mex-note { font-size: 13px; color: #6B7280; margin: 14px 0 0; line-height: 1.5; }
+.mex-note { font-size: 13px; color: #8B8478; margin: 14px 0 0; line-height: 1.5; }
 
 @media (max-width: 640px) {
   .mex-page { padding: 24px 16px 64px; }

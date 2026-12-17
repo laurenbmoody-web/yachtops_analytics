@@ -30,7 +30,7 @@ const ViewDefectModal = ({ defectId, onClose, onUpdate }) => {
   return (
     <ModalShell onClose={onClose} panelClassName="dd-modal">
       {loading ? (
-        <div style={{ padding: 44, textAlign: 'center', color: '#6B7280', fontSize: 13 }}>Loading defect…</div>
+        <div style={{ padding: 44, textAlign: 'center', color: '#8B8478', fontSize: 13 }}>Loading defect…</div>
       ) : !defect ? (
         <div style={{ padding: 44, textAlign: 'center', color: '#1C1B3A', fontSize: 13 }}>Defect not found.</div>
       ) : (

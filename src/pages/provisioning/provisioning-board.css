@@ -638,7 +638,7 @@
 .pv-item-namewrap .pv-item-name { flex: 0 0 auto; }
 .pv-item-packlabel {
   font-size: 11px;
-  color: var(--pv-muted, #6B7280);
+  color: var(--pv-muted, #8B8478);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pv-item-stepper {

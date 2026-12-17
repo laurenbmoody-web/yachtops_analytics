@@ -1,7 +1,7 @@
 /* Item form modal — the type-driven, sectioned add/edit inventory form.
    All classes scoped under .itf so the generic names don't leak. Editorial
    palette; ports the agreed prototype. */
-.itf{--g:#C65A1A;--c:#334066;--p:#4F8A5E;--ink:#1C1B3A;--muted:#6B7280;--faint:#AEB4C2;--hair:#EEF0F4;--field:#F7F9FC;--border:#E5E7EB;background:#FFFFFF !important;}
+.itf{--g:#C65A1A;--c:#334066;--p:#4F8A5E;--ink:#1C1B3A;--muted:#8B8478;--faint:#AEB4C2;--hair:#EEF0F4;--field:#F7F9FC;--border:#E5E7EB;background:#FFFFFF !important;}
 .itf *{box-sizing:border-box;}
 .itf-pick{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;font-size:13.5px;background:var(--field);border:1px solid var(--border);border-radius:11px;color:var(--ink);font-family:inherit;cursor:pointer;text-align:left;}
 .itf-pick:hover{border-color:#DCC7B8;}

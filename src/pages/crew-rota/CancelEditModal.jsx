@@ -49,7 +49,7 @@ export default function CancelEditModal({ open, busy, onKeepEditing, onDiscard, 
             <b>Save changes</b> keeps your edits as a draft — you can publish or
             send them for acceptance when you’re ready.
           </p>
-          <p style={{ margin: '12px 0 0', fontSize: 12, color: '#6B7280' }}>
+          <p style={{ margin: '12px 0 0', fontSize: 12, color: '#8B8478' }}>
             <b>Discard changes</b> throws away everything you edited this session
             and puts the rota back exactly as it was.
           </p>

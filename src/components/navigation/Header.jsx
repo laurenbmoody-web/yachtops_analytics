@@ -47,7 +47,7 @@ const hexToRgba = (hex, alpha) => {
 const AvatarMenuSectionLabel = ({ label }) => (
   <div style={{
     padding: '6px 16px 3px', fontFamily: 'Outfit', fontWeight: 700,
-    fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#6B7280',
+    fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#8B8478',
   }}>{label}</div>
 );
 
@@ -59,7 +59,7 @@ const AvatarMenuItem = ({ icon, label, onClick, danger, active }) => {
   // Active (current-route) row: tinted terracotta background + terracotta text
   // only — deliberately no left bar and no extra font weight.
   const baseColor = danger ? '#DC2626' : active ? '#C65A1A' : '#1C1B3A';
-  const iconColor = danger ? '#DC2626' : active ? '#C65A1A' : '#6B7280';
+  const iconColor = danger ? '#DC2626' : active ? '#C65A1A' : '#8B8478';
   const baseBg = active ? '#EEF2F7' : 'transparent';
   return (
     <button
@@ -893,7 +893,7 @@ const Header = () => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{
                       fontFamily: 'Outfit', fontWeight: 700, fontSize: 10.5,
-                      letterSpacing: '0.1em', textTransform: 'uppercase', color: '#6B7280',
+                      letterSpacing: '0.1em', textTransform: 'uppercase', color: '#8B8478',
                     }}>{displayTenantName}</span>
                     <span style={{
                       fontFamily: 'Outfit', fontWeight: 700, fontSize: 10,

@@ -37,7 +37,7 @@ html[data-theme="night"] .asm-done-title{color:#ECEEF8;}
 .asm-done .vmm-actions{justify-content:center;}
 
 /* link-an-existing-scan pick list */
-.asm-loading{color:#6B7280;font-size:14px;padding:20px 2px;}
+.asm-loading{color:#8B8478;font-size:14px;padding:20px 2px;}
 html[data-theme="night"] .asm-loading{color:#9AA0B4;}
 /* "Link a ready scan" — the primary path, list shown by default */
 .asm-listlabel{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#1C1B3A;margin:0 0 9px;}
@@ -59,14 +59,14 @@ html[data-theme="night"] .asm-scanthumb-ph{background:#242244;}
 .asm-scanmeta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
 .asm-scanname{font-size:14px;font-weight:600;color:#1C1B3A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 html[data-theme="night"] .asm-scanname{color:#ECEEF8;}
-.asm-scansub{font-size:11.5px;color:#6B7280;}
+.asm-scansub{font-size:11.5px;color:#8B8478;}
 html[data-theme="night"] .asm-scansub{color:#9AA0B4;}
 .asm-scanlink{flex:none;font-size:12.5px;font-weight:600;color:#C65A1A;padding:5px 12px;border-radius:999px;background:#FBEEE4;}
 html[data-theme="night"] .asm-scanlink{background:#2E2136;}
 
 /* upload path — quiet secondary text link */
 .asm-uploadlink{display:block;width:100%;text-align:center;margin:14px 0 2px;padding:6px 0;
-  background:none;border:0;cursor:pointer;font-family:inherit;font-size:13px;color:#6B7280;transition:color .12s;}
+  background:none;border:0;cursor:pointer;font-family:inherit;font-size:13px;color:#8B8478;transition:color .12s;}
 .asm-uploadlink:hover{color:#C65A1A;}
 html[data-theme="night"] .asm-uploadlink{color:#9AA0B4;}
 html[data-theme="night"] .asm-uploadlink:hover{color:#E8946A;}

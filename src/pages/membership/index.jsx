@@ -41,7 +41,7 @@ const STATUS = {
   past_due: { label: 'Payment due', bg: '#FBE4DC', fg: '#9A2B12' },
   incomplete: { label: 'Payment needed', bg: '#FBE4DC', fg: '#9A2B12' },
   incomplete_expired: { label: 'Payment needed', bg: '#FBE4DC', fg: '#9A2B12' },
-  canceled: { label: 'Cancelled', bg: '#F0F1F5', fg: '#6B7280' },
+  canceled: { label: 'Cancelled', bg: '#F0F1F5', fg: '#8B8478' },
 };
 
 // dd/mm/yyyy — Cargo date convention.
@@ -199,7 +199,7 @@ const Membership = () => {
 
   if (loading) {
     return (
-      <><Header /><div style={{ minHeight: 'calc(100vh - 64px)', display: 'grid', placeItems: 'center', color: '#6B7280' }}>Loading…</div></>
+      <><Header /><div style={{ minHeight: 'calc(100vh - 64px)', display: 'grid', placeItems: 'center', color: '#8B8478' }}>Loading…</div></>
     );
   }
   if (noTenantAccess) {

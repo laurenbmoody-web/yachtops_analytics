@@ -139,7 +139,7 @@
   font-weight: 600;
   letter-spacing: 0.3px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 .mem-plan-name .dash { color: #AEB4C2; margin: 0 2px; }
 .mem-price {
@@ -150,7 +150,7 @@
   font-variant-numeric: tabular-nums;
 }
 .mem-price strong { font-size: 30px; font-weight: 600; letter-spacing: -0.6px; color: #1C1B3A; }
-.mem-price .per { color: #6B7280; font-size: 14px; font-weight: 400; }
+.mem-price .per { color: #8B8478; font-size: 14px; font-weight: 400; }
 .mem-price-note { margin-top: 4px; font-size: 12px; color: #AEB4C2; }
 
 .mem-cancel-note {
@@ -171,7 +171,7 @@
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 
 .mem-inc {
@@ -217,7 +217,7 @@
 .mem-btn-ghost:hover:not(:disabled) { border-color: #D9B7AD; }
 .mem-btn-ghost-ink { color: #1C1B3A; background: #fff; border-color: #E5E7EB; }
 .mem-btn-ghost-ink:hover:not(:disabled) { border-color: #C9CDD6; }
-.mem-note { font-size: 13px; color: #6B7280; margin-top: 14px; line-height: 1.5; max-width: 560px; }
+.mem-note { font-size: 13px; color: #8B8478; margin-top: 14px; line-height: 1.5; max-width: 560px; }
 
 /* ── Plan chooser (trial → paid) ───────────────────────────────────── */
 .mem-choose-head {
@@ -243,7 +243,7 @@
   border-radius: 999px;
   padding: 5px 16px;
   background: transparent;
-  color: #6B7280;
+  color: #8B8478;
 }
 .mem-toggle button.on {
   background: #fff;
@@ -275,10 +275,10 @@
 .mem-tier.on .mem-tier-radio { border-color: #C65A1A; }
 .mem-tier-radio i { width: 8px; height: 8px; border-radius: 999px; background: #C65A1A; display: block; }
 .mem-tier-name { display: block; font-size: 14.5px; font-weight: 700; color: #1C1B3A; }
-.mem-tier-sub { display: block; font-size: 12px; color: #6B7280; margin-top: 1px; }
+.mem-tier-sub { display: block; font-size: 12px; color: #8B8478; margin-top: 1px; }
 .mem-tier-price { flex: none; text-align: right; }
 .mem-tier-price b { font-size: 16px; font-weight: 700; color: #1C1B3A; }
-.mem-tier-price span { font-size: 12px; color: #6B7280; }
+.mem-tier-price span { font-size: 12px; color: #8B8478; }
 .mem-checkout-btn {
   margin-top: 16px;
   width: 100%;
@@ -301,7 +301,7 @@
   border-top: 1px solid #F0F1F5;
   font-size: 12.5px;
   line-height: 1.55;
-  color: #6B7280;
+  color: #8B8478;
   max-width: 640px;
 }
 .mem-terms-note a { color: #C65A1A; text-underline-offset: 2px; }

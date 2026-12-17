@@ -76,7 +76,7 @@
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 .ck-vessel {
   font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif;
@@ -85,7 +85,7 @@
   color: #1C1B3A;
   margin-top: 6px;
 }
-.ck-sub { font-size: 13px; color: #6B7280; margin-top: 4px; }
+.ck-sub { font-size: 13px; color: #8B8478; margin-top: 4px; }
 .ck-hr { height: 1px; background: #F0F1F5; border: none; margin: 22px 0; }
 
 .ck-plan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -114,13 +114,13 @@
   border-radius: 999px;
   padding: 5px 16px;
   background: transparent;
-  color: #6B7280;
+  color: #8B8478;
 }
 .ck-toggle button.on { background: #C65A1A; color: #fff; }
 
 .ck-price { margin-top: 14px; display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
 .ck-price strong { font-size: 36px; font-weight: 600; letter-spacing: -0.8px; color: #1C1B3A; }
-.ck-price .per { font-size: 14px; color: #6B7280; }
+.ck-price .per { font-size: 14px; color: #8B8478; }
 
 .ck-inc { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
 .ck-inc li { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; line-height: 1.5; color: #4B4B63; }

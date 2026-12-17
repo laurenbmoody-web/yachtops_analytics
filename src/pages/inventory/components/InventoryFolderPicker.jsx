@@ -84,7 +84,7 @@ const InventoryFolderPicker = ({ tree, onSelect, onClose, onFolderCreated, rootS
   useEffect(() => { if (creatingFolder) setTimeout(() => inputRef?.current?.focus(), 80); }, [creatingFolder]);
 
   const iconBtn = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 30, height: 30, borderRadius: 999, background: 'none', border: 0, color: MUTED, cursor: 'pointer' };
-  const label = { display: 'block', fontSize: 9, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: '#6B7280' };
+  const label = { display: 'block', fontSize: 9, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: '#8B8478' };
   const pillGhost = { fontSize: 12, fontWeight: 600, color: TERRA, background: '#EEF2F7', border: 0, borderRadius: 999, padding: '5px 12px', cursor: 'pointer', whiteSpace: 'nowrap' };
   const pillPrimary = { fontSize: 12.5, fontWeight: 600, color: '#fff', background: TERRA, border: 0, borderRadius: 10, padding: '6px 14px', cursor: 'pointer', whiteSpace: 'nowrap' };
 

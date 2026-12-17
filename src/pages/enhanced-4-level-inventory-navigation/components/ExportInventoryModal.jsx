@@ -406,7 +406,7 @@ const ExportInventoryModal = ({
 
   const totalFolderCount = allTreeKeys?.length;
 
-  const capLabel = 'text-[9px] font-bold tracking-[1px] uppercase text-[#6B7280]';
+  const capLabel = 'text-[9px] font-bold tracking-[1px] uppercase text-[#8B8478]';
   const scopeChip = (selected) => selected
     ? 'border-[#C65A1A] bg-[#EEF2F7]'
     : 'border-[#E5E7EB] bg-white hover:border-[#C65A1A]/50 hover:bg-[#F8FAFC]';
@@ -421,10 +421,10 @@ const ExportInventoryModal = ({
           </div>
           <div>
             <h2 className="text-[20px] text-[#1C1B3A] leading-none" style={{ fontFamily: "'DM Serif Display', Georgia, serif" }}>Export inventory</h2>
-            <p className="text-[11px] text-[#6B7280] mt-1">Choose scope, format and options</p>
+            <p className="text-[11px] text-[#8B8478] mt-1">Choose scope, format and options</p>
           </div>
         </div>
-        <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-[#F1F5F9] text-[#6B7280] transition-colors">
+        <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-[#F1F5F9] text-[#8B8478] transition-colors">
           <Icon name="X" size={18} />
         </button>
       </div>
@@ -448,7 +448,7 @@ const ExportInventoryModal = ({
                   className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
                   style={{ background: scope === opt?.value && !opt?.disabled ? 'rgba(198,90,26,0.12)' : '#F1F5F9' }}
                 >
-                  <Icon name={opt?.icon} size={15} className={scope === opt?.value && !opt?.disabled ? 'text-[#C65A1A]' : 'text-[#6B7280]'} />
+                  <Icon name={opt?.icon} size={15} className={scope === opt?.value && !opt?.disabled ? 'text-[#C65A1A]' : 'text-[#8B8478]'} />
                 </div>
                 <p className={`text-[13px] font-semibold leading-tight min-w-0 ${scope === opt?.value && !opt?.disabled ? 'text-[#C65A1A]' : 'text-[#1C1B3A]'}`}>
                   {opt?.label}
@@ -461,7 +461,7 @@ const ExportInventoryModal = ({
               </button>
             ))}
           </div>
-          {activeScopeDescription && <p className="text-[11px] text-[#6B7280] mt-2">{activeScopeDescription}</p>}
+          {activeScopeDescription && <p className="text-[11px] text-[#8B8478] mt-2">{activeScopeDescription}</p>}
         </div>
 
         {/* Folder tree — shown when scope === 'selected' */}
@@ -471,7 +471,7 @@ const ExportInventoryModal = ({
               <p className={capLabel}>Select folders</p>
               <div className="flex items-center gap-2.5">
                 {selectedKeys?.size > 0 && (
-                  <span className="text-[11px] text-[#6B7280] font-medium">
+                  <span className="text-[11px] text-[#8B8478] font-medium">
                     {selectedItemCount} item{selectedItemCount !== 1 ? 's' : ''}
                   </span>
                 )}
@@ -483,20 +483,20 @@ const ExportInventoryModal = ({
 
             {totalFolderCount > 6 && (
               <div className="relative mb-2">
-                <Icon name="Search" size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
+                <Icon name="Search" size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8B8478]" />
                 <input
                   type="text"
                   placeholder="Search folders…"
                   value={folderSearch}
                   onChange={e => setFolderSearch(e?.target?.value)}
-                  className="w-full pl-8 pr-3 py-2 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-lg focus:outline-none focus:border-[#C65A1A] text-[#1C1B3A] placeholder:text-[#6B7280]"
+                  className="w-full pl-8 pr-3 py-2 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-lg focus:outline-none focus:border-[#C65A1A] text-[#1C1B3A] placeholder:text-[#8B8478]"
                 />
               </div>
             )}
 
             <div className="border border-[#E5E7EB] rounded-xl overflow-hidden max-h-56 overflow-y-auto">
               {filteredTree?.length === 0 ? (
-                <div className="px-4 py-6 text-center text-xs text-[#6B7280]">
+                <div className="px-4 py-6 text-center text-xs text-[#8B8478]">
                   {nestedTree?.length === 0 ? 'No folders found — inventory may still be loading' : 'No folders match your search'}
                 </div>
               ) : (
@@ -515,7 +515,7 @@ const ExportInventoryModal = ({
             </div>
 
             {selectedKeys?.size === 0 && selectedCount > 0 && (
-              <p className="text-[11px] text-[#6B7280] mt-2 px-1">
+              <p className="text-[11px] text-[#8B8478] mt-2 px-1">
                 No folders selected — will export {selectedCount} checkbox-selected item{selectedCount !== 1 ? 's' : ''} instead
               </p>
             )}
@@ -540,11 +540,11 @@ const ExportInventoryModal = ({
                   className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
                   style={{ background: format === opt?.value ? 'rgba(198,90,26,0.12)' : '#F1F5F9' }}
                 >
-                  <Icon name={opt?.icon} size={16} className={format === opt?.value ? 'text-[#C65A1A]' : 'text-[#6B7280]'} />
+                  <Icon name={opt?.icon} size={16} className={format === opt?.value ? 'text-[#C65A1A]' : 'text-[#8B8478]'} />
                 </div>
                 <div className="min-w-0">
                   <p className={`text-[13px] font-semibold leading-tight ${format === opt?.value ? 'text-[#C65A1A]' : 'text-[#1C1B3A]'}`}>{opt?.label}</p>
-                  <p className="text-[10.5px] text-[#6B7280] leading-tight mt-0.5 truncate">{opt?.description}</p>
+                  <p className="text-[10.5px] text-[#8B8478] leading-tight mt-0.5 truncate">{opt?.description}</p>
                 </div>
               </button>
             ))}
@@ -556,7 +556,7 @@ const ExportInventoryModal = ({
           <div className="flex items-center justify-between px-3.5 py-2.5">
             <div className="min-w-0 pr-3">
               <p className="text-[13px] font-semibold text-[#1C1B3A]">Include images</p>
-              <p className="text-[10.5px] text-[#6B7280]">{format === 'pdf' ? 'Thumbnails next to items' : 'Image URL column in spreadsheet'}</p>
+              <p className="text-[10.5px] text-[#8B8478]">{format === 'pdf' ? 'Thumbnails next to items' : 'Image URL column in spreadsheet'}</p>
             </div>
             <button
               role="switch"
@@ -571,7 +571,7 @@ const ExportInventoryModal = ({
           <div className="flex items-center justify-between px-3.5 py-2.5">
             <div className="min-w-0 pr-3">
               <p className="text-[13px] font-semibold text-[#1C1B3A]">Blank template</p>
-              <p className="text-[10.5px] text-[#6B7280]">Your folders &amp; locations to fill in offline, then import</p>
+              <p className="text-[10.5px] text-[#8B8478]">Your folders &amp; locations to fill in offline, then import</p>
             </div>
             <button
               onClick={handleDownloadTemplate}

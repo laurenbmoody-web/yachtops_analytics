@@ -14,7 +14,7 @@
 .vd-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #E5E7EB; border-bottom: 1px solid #E5E7EB; flex-wrap: wrap; }
 .vd-crumbs { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; min-width: 0; }
 .vd-crumb-wrap { display: inline-flex; align-items: center; gap: 2px; }
-.vd-crumb { display: inline-flex; align-items: center; gap: 5px; background: none; border: 0; padding: 4px 8px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; color: #6B7280; cursor: pointer; transition: background 0.12s ease, color 0.12s ease; }
+.vd-crumb { display: inline-flex; align-items: center; gap: 5px; background: none; border: 0; padding: 4px 8px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; color: #8B8478; cursor: pointer; transition: background 0.12s ease, color 0.12s ease; }
 .vd-crumb:hover { background: #EBEDEF; color: #1C1B3A; }
 .vd-crumb.is-here { color: #1C1B3A; }
 .vd-crumb-sep { color: #BCC0C5; flex: 0 0 auto; }
@@ -33,7 +33,7 @@
 .vd-row:hover { background: #F8FAFC; }
 .vd-ico { display: inline-flex; flex: 0 0 auto; }
 .vd-ico-folder { color: #C65A1A; }
-.vd-ico-file { color: #6B7280; }
+.vd-ico-file { color: #8B8478; }
 .vd-name { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vd-row-folder .vd-name { color: #1C1B3A; }
 .vd-meta { flex: 0 0 auto; font-size: 11.5px; color: #AEB4C2; }
@@ -42,9 +42,9 @@
 .vd-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; }
 
 /* Linked (read-only) system folders — Hours of Rest, Contract Templates */
-.vd-ico-linked { color: #6B7280; }
+.vd-ico-linked { color: #8B8478; }
 .vd-row-system .vd-name { color: #1C1B3A; }
-.vd-row-system .vd-meta { color: #6B7280; }
+.vd-row-system .vd-meta { color: #8B8478; }
 .vd-linkmeta { font-size: 11.5px; color: #AEB4C2; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── Shelf (root landing) — tactile cards per area ───────────────────────── */
@@ -54,13 +54,13 @@
 .vd-card:disabled { cursor: default; opacity: 0.7; }
 .vd-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
 .vd-card-ico { width: 34px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: #EEF2F7; color: #C65A1A; flex: 0 0 auto; }
-.vd-card-ico-linked { background: #F3F4F5; color: #6B7280; }
+.vd-card-ico-linked { background: #F3F4F5; color: #8B8478; }
 .vd-card-h { font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif; font-size: 19px; margin: 0 0 3px; line-height: 1.15; }
-.vd-card-sub { font-size: 12px; color: #6B7280; min-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vd-card-sub { font-size: 12px; color: #8B8478; min-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vd-card-bar { height: 5px; border-radius: 999px; background: #F0F1F5; overflow: hidden; display: flex; margin-top: 12px; }
 .vd-card-bar i { height: 100%; display: block; }
 .vd-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid #F0F1F5; font-size: 12px; color: #6B7280; }
-.vd-card-new { align-items: center; justify-content: center; gap: 7px; border-style: dashed; background: #F8FAFC; color: #6B7280; min-height: 150px; flex-direction: row; }
+.vd-card-new { align-items: center; justify-content: center; gap: 7px; border-style: dashed; background: #F8FAFC; color: #8B8478; min-height: 150px; flex-direction: row; }
 .vd-card-new:hover { transform: none; box-shadow: none; border-color: #C65A1A; color: #C65A1A; background: #EEF2F7; }
 .vd-card-new span { font-size: 13px; font-weight: 600; }
 
@@ -81,7 +81,7 @@
 .vd-idx-row:hover { background: #F8FAFC; }
 .vd-idx-num { flex: 0 0 auto; width: 22px; font-size: 11px; color: #AEB4C2; font-variant-numeric: tabular-nums; }
 .vd-idx-fico { flex: 0 0 auto; display: inline-flex; color: #C65A1A; }
-.vd-idx-linked { color: #6B7280; }
+.vd-idx-linked { color: #8B8478; }
 .vd-idx-nm { flex: 0 0 auto; max-width: 52%; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vd-idx-lead { flex: 1 1 auto; border-bottom: 1px dotted #CCD0D4; transform: translateY(-3px); min-width: 16px; }
 .vd-idx-rt { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; font-size: 12px; color: #6B7280; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -91,10 +91,10 @@
 
 /* ── Crew Certification — organise / filter bar + crew rows ──────────────── */
 .vd-crewbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 6px 14px; flex-wrap: wrap; }
-.vd-crewbar-count { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #6B7280; font-weight: 600; }
+.vd-crewbar-count { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #8B8478; font-weight: 600; }
 .vd-crewbar-controls { display: flex; align-items: center; gap: 10px; }
 /* Labels + pills share the meta-strip type (Plus Jakarta, 10px/500, tracked caps) */
-.vd-select-wrap { display: inline-flex; align-items: center; gap: 7px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 10px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: #6B7280; }
+.vd-select-wrap { display: inline-flex; align-items: center; gap: 7px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 10px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: #8B8478; }
 .vd-select { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 10px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: #1C1B3A; background: #F8FAFC; border: 1px solid #E1E3E6; border-radius: 999px; padding: 7px 30px 7px 14px; cursor: pointer; appearance: none;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B8478' stroke-width='2.5'><path d='M6 9l6 6 6-6'/></svg>");
   background-repeat: no-repeat; background-position: right 11px center; transition: border-color 0.12s ease, box-shadow 0.12s ease; }
@@ -104,7 +104,7 @@
 .vd-crew-row .vd-crew-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 0 1 auto; }
 .vd-crew-name { font-size: 14px; font-weight: 600; color: #1C1B3A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vd-crew-sub { font-size: 11.5px; color: #AEB4C2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vd-empty-inline { padding: 28px 8px; text-align: center; font-size: 13px; color: #6B7280; }
+.vd-empty-inline { padding: 28px 8px; text-align: center; font-size: 13px; color: #8B8478; }
 
 /* Row actions — appear on hover, quiet until then */
 .vd-actions { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px; opacity: 0; transition: opacity 0.12s ease; }
@@ -117,10 +117,10 @@
 .vd-act-danger:hover { background: #FBE4DC; color: #9A2B12; }
 
 /* Empty state */
-.vd-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 64px 24px; text-align: center; color: #6B7280; }
+.vd-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 64px 24px; text-align: center; color: #8B8478; }
 .vd-empty svg { color: #BCC0C5; margin-bottom: 4px; }
 .vd-empty p { font-size: 15px; font-weight: 600; color: #1C1B3A; margin: 0; }
-.vd-empty span { font-size: 13px; color: #6B7280; }
+.vd-empty span { font-size: 13px; color: #8B8478; }
 
 /* Modal */
 .vd-modal-scrim { position: fixed; inset: 0; background: rgba(28,27,58,0.28); display: flex; align-items: center; justify-content: center; z-index: 80; padding: 24px; }
@@ -140,7 +140,7 @@
 .vd-move-row svg:first-child { color: #C65A1A; flex: 0 0 auto; }
 .vd-move-row span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vd-move-go { color: #BCC0C5; flex: 0 0 auto; }
-.vd-move-empty { padding: 24px 8px; text-align: center; font-size: 13px; color: #6B7280; }
+.vd-move-empty { padding: 24px 8px; text-align: center; font-size: 13px; color: #8B8478; }
 
 .vd-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1C1B3A; color: #fff; padding: 11px 20px; border-radius: 10px; font-size: 13.5px; font-weight: 600; box-shadow: 0 12px 30px -8px rgba(28,27,58,0.4); z-index: 90; }
 

@@ -12,13 +12,13 @@
 }
 
 .ccl-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 22px 26px 14px; border-bottom: 1px solid #F0F1F5; }
-.ccl-eyebrow { font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #6B7280; }
+.ccl-eyebrow { font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #8B8478; }
 .ccl-head h2 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 24px; margin: 7px 0 0; letter-spacing: -.3px; }
-.ccl-sub { font-size: 12px; color: #6B7280; margin: 3px 0 0; }
+.ccl-sub { font-size: 12px; color: #8B8478; margin: 3px 0 0; }
 .ccl-x { border: none; background: #F3F4F5; color: #6B7280; width: 32px; height: 32px; border-radius: 999px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex: none; }
 .ccl-x:hover { background: #E5E7EB; color: #1C1B3A; }
 
-.ccl-loading { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 60px 0; color: #6B7280; font-size: 13px; }
+.ccl-loading { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 60px 0; color: #8B8478; font-size: 13px; }
 
 .ccl-body { padding: 18px 26px 8px; overflow-y: auto; }
 .ccl-section { margin-bottom: 20px; }
@@ -31,11 +31,11 @@
 
 .ccl-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 18px; }
 .ccl-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.ccl-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
+.ccl-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
 .ccl-input { border: 1px solid #E5E7EB; border-radius: 9px; background: #F8FAFC; padding: 9px 11px; font: inherit; font-size: 13.5px; color: #1C1B3A; width: 100%; }
 .ccl-input:focus { outline: none; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); background: #fff; }
 .ccl-input::placeholder { color: #AEB4C2; }
-.ccl-hint { font-size: 11px; color: #6B7280; margin: 10px 0 0; line-height: 1.5; }
+.ccl-hint { font-size: 11px; color: #8B8478; margin: 10px 0 0; line-height: 1.5; }
 
 /* Signature & stamp */
 .ccl-applytoggle { display: flex; align-items: center; gap: 6px; flex: none; font-size: 11px; font-weight: 600; color: #6B7280; cursor: pointer; }
@@ -52,13 +52,13 @@
 .ccl-warn { display: flex; gap: 8px; align-items: flex-start; background: #FBF3E4; border: 1px solid #EFDFC0; color: #8A621D; border-radius: 10px; padding: 9px 12px; font-size: 12px; line-height: 1.45; margin-bottom: 12px; }
 .ccl-warn svg { flex: none; margin-top: 1px; }
 
-.ccl-draghint { font-size: 11px; color: #6B7280; margin: 0 0 10px; }
+.ccl-draghint { font-size: 11px; color: #8B8478; margin: 0 0 10px; }
 .ccl-list { display: flex; flex-direction: column; border: 1px solid #E5E7EB; border-radius: 12px; overflow: hidden; }
 .ccl-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: none; border-bottom: 1px solid #F0F1F5; background: #fff; cursor: pointer; text-align: left; width: 100%; }
 .ccl-row[draggable="true"] { user-select: none; }
 .ccl-grip { flex: none; color: #BBBFC4; cursor: grab; display: flex; }
 .ccl-grip:active { cursor: grabbing; }
-.ccl-row:hover .ccl-grip { color: #6B7280; }
+.ccl-row:hover .ccl-grip { color: #8B8478; }
 .ccl-num { flex: none; width: 22px; text-align: center; font-size: 12.5px; font-weight: 700; color: #C65A1A; font-variant-numeric: tabular-nums; }
 .ccl-num.off { color: #BBBFC4; font-weight: 500; }
 .ccl-row:last-child { border-bottom: none; }
@@ -70,20 +70,20 @@
 .ccl-av img { width: 100%; height: 100%; object-fit: cover; }
 .ccl-who { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
 .ccl-name { font-size: 13.5px; font-weight: 600; color: #1C1B3A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ccl-role { font-size: 10.5px; color: #6B7280; text-transform: capitalize; }
+.ccl-role { font-size: 10.5px; color: #8B8478; text-transform: capitalize; }
 .ccl-missing { flex: none; font-size: 10px; font-weight: 700; color: #B14E16; background: #EEF2F7; border-radius: 999px; padding: 3px 9px; letter-spacing: .2px; }
 
 .ccl-foot { border-top: 1px solid #F0F1F5; padding: 14px 26px 18px; display: flex; flex-direction: column; gap: 12px; }
-.ccl-foothint { display: flex; align-items: flex-start; gap: 7px; font-size: 11px; color: #6B7280; line-height: 1.45; margin: 0; }
+.ccl-foothint { display: flex; align-items: flex-start; gap: 7px; font-size: 11px; color: #8B8478; line-height: 1.45; margin: 0; }
 .ccl-foothint svg { flex: none; margin-top: 1px; color: #AEB4C2; }
 .ccl-templates { display: flex; gap: 10px; }
 .ccl-tpl { flex: 1; display: flex; flex-direction: column; gap: 2px; border: 1px solid #E5E7EB; border-radius: 11px; background: #fff; padding: 10px 13px; cursor: pointer; text-align: left; }
 .ccl-tpl:hover { border-color: #C65A1A; }
 .ccl-tpl.on { border-color: #C65A1A; background: #FDF7F3; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); }
 .ccl-tpl-name { font-size: 13px; font-weight: 600; color: #1C1B3A; }
-.ccl-tpl-blurb { font-size: 11px; color: #6B7280; }
+.ccl-tpl-blurb { font-size: 11px; color: #8B8478; }
 .ccl-foot-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.ccl-count { font-size: 12px; color: #6B7280; }
+.ccl-count { font-size: 12px; color: #8B8478; }
 .ccl-export { display: inline-flex; align-items: center; gap: 8px; border: none; border-radius: 10px; background: #C65A1A; color: #fff; font: inherit; font-size: 13.5px; font-weight: 600; padding: 12px 20px; cursor: pointer; }
 .ccl-export:hover:not(:disabled) { background: #B14E16; }
 .ccl-export:disabled { opacity: .5; cursor: not-allowed; }

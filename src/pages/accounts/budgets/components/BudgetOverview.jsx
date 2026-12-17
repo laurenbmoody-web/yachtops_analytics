@@ -62,12 +62,12 @@ const BurnChart = ({ o, cur }) => {
       ))}
       {/* budget ceiling */}
       <line x1={mL} y1={y(o.annualBudget)} x2={W - mR} y2={y(o.annualBudget)} stroke="#AEB4C2" strokeWidth="1" strokeDasharray="2 4" />
-      <text x={W - 4} y={y(o.annualBudget) + 12} textAnchor="end" fontSize="9.5" fill="#6B7280">Budget {compact(o.annualBudget, cur)}</text>
+      <text x={W - 4} y={y(o.annualBudget) + 12} textAnchor="end" fontSize="9.5" fill="#8B8478">Budget {compact(o.annualBudget, cur)}</text>
       {/* today marker */}
       {o.elapsed > 0 && o.elapsed < n && (
         <>
           <line x1={x(todayI)} y1={mT} x2={x(todayI)} y2={H - mB} stroke="#1C1B3A" strokeWidth="1" strokeDasharray="2 3" opacity="0.32" />
-          <text x={x(todayI)} y={mT - 4} textAnchor="middle" fontSize="9" fill="#6B7280">Today</text>
+          <text x={x(todayI)} y={mT - 4} textAnchor="middle" fontSize="9" fill="#8B8478">Today</text>
         </>
       )}
       {/* planned */}
@@ -223,7 +223,7 @@ export default function BudgetOverview({ view, monthly, cur, todayYm }) {
                       // month's plan, so tiny sub-thousand variances don't read as noise.
                       const t = both ? Math.min(1, Math.abs(c.variance) / varScale) : 0;
                       const near = both && Math.abs(c.variance) < Math.max(c.plan * 0.03, 1);
-                      const cell = !both ? { bg: '#F1F2F5', fg: '#6B7280' } : near ? { bg: '#EAF1EC', fg: '#3F7A52' } : varColor(c.variance, t);
+                      const cell = !both ? { bg: '#F1F2F5', fg: '#8B8478' } : near ? { bg: '#EAF1EC', fg: '#3F7A52' } : varColor(c.variance, t);
                       const sign = c.variance > 0 ? '+' : '−';
                       const backLabel = !both ? '—' : near ? '✓' : `${sign}${money(Math.abs(c.variance))}`;
                       return (

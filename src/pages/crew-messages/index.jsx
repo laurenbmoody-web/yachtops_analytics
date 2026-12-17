@@ -707,7 +707,7 @@ const CrewMessages = () => {
           {error && <div className="cmsg-error">{error}</div>}
 
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '60px 0', color: '#6B7280', fontSize: 13 }}>Loading messages…</div>
+            <div style={{ textAlign: 'center', padding: '60px 0', color: '#8B8478', fontSize: 13 }}>Loading messages…</div>
           ) : threads.length === 0 ? (
             <div className="cmsg-blank-page">
               <div className="cmsg-blank-ico">💬</div>

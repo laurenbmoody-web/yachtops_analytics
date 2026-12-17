@@ -282,7 +282,7 @@ export default function ReviewsPage() {
               />
             ) : (
               <div className="rv-rp-blank" role="status">
-                <Icon name="Check" size={36} color="#6B7280" className="rv-rp-blank-icon" />
+                <Icon name="Check" size={36} color="#8B8478" className="rv-rp-blank-icon" />
                 <div className="rv-rp-blank-title">{stLoading ? 'Loading…' : 'All clear'}</div>
                 <div className="rv-rp-blank-sub">Sea-service sign-off requests will appear here.</div>
               </div>
@@ -375,7 +375,7 @@ export default function ReviewsPage() {
               )
             ) : (
               <div className="rv-rp-blank" role="status">
-                <Icon name="Check" size={36} color="#6B7280" className="rv-rp-blank-icon" />
+                <Icon name="Check" size={36} color="#8B8478" className="rv-rp-blank-icon" />
                 <div className="rv-rp-blank-title">
                   {provisioningApprovals.loading ? 'Loading…' : 'Nothing to review'}
                 </div>
@@ -464,7 +464,7 @@ export default function ReviewsPage() {
             )
           ) : (
             <div className="rv-rp-blank" role="status">
-              <Icon name="Check" size={36} color="#6B7280" className="rv-rp-blank-icon" />
+              <Icon name="Check" size={36} color="#8B8478" className="rv-rp-blank-icon" />
               <div className="rv-rp-blank-title">
                 {tab === 'history'
                   ? 'No history yet'

@@ -77,7 +77,7 @@
 .vv-stop-dot {
   flex: none; width: 26px; height: 26px; border-radius: 999px; z-index: 1;
   display: inline-flex; align-items: center; justify-content: center;
-  background: #F1F5F9; color: #6B7280; border: 2px solid #FFFFFF; transition: background 0.14s, color 0.14s;
+  background: #F1F5F9; color: #8B8478; border: 2px solid #FFFFFF; transition: background 0.14s, color 0.14s;
 }
 .vv-stop.is-sel .vv-stop-dot { background: #C65A1A; color: #FFFFFF; }
 .vv-stop-body { min-width: 0; }
@@ -104,7 +104,7 @@
 .vv-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 @media (max-width: 760px) { .vv-facts { grid-template-columns: repeat(2, 1fr); } }
 .vv-fact { background: #F8FAFC; border: 1px solid #EEF0F4; border-radius: 12px; padding: 14px 16px; }
-.vv-fl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+.vv-fl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
 .vv-fl svg { color: #C65A1A; }
 .vv-fv { font-size: 15px; font-weight: 600; color: #1C1B3A; margin: 0; }
 .vv-fs { font-size: 12px; color: #6B7280; margin: 3px 0 0; }
@@ -117,7 +117,7 @@
 .vv-trip.is-empty { background: #F8FAFC; border-color: #EEF0F4; }
 .vv-trip-body { min-width: 0; flex: 1 1 auto; }
 .vv-trip-eyebrow { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #C65A1A; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
-.vv-trip.is-empty .vv-trip-eyebrow { color: #6B7280; }
+.vv-trip.is-empty .vv-trip-eyebrow { color: #8B8478; }
 .vv-trip-name { font-family: 'DM Serif Display', Georgia, serif; font-size: 20px; color: #1C1B3A; margin: 0 0 3px; }
 .vv-trip-meta { font-size: 12.5px; color: #7A2E1E; font-weight: 600; margin: 0; text-transform: capitalize; }
 .vv-trip-sum { font-size: 13px; color: #4b4a63; margin: 8px 0 0; }
