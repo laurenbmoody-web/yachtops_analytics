@@ -659,7 +659,11 @@ const DutySetsRotationManagement = () => {
                       <Icon name="ChevronDown" size={13} className={showBundleMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
                     </button>
                     {showBundleMenu && (
-                      <div className="dsr-menu left" style={{ minWidth: 240 }}>
+                      <div className="dsr-menu" style={{ minWidth: 248 }}>
+                        <p className="dsr-menu-note">
+                          <Icon name="Info" size={12} />
+                          Auto-fill keeps a bundle&rsquo;s duties on one person.
+                        </p>
                         {bundles?.length === 0 ? (
                           <p className="dsr-menu-empty">No bundles yet. Group duties that should go to one person.</p>
                         ) : (
