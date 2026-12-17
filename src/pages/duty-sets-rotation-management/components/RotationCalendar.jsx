@@ -475,10 +475,13 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
           : 0;
       });
 
-      // ── Availability: skip crew who are on leave on a given day ──
-      // Status comes from crew_status_history; buildStatusPeriods extends the
-      // latest status forward, so someone on leave now stays unavailable across
-      // the week being filled.
+      // ── Availability: skip crew who are away on a given day ──
+      // We read each member's full status timeline (formal changes AND the dated
+      // leave spans painted on the crew calendar) and ask getStatusForDay what
+      // their status is on THAT specific day. So a dated leave with a return
+      // date is honoured: the crew member is skipped only while away and picked
+      // up again from the day they're back. A plain open-ended "on leave" with
+      // no return keeps them out until their status is set back to active.
       const userIdByMember = {};
       displayedMembers?.forEach(m => { userIdByMember[m?.id] = m?.user_id || null; });
       const availUserIds = [...new Set(Object.values(userIdByMember)?.filter(Boolean))];
@@ -489,7 +492,6 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
           ?.select('user_id, new_status, changed_at')
           ?.eq('tenant_id', tenantId)
           ?.in('user_id', availUserIds)
-          ?.neq('source', 'calendar')
           ?.order('changed_at', { ascending: true });
         const byUser = {};
         (statusRows || [])?.forEach(r => { (byUser[r?.user_id] = byUser[r?.user_id] || [])?.push(r); });

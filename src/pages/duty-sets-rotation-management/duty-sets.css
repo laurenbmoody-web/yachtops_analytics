@@ -110,6 +110,12 @@
 .dsr-cardadd:hover .lbl { max-width: 90px; opacity: 1; }
 
 /* bundles dropdown (in the Duties card bar) */
+.dsr-menu-note {
+  display: flex; align-items: center; gap: 6px; margin: 2px 4px 6px; padding: 7px 9px;
+  border-radius: 8px; background: #F8FAFC; max-width: 240px;
+  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; line-height: 1.4;
+}
+.dsr-menu-note svg { color: #C65A1A; flex-shrink: 0; }
 .dsr-menu-empty {
   padding: 12px 12px 10px; margin: 0; max-width: 220px;
   font: 400 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; line-height: 1.45;
