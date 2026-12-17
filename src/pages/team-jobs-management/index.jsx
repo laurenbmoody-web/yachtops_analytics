@@ -791,6 +791,12 @@ const TeamJobsManagement = () => {
   // Archive visibility: COMMAND and CHIEF only
   const canShowArchive = !tierLoading && !!effectiveTier;
 
+  // Duties/scheduling is a planning tool — COMMAND, CHIEF and HOD only. Crew
+  // (and view-only) just see and complete their issued duties on this board.
+  const canManageDuties = !tierLoading && (
+    isCommand(effectiveTier) || isChief(effectiveTier) || isHod(effectiveTier)
+  );
+
   // Board title editing: only when user can rename
   const canEditBoardTitle = _canRenameBoard;
 
@@ -3129,14 +3135,16 @@ const TeamJobsManagement = () => {
               </button>
             )}
 
-            <button
-              onClick={() => navigate('/duty-sets-rotation-management')}
-              className="tj-btn ghost"
-              title="Manage recurring duties"
-            >
-              <Icon name="CalendarDays" size={15} />
-              <span className="hidden sm:inline">Manage duties</span>
-            </button>
+            {canManageDuties && (
+              <button
+                onClick={() => navigate('/duty-sets-rotation-management')}
+                className="tj-btn ghost"
+                title="Manage recurring duties"
+              >
+                <Icon name="CalendarDays" size={15} />
+                <span className="hidden sm:inline">Manage duties</span>
+              </button>
+            )}
 
             {/* No Create job button. A job is made on the board it belongs to —
                every column carries its own add row, which also settles the

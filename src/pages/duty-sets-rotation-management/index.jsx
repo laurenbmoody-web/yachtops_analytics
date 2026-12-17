@@ -439,12 +439,14 @@ const DutySetsRotationManagement = () => {
     return acc;
   }, {});
 
-  // Check if user has Command or Chief access
+  // Duties/scheduling is a planning tool — COMMAND, CHIEF and HOD only. Crew
+  // (and view-only) see and complete their issued duties on the Jobs board.
   const hasRotationAccess = (
     hasCommandAccess(currentUser) ||
     hasChiefAccess(currentUser) ||
     normalizedTenantRole === 'COMMAND' ||
-    normalizedTenantRole === 'CHIEF'
+    normalizedTenantRole === 'CHIEF' ||
+    normalizedTenantRole === 'HOD'
   );
 
   // Templates shown per category, plus the meta-strip figures
@@ -541,7 +543,8 @@ const DutySetsRotationManagement = () => {
             <div className="dsr-empty-ico"><Icon name="Lock" size={22} /></div>
             <h2 className="dsr-empty-t">Access restricted</h2>
             <p className="dsr-empty-s">
-              Only Command and Chief tier users can manage duty sets and rotation.
+              Only Command, Chief and HOD can plan duties and rotations. You'll
+              see and complete the duties issued to you on the Jobs board.
             </p>
           </div>
         </div>
