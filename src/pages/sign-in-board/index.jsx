@@ -933,7 +933,7 @@ const SignInBoard = () => {
               <span className="bar" />
               <span className="muted">{crewAboard} crew · {guestsOn} guests · {visitorsOnboard} visitors</span>
             </p>
-            <h1 className="sib-title">{vesselName || 'On board'}<span className="period">.</span></h1>
+            <h1 className="sib-title">{vesselName || 'On board'}<span className="period">,</span> <em>crew board</em><span className="period">.</span></h1>
           </div>
           <div className="sib-clock">
             <span className="sib-time">{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>
