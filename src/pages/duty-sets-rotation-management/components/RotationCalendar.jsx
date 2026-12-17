@@ -21,6 +21,13 @@ const getDutyColor = (templateId, templates) => {
   const idx = templates?.findIndex(t => t?.id === templateId);
   return DUTY_COLORS[(idx >= 0 ? idx : 0) % DUTY_COLORS.length];
 };
+// Soft tint of a duty colour for the chip background
+const tint = (hex, a = 0.12) => {
+  const h = String(hex || '').replace('#', '');
+  if (h.length !== 6) return `rgba(28,27,58,${a})`;
+  const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${a})`;
+};
 
 // ── Sync a team_job for a rotation assignment ──
 // Creates a new job if none exists, updates if one already exists.
@@ -838,9 +845,9 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
               <span className="rc-membername">{member?.name}</span>
             </div>
             {weekDates?.map((date, idx) => {
-              // One cell, every duty that person holds that day, listed by name.
-              // Editorial treatment — no rainbow: a terracotta rule marks a
-              // filled day, each duty a navy line with a small accent dot.
+              // One cell, every duty that person holds that day, shown as soft
+              // colour chips — each duty tinted in its own colour so the week
+              // reads at a glance and a cell with two duties stays clear.
               const cell = getAssignmentsForCell(member?.id, date);
               const entries = cell?.map(a => ({
                 id: a?.id,
@@ -849,7 +856,6 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
               }))?.filter(e => e?.name);
               const cellKey = `${member?.id}__${formatDateKey(date)}`;
               const isOver = dragOverKey === cellKey;
-              const lead = entries?.[0]?.color;
               return (
                 <div
                   key={idx}
@@ -858,7 +864,6 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
                   onDragLeave={() => { if (dragOverKey === cellKey) setDragOverKey(null); }}
                   onDrop={handleCellDrop(member?.id, date)}
                   className={`rc-cell rc-daycell${entries?.length ? ' filled' : ''}${isOver ? ' dragover' : ''}`}
-                  style={entries?.length && !isOver ? { boxShadow: `inset 3px 0 0 ${lead}` } : undefined}
                   title={entries?.length
                     ? `${entries?.map(e => e?.name)?.join(' + ')} — click to change`
                     : `Assign duty to ${member?.name} on ${date?.toLocaleDateString(dateLocale())}`}
@@ -866,7 +871,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
                   {entries?.length > 0 ? (
                     <span className="rc-dutystack">
                       {entries?.map(e => (
-                        <span key={e?.id} className="rc-dutyname" style={{ color: e?.color }}>
+                        <span key={e?.id} className="rc-dutychip" style={{ background: tint(e?.color), color: e?.color }}>
                           <span className="dot" style={{ background: e?.color }} />
                           {e?.name}
                         </span>
