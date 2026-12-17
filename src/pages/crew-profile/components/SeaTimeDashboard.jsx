@@ -1739,7 +1739,7 @@ const SeaTimeDashboard = ({ userId, tenantId, currentUser, onAddCertificate, onA
               const leaveOff = Math.max(0, spanDays - total);
               const barSegs = [
                 ...TYPE_ORDER.filter(t => byType[t]).map(t => ({ key: t, days: byType[t], label: TYPE_META[t].label, color: TYPE_META[t].color, text: '#fff' })),
-                ...(leaveOff > 0 ? [{ key: 'leave', days: leaveOff, label: 'Leave', color: '#DCDFE3', text: '#6B7280' }] : []),
+                ...(leaveOff > 0 ? [{ key: 'leave', days: leaveOff, label: 'Leave', color: '#DCDFE3', text: '#8B8478' }] : []),
               ];
               const vm = [v.flag, v.gt != null ? `${v.gt} GT` : null, v.lengthM != null ? `${v.lengthM} m` : null, v.imo ? `IMO ${v.imo}` : null].filter(Boolean).join(' · ');
               const who = p.captainId === userId ? `Your service as ${topRankWord}` : (p.captainName || null);

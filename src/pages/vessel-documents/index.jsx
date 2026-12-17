@@ -38,7 +38,7 @@ const PILL = {
   amber:    { bg: '#FBEFD9', fg: '#8A5A12' },
   green:    { bg: '#E3EFE4', fg: '#3F7A52' },
   advisory: { bg: '#F0F1F5', fg: '#6B7280' },
-  none:     { bg: '#F0F1F5', fg: '#6B7280' },
+  none:     { bg: '#F0F1F5', fg: '#8B8478' },
 };
 
 const fmtSize = (n) => {
@@ -456,7 +456,7 @@ export default function VesselDocuments() {
         <span className="vd-idx-rt">
           {f.readOnly && f.meta && <span className="vd-linkmeta">{f.meta}</span>}
           {f.historic ? (
-            <span className="vd-pill" style={{ background: '#F0F1F5', color: '#6B7280' }} title={f.expiry_date ? `Superseded — last valid ${formatDocDate(f.expiry_date)}` : 'Kept on file — superseded by a newer record'}>
+            <span className="vd-pill" style={{ background: '#F0F1F5', color: '#8B8478' }} title={f.expiry_date ? `Superseded — last valid ${formatDocDate(f.expiry_date)}` : 'Kept on file — superseded by a newer record'}>
               Historic
             </span>
           ) : f.expiry_date ? (
@@ -814,8 +814,8 @@ export default function VesselDocuments() {
           <div className="vd-modal-scrim" onClick={() => !crewUpload.busy && setCrewUpload(null)}>
             <div className="vd-modal" onClick={(e) => e.stopPropagation()}>
               <h2 className="vd-modal-title">Add document</h2>
-              <p style={{ margin: '0 0 14px', fontSize: 13, color: '#6B7280', wordBreak: 'break-word' }}>{crewUpload.file?.name}</p>
-              <label style={{ display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: '#6B7280', margin: '0 0 6px' }}>Document type</label>
+              <p style={{ margin: '0 0 14px', fontSize: 13, color: '#8B8478', wordBreak: 'break-word' }}>{crewUpload.file?.name}</p>
+              <label style={{ display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: '#8B8478', margin: '0 0 6px' }}>Document type</label>
               <select className="vd-input" value={crewUpload.docType} autoFocus
                 onChange={(e) => setCrewUpload((u) => ({ ...u, docType: e.target.value, error: null }))}>
                 <option value="">Select a type…</option>
@@ -828,7 +828,7 @@ export default function VesselDocuments() {
                   ) : null;
                 })}
               </select>
-              <label style={{ display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: '#6B7280', margin: '14px 0 6px' }}>Expiry date (optional)</label>
+              <label style={{ display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: '#8B8478', margin: '14px 0 6px' }}>Expiry date (optional)</label>
               <input type="date" className="vd-input" value={crewUpload.expiryDate}
                 onChange={(e) => setCrewUpload((u) => ({ ...u, expiryDate: e.target.value }))} />
               {crewUpload.error && <div style={{ marginTop: 10, fontSize: 13, color: '#9A2B12' }}>{crewUpload.error}</div>}

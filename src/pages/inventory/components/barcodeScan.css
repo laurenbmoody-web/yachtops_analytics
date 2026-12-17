@@ -15,7 +15,7 @@
 .bsc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .bsc-eyebrow { font: 700 9px 'Inter', system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #C65A1A; }
 .bsc-title { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 24px; margin: 2px 0 0; color: #1C1B3A; }
-.bsc-x { background: none; border: none; cursor: pointer; color: #6B7280; padding: 4px; border-radius: 8px; display: grid; place-items: center; }
+.bsc-x { background: none; border: none; cursor: pointer; color: #8B8478; padding: 4px; border-radius: 8px; display: grid; place-items: center; }
 .bsc-x:hover { background: #F3F4F5; color: #1C1B3A; }
 
 .bsc-stage {
@@ -49,7 +49,7 @@
 .bsc-btn.outline:disabled { color: #BBBFC4; cursor: default; }
 
 .bsc-manual { display: flex; flex-direction: column; gap: 7px; border-top: 1px solid #F0F1F5; padding-top: 14px; }
-.bsc-manual-l { font: 700 9px 'Inter', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #6B7280; }
+.bsc-manual-l { font: 700 9px 'Inter', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #8B8478; }
 .bsc-manual-row { display: flex; gap: 8px; }
 .bsc-input {
   flex: 1; font: 400 13px 'Inter', system-ui, sans-serif; color: #1C1B3A;

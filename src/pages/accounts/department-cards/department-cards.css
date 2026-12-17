@@ -3,9 +3,9 @@
 .dc-dh { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
 .dc-ga { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #4B4A66; flex: 0 0 auto; font-weight: 700; font-size: 12px; letter-spacing: 0.5px; }
 .dc-gn { font-family: 'DM Serif Display', Georgia, serif; font-size: 20px; color: #1C1B3A; }
-.dc-grole { font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #6B7280; }
+.dc-grole { font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #8B8478; }
 .dc-grule { flex: 1; height: 1px; background: #EEF0F4; }
-.dc-gtot { font-size: 12px; color: #6B7280; }
+.dc-gtot { font-size: 12px; color: #8B8478; }
 .dc-gtot b { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 16px; color: #1C1B3A; margin-left: 5px; }
 
 .dc-cards { display: flex; flex-wrap: wrap; gap: 18px; }
@@ -30,14 +30,14 @@
 .dc-ddbtn.active { color: #C65A1A; border-color: #E6C9B8; }
 .dc-dddot { width: 6px; height: 6px; border-radius: 999px; background: #C65A1A; margin-left: 1px; }
 .dc-ddmenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; min-width: 200px; background: #fff; border: 1px solid #E6E8EF; border-radius: 12px; box-shadow: 0 20px 48px -16px rgba(28,27,58,0.28); padding: 6px; }
-.dc-ddlabel { font-size: 9px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: #6B7280; padding: 7px 9px 4px; }
+.dc-ddlabel { font-size: 9px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: #8B8478; padding: 7px 9px 4px; }
 .dc-ddopt { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: #1C1B3A; padding: 8px 9px; border-radius: 8px; cursor: pointer; }
 .dc-ddopt:hover { background: #F8FAFC; }
 .dc-ddopt.on { color: #C65A1A; }
 .dc-ddopt svg { color: #C65A1A; }
 
 .dc-toggle { display: inline-flex; background: #F1F5F9; border-radius: 10px; padding: 3px; }
-.dc-toggle button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 700; color: #6B7280; padding: 7px 13px; border-radius: 8px; cursor: pointer; }
+.dc-toggle button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 700; color: #8B8478; padding: 7px 13px; border-radius: 8px; cursor: pointer; }
 .dc-toggle button.on { background: #fff; color: #1C1B3A; box-shadow: 0 1px 3px rgba(28,27,58,0.14); }
 
 /* list view — actual rows, hairline separated */
@@ -46,7 +46,7 @@
 .dc-lrow:hover { background: #F8FAFC; }
 .dc-lwho { min-width: 0; display: flex; flex-direction: column; }
 .dc-lname { font-size: 14px; font-weight: 600; color: #1C1B3A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dc-lsub { font-size: 10.5px; color: #6B7280; margin-top: 2px; }
+.dc-lsub { font-size: 10.5px; color: #8B8478; margin-top: 2px; }
 .dc-lcur { font-size: 11px; color: #AEB4C2; letter-spacing: 0.5px; text-align: right; }
 .dc-lbal { font-family: 'DM Serif Display', Georgia, serif; font-size: 19px; color: #1C1B3A; text-align: right; }
 .dc-lrow .dc-cstat { justify-self: end; }

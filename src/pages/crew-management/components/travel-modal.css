@@ -9,11 +9,11 @@
 .tv-body { padding: 18px 24px; max-height: 62vh; overflow-y: auto; }
 .tv-row2 { display: grid; grid-template-columns: 1fr 160px; gap: 12px; }
 .tv-field { display: block; margin-bottom: 12px; }
-.tv-field .k { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-bottom: 5px; }
+.tv-field .k { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-bottom: 5px; }
 .tv select, .tv input { width: 100%; font-family: 'Inter', sans-serif; font-size: 13px; color: #1C1B3A; border: 1px solid #E6E8EF; border-radius: 9px; padding: 8px 10px; background: #F8FAFC; }
 .tv select:focus, .tv input:focus { outline: 0; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); background: #fff; }
 .tv-legs-head { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 8px; }
-.tv-legs-head .k { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
+.tv-legs-head .k { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
 .tv-legs-head .hint { font-size: 11px; color: #AEB4C2; }
 .tv-leg { display: flex; align-items: flex-start; gap: 8px; background: #F8F9FA; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px; margin-bottom: 8px; }
 .tv-legnum { flex: 0 0 22px; height: 22px; border-radius: 999px; background: #1C1B3A; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 2px; }

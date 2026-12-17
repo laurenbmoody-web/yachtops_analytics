@@ -1,6 +1,6 @@
 .as-wrap { font-family: 'Inter', system-ui, sans-serif; color: #1C1B3A; }
 .as-lead { margin: 0 0 18px; font-size: 13px; line-height: 1.55; color: #6B7280; max-width: 720px; }
-.as-caps { margin: 0; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
+.as-caps { margin: 0; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
 .as-h { margin: 26px 0 8px; }
 .as-sub { margin: 4px 0 0; font-size: 12.5px; color: #6B7280; line-height: 1.5; }
 .as-err { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 13px; color: #B23B2E; }
@@ -8,7 +8,7 @@
 .as-stats { display: flex; flex-wrap: wrap; gap: 0; border-top: 1px solid #F0F1F5; border-bottom: 1px solid #F0F1F5; }
 .as-stats > div { flex: 1 1 120px; padding: 12px 14px 12px 0; display: flex; flex-direction: column; gap: 2px; }
 .as-stats .n { font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif; font-size: 26px; line-height: 1; color: #1C1B3A; }
-.as-stats .l { font-size: 11px; color: #6B7280; }
+.as-stats .l { font-size: 11px; color: #8B8478; }
 .as-stats .warn .n { color: #C65A1A; }
 
 .as-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #F0F1F5; }
@@ -26,7 +26,7 @@
   background: transparent; border: 0; cursor: pointer; text-align: left; font: inherit; color: inherit;
 }
 .as-name { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; display: flex; flex-direction: column; }
-.as-email { font-size: 12px; font-weight: 400; color: #6B7280; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.as-email { font-size: 12px; font-weight: 400; color: #8B8478; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .as-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .as-pill { padding: 3px 9px; border-radius: 999px; background: #F0F1F5; font-size: 11px; font-weight: 600; color: #6B7280; white-space: nowrap; }
 .as-pill.warn { background: #EEF2F7; color: #C65A1A; }
@@ -35,7 +35,7 @@
 .as-sessions { list-style: none; margin: 8px 0 0; padding: 0; }
 .as-sessions li { display: flex; flex-direction: column; padding: 8px 0; border-top: 1px solid #F0F1F5; }
 .as-dev { font-size: 13px; font-weight: 600; }
-.as-meta { font-size: 11.5px; color: #6B7280; }
+.as-meta { font-size: 11.5px; color: #8B8478; }
 
 .as-evhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .as-tabs { display: flex; gap: 6px; margin-bottom: 8px; }

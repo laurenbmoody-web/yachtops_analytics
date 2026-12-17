@@ -14,7 +14,7 @@
 
 .qad-body { padding: 18px 22px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 .qad-field { display: flex; flex-direction: column; gap: 5px; }
-.qad-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
+.qad-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
 .qad-lbl .req { color: #C65A1A; margin-left: 5px; text-transform: lowercase; letter-spacing: .3px; }
 .qad-lbl .opt { color: #AEB4C2; margin-left: 5px; text-transform: lowercase; letter-spacing: .3px; }
 .qad-input, .qad-select, .qad-textarea { width: 100%; font-family: inherit; font-size: 13px; color: #1C1B3A;
@@ -27,11 +27,11 @@
 .qad-seg button { flex: 1; font-family: inherit; font-size: 12px; font-weight: 600; padding: 7px 8px; border-radius: 999px;
   border: 1px solid #E1E3E6; background: #fff; color: #6B7280; cursor: pointer; }
 .qad-seg button.on { background: #C65A1A; border-color: #C65A1A; color: #fff; }
-.qad-hint { font-size: 11.5px; color: #6B7280; margin: 4px 0 0; line-height: 1.4; }
+.qad-hint { font-size: 11.5px; color: #8B8478; margin: 4px 0 0; line-height: 1.4; }
 
 
 .qad-photo-btn { display: flex; align-items: center; justify-content: center; gap: 7px; height: 84px; border: 1.5px dashed #E1E3E6;
-  border-radius: 10px; background: #F8FAFC; color: #6B7280; font-size: 12.5px; cursor: pointer; width: 100%; }
+  border-radius: 10px; background: #F8FAFC; color: #8B8478; font-size: 12.5px; cursor: pointer; width: 100%; }
 .qad-photo-btn:hover { border-color: #C65A1A; color: #C65A1A; }
 .qad-photo-preview { position: relative; }
 .qad-photo-preview img { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; display: block; }

@@ -32,7 +32,7 @@
   font: 600 11px 'Inter', system-ui, sans-serif;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 .crh-title {
   font-family: 'DM Serif Display', Georgia, serif;
@@ -65,7 +65,7 @@
   font: 600 10px 'Inter', system-ui, sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   margin-top: 6px;
 }
 /* Clickable stat tiles double as filter shortcuts (Awaiting you / Resolved). */
@@ -119,7 +119,7 @@
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: #6B7280;
+  color: #8B8478;
   pointer-events: none;
 }
 .crh-search input {
@@ -133,7 +133,7 @@
   padding: 0 14px 0 36px;
   box-sizing: border-box;
 }
-.crh-search input::placeholder { color: #6B7280; }
+.crh-search input::placeholder { color: #8B8478; }
 .crh-search input:focus {
   outline: none;
   border-color: #C65A1A;
@@ -216,7 +216,7 @@
 .crh-dd-opt .crh-oc {
   margin-left: auto;
   font: 600 11px 'Inter', system-ui, sans-serif;
-  color: #6B7280;
+  color: #8B8478;
   font-variant-numeric: tabular-nums;
 }
 .crh-dd-opt.sel .crh-oc { color: #C65A1A; }
@@ -259,7 +259,7 @@
   font: 700 9.5px 'Inter', system-ui, sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 .crh-colh span:last-child { text-align: right; }
 .crh-row { border-bottom: 1px solid #E5E7EB; }
@@ -306,7 +306,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.crh-rl { font-size: 11.5px; color: #6B7280; }
+.crh-rl { font-size: 11.5px; color: #8B8478; }
 .crh-type { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #1C1B3A; }
 .crh-sum {
   font-size: 13px;
@@ -319,7 +319,7 @@
 .crh-sum strong { color: #1C1B3A; font-weight: 600; }
 .crh-when {
   font: 12px 'Inter', system-ui, sans-serif;
-  color: #6B7280;
+  color: #8B8478;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -341,7 +341,7 @@
 .crh-btn.approve { background: #C65A1A; color: #fff; }
 .crh-btn.approve:not(:disabled):hover { background: #B14E16; }
 .crh-btn.decline { background: #FFFFFF; color: #1C1B3A; border-color: #E7EBF1; }
-.crh-btn.decline:not(:disabled):hover { border-color: #6B7280; }
+.crh-btn.decline:not(:disabled):hover { border-color: #8B8478; }
 .crh-btn.review {
   background: #FFFFFF;
   color: #1C1B3A;
@@ -389,15 +389,15 @@
   font: 700 9px 'Inter', system-ui, sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 .crh-flow .v { font-size: 13px; margin-top: 3px; color: #1C1B3A; word-break: break-all; }
-.crh-flow .v.muted { color: #6B7280; }
+.crh-flow .v.muted { color: #8B8478; }
 .crh-flow .crh-fa { color: #AEB4C2; flex: none; }
 .crh-dact { display: flex; gap: 8px; margin-top: 17px; }
 
 /* Resolved rows: the "Requested …" meta line + the decision audit line. */
-.crh-detail-meta { font-size: 12px; color: #6B7280; margin-top: 12px; }
+.crh-detail-meta { font-size: 12px; color: #8B8478; margin-top: 12px; }
 .crh-decided {
   margin-top: 16px;
   font: 600 12.5px 'Inter', system-ui, sans-serif;
@@ -407,7 +407,7 @@
 /* ── states ────────────────────────────────────────────────── */
 .crh-empty {
   padding: 40px 18px;
-  color: #6B7280;
+  color: #8B8478;
   font-size: 14px;
   text-align: center;
 }

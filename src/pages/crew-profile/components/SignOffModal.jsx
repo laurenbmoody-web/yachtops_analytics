@@ -77,7 +77,7 @@ const SignOffModal = ({
           <div className="rounded-xl p-4" style={{ background: '#F8FAFC', border: '1px solid #E5E7EB' }}>
             <div
               className="text-[9px] font-bold uppercase tracking-[1px] pb-2 mb-1"
-              style={{ color: '#6B7280', borderBottom: '1px solid #F0F1F5' }}
+              style={{ color: '#8B8478', borderBottom: '1px solid #F0F1F5' }}
             >
               {breaches.length} rest-hour breach{breaches.length > 1 ? 'es' : ''} this period
             </div>
@@ -106,11 +106,11 @@ const SignOffModal = ({
                         No reason
                       </span>
                     ) : kind === 'approve' ? (
-                      <span className="shrink-0 text-[11px] font-medium" style={{ color: '#6B7280' }}>
+                      <span className="shrink-0 text-[11px] font-medium" style={{ color: '#8B8478' }}>
                         Awaiting sign-off
                       </span>
                     ) : (
-                      <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium" style={{ color: '#6B7280' }}>
+                      <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium" style={{ color: '#8B8478' }}>
                         <Icon name="Check" size={13} /> Reason documented
                       </span>
                     )}

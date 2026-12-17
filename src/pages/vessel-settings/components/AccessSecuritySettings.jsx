@@ -139,7 +139,7 @@ export default function AccessSecuritySettings({ tenantId, canEdit }) {
                     {(r.recordings_30d || 0) > 0 && <span className="as-pill warn">{r.recordings_30d} recording{r.recordings_30d === 1 ? '' : 's'}</span>}
                     <span className={`as-pill${r.terms_accepted_at ? ' ok' : ''}`}>{r.terms_accepted_at ? `Terms ${fmtDate(r.terms_accepted_at)}` : 'Terms —'}</span>
                   </span>
-                  <Icon name={isOpen ? 'ChevronUp' : 'ChevronDown'} size={16} color="#6B7280" />
+                  <Icon name={isOpen ? 'ChevronUp' : 'ChevronDown'} size={16} color="#8B8478" />
                 </button>
                 {isOpen && (
                   <div className="as-person-b">
@@ -173,7 +173,7 @@ export default function AccessSecuritySettings({ tenantId, canEdit }) {
         <ul className="as-events">
           {shownEvents.map((e) => (
             <li key={e.id} className={e.kind === 'login' ? '' : 'flag'}>
-              <Icon name={KIND[e.kind]?.icon || 'Activity'} size={15} color={e.kind === 'login' ? '#6B7280' : '#C65A1A'} />
+              <Icon name={KIND[e.kind]?.icon || 'Activity'} size={15} color={e.kind === 'login' ? '#8B8478' : '#C65A1A'} />
               <span className="as-ev-t"><strong>{names[e.user_id] || 'Former crew'}</strong> · {KIND[e.kind]?.label || e.kind}{e.screen ? ` · ${e.screen}` : ''}</span>
               <span className="as-meta">{e.device || ''} · {fmtDateTime(e.created_at)}</span>
             </li>

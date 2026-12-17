@@ -125,7 +125,7 @@
 
 .wm-field { display: block; margin-bottom: 14px; }
 .wm-field > span { display: block; margin-bottom: 6px;
-  font-size: 9px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted-strong, #6B7280); }
+  font-size: 9px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted-strong, #8B8478); }
 .wm-field > span em { font-style: normal; color: var(--orange, #C65A1A); }
 .wm-field input {
   width: 100%; box-sizing: border-box; font-family: inherit; font-size: 14px; color: var(--fg, #0C0E14);

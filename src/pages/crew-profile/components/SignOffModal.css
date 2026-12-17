@@ -39,7 +39,7 @@
   line-height: 1.2;
   color: #1C1B3A;
 }
-.so-period { margin-top: 3px; font-size: 13px; color: #6B7280; }
+.so-period { margin-top: 3px; font-size: 13px; color: #8B8478; }
 
 /* Declaration */
 .so-decl { font-size: 13px; line-height: 1.6; color: #6B7280; }
@@ -52,7 +52,7 @@
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 .so-req {
   margin-left: 6px;

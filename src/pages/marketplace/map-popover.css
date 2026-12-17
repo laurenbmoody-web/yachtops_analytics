@@ -22,7 +22,7 @@
 .mpm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 20px 22px 14px; }
 .mpm-title { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 24px; margin: 0; color: #1C1B3A; letter-spacing: -0.01em; }
 .mpm-title em { font-style: italic; color: #C65A1A; }
-.mpm-sub { font-size: 13px; font-weight: 400; color: #6B7280; margin: 5px 0 0; }
+.mpm-sub { font-size: 13px; font-weight: 400; color: #8B8478; margin: 5px 0 0; }
 .mpm-x { border: none; background: none; color: #AEB4C2; cursor: pointer; padding: 2px; }
 .mpm-x:hover { color: #1C1B3A; }
 
@@ -74,7 +74,7 @@
 .mpm-panel.dark .mpm-searcharea { background: #262238; color: #EBEDF0; border-color: #302C42; }
 .mpm-panel.dark .mpm-searcharea:hover { border-color: #E07A45; color: #E07A45; }
 .mpm-map { height: 388px; border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB; background: #E7EEF0; }
-.mpm-mapfail { height: 388px; border-radius: 12px; border: 1px dashed #E1E3E6; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; color: #6B7280; font-size: 13px; }
+.mpm-mapfail { height: 388px; border-radius: 12px; border: 1px dashed #E1E3E6; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; color: #8B8478; font-size: 13px; }
 
 /* Results rail */
 .mpm-side { display: flex; flex-direction: column; min-width: 0; max-height: 388px; }
@@ -94,10 +94,10 @@
   font-family: 'DM Serif Display', Georgia, serif; font-size: 16px; color: #1C1B3A; line-height: 1.05;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.mpm-shop .rd { font-size: 11px; font-weight: 500; letter-spacing: 0.2px; color: #6B7280; }
+.mpm-shop .rd { font-size: 11px; font-weight: 500; letter-spacing: 0.2px; color: #8B8478; }
 .mpm-shop .go { color: #C65A1A; flex: none; opacity: 0; transform: translateX(-3px); transition: opacity .15s, transform .15s; }
 .mpm-shop:hover .go { opacity: 1; transform: none; }
-.mpm-none { padding: 16px 4px; font-size: 12.5px; font-weight: 400; color: #6B7280; line-height: 1.5; }
+.mpm-none { padding: 16px 4px; font-size: 12.5px; font-weight: 400; color: #8B8478; line-height: 1.5; }
 
 /* Invite (directory) suppliers — the growth loop, in the rail */
 .mpm-invite { flex: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #F0F1F5; display: flex; flex-direction: column; }
@@ -136,7 +136,7 @@
 }
 
 .mpm-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 22px 18px; border-top: 1px solid #F0F1F5; }
-.mpm-clear { border: none; background: none; color: #6B7280; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-right: auto; }
+.mpm-clear { border: none; background: none; color: #8B8478; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-right: auto; }
 .mpm-clear:hover { color: #C65A1A; }
 .mpm-done { border: none; border-radius: 10px; background: #1C1B3A; color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; padding: 10px 20px; cursor: pointer; }
 .mpm-done:hover { background: #12112a; }

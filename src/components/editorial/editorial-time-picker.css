@@ -7,12 +7,12 @@
   padding: 9px 11px; cursor: pointer; font: inherit; color: #1C1B3A; text-align: left;
   transition: border-color .12s, box-shadow .12s;
 }
-.etp-field:hover:not(.is-disabled) { border-color: #6B7280; }
+.etp-field:hover:not(.is-disabled) { border-color: #8B8478; }
 .etp-field.is-open { outline: none; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); background: #fff; }
 .etp-field.is-disabled { opacity: .55; cursor: not-allowed; }
 .etp-value { font-size: 13.5px; font-weight: 500; }
 .etp-value.is-placeholder { color: #AEB4C2; font-weight: 400; }
-.etp-icon { color: #6B7280; display: flex; flex: none; }
+.etp-icon { color: #8B8478; display: flex; flex: none; }
 
 .etp-pop {
   position: fixed; z-index: 1100; width: 148px;

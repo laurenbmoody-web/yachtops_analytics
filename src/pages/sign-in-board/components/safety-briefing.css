@@ -12,7 +12,7 @@
 .sbrief-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .sbrief-eyebrow {
   margin: 0 0 4px; font-weight: 700; font-size: 9px; letter-spacing: 1px;
-  text-transform: uppercase; color: #6B7280;
+  text-transform: uppercase; color: #8B8478;
 }
 .sbrief-eyebrow .dot { color: #C65A1A; margin-right: 6px; }
 .sbrief-title {
@@ -22,7 +22,7 @@
 .sbrief-title em { font-style: italic; color: #C65A1A; }
 .sbrief-x {
   flex: none; width: 34px; height: 34px; border: 0; background: none; border-radius: 9px;
-  color: #6B7280; cursor: pointer; display: grid; place-items: center;
+  color: #8B8478; cursor: pointer; display: grid; place-items: center;
 }
 .sbrief-x:hover { background: #EEF2F7; color: #C65A1A; }
 .sbrief-lead { margin: 12px 0 16px; font-size: 13.5px; line-height: 1.45; color: #6B7280; }

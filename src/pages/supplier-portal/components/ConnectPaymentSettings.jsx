@@ -53,7 +53,7 @@ export default function ConnectPaymentSettings({ supplier, onSaved }) {
   // A small country <select> reused by the connect / start-over panels.
   const CountrySelect = () => (
     <label style={{ display: 'block' }}>
-      <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted-s, #6B7280)', marginBottom: 6 }}>
+      <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted-s, #8B8478)', marginBottom: 6 }}>
         Country of your business / bank
       </div>
       <select

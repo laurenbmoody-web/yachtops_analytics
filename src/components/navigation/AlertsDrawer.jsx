@@ -445,7 +445,7 @@ const ActivityTab = ({ onNavigate }) => {
                   const route = MODULE_ROUTE[a?.module] || '/activity';
                   return (
                     <button key={`${a?.id}-${i}`} type="button" className="ad-row" onClick={() => onNavigate(route)}>
-                      <span className="ad-ico"><Icon name={getActionIcon(a?.action)} size={16} color="#6B7280" /></span>
+                      <span className="ad-ico"><Icon name={getActionIcon(a?.action)} size={16} color="#8B8478" /></span>
                       <span className="ad-main">
                         <span className="ad-row-title">{a?.summary}</span>
                         <span className="ad-meta">

@@ -36,7 +36,7 @@
   display: grid; place-items: center;
   width: 30px; height: 30px; padding: 0; cursor: pointer;
   background: none; border: 1px solid transparent; border-radius: 8px;
-  color: #6B7280; transition: background 0.12s, color 0.12s, border-color 0.12s;
+  color: #8B8478; transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
 .ag-x:hover { background: #F1F5F9; border-color: #E5E7EB; color: #C65A1A; }
 
@@ -76,12 +76,12 @@
 .ag-l {
   display: block; margin: 0;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #6B7280;
+  text-transform: uppercase; color: #8B8478;
 }
-.ag-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: #6B7280; }
+.ag-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: #8B8478; }
 .ag-strong { font-weight: 600; color: #1C1B3A; }
 .ag-err { margin: 0; font-size: 11.5px; color: #A32D2D; }
-.ag-empty { padding: 28px 0; text-align: center; font-size: 13px; color: #6B7280; }
+.ag-empty { padding: 28px 0; text-align: center; font-size: 13px; color: #8B8478; }
 
 /* ── controls ───────────────────────────────────────────────── */
 /* Styled by class, never by element+type — the date picker is a bordered
@@ -179,7 +179,7 @@
 .ag-photo-x:hover { background: #A32D2D; }
 .ag-photo-empty {
   gap: 5px; cursor: pointer;
-  border: 1px dashed #D7DAE2; background: #F8FAFC; color: #6B7280;
+  border: 1px dashed #D7DAE2; background: #F8FAFC; color: #8B8478;
   font-size: 10px; font-weight: 600; text-align: center; line-height: 1.2;
 }
 .ag-photo-empty:hover { border-color: #C65A1A; color: #C65A1A; }
@@ -233,7 +233,7 @@
   display: grid; place-items: center;
   width: 28px; height: 28px; padding: 0; cursor: pointer;
   background: none; border: 1px solid transparent; border-radius: 8px;
-  color: #6B7280; transition: background 0.12s, color 0.12s, border-color 0.12s;
+  color: #8B8478; transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
 .ag-iconbtn:hover { background: #F1F5F9; border-color: #E5E7EB; color: #C65A1A; }
 .ag-iconbtn.is-danger:hover { background: #FEF2F2; border-color: #EFC9C9; color: #A32D2D; }

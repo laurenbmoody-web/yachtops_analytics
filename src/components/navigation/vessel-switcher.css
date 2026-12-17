@@ -61,7 +61,7 @@
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 .vs-head span { color: #AEB4C2; letter-spacing: 0; }
 
@@ -98,7 +98,7 @@
   margin-top: 1px;
   font-style: normal;
   font-size: 11px;
-  color: #6B7280;
+  color: #8B8478;
   text-transform: capitalize;
 }
 .vs-opt.on .vs-opt-txt em { color: #C98A63; }

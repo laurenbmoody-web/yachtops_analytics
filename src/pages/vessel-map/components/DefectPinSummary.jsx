@@ -56,7 +56,7 @@ export default function DefectPinSummary({ hotspot, reloadToken, onOpen }) {
         <span className={`vmd-chip ${sMeta.cls}`}><span className="cd" />{sMeta.label}</span>
       </div>
       <p className="vmd-title" style={{ fontSize: 16 }}>{defect.title}</p>
-      <div className="vmd-assignee-r" style={{ fontSize: 12, color: '#6B7280' }}>Owner · {owner}</div>
+      <div className="vmd-assignee-r" style={{ fontSize: 12, color: '#8B8478' }}>Owner · {owner}</div>
       <button className="vm-btn-primary vmd-open-btn" onClick={onOpen}>Open defect →</button>
     </div>
   );

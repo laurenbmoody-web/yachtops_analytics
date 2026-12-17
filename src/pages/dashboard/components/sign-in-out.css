@@ -3,7 +3,7 @@
 .sio-top { display: flex; align-items: center; justify-content: space-between; min-height: 16px; }
 .sio-eyebrow {
   font-family: 'Inter', system-ui, sans-serif; font-size: 9px; font-weight: 700;
-  letter-spacing: 1px; text-transform: uppercase; color: #6B7280;
+  letter-spacing: 1px; text-transform: uppercase; color: #8B8478;
 }
 .sio-boardlink {
   background: none; border: none; padding: 0; cursor: pointer;
@@ -42,7 +42,7 @@
 .sio-half {
   position: relative; z-index: 1; border: none; background: none; cursor: pointer; padding: 0;
   font-family: 'Inter', system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
-  color: #6B7280; transition: color 0.18s ease;
+  color: #8B8478; transition: color 0.18s ease;
 }
 .sio-half:disabled { cursor: default; }
 .sio-toggle.aboard .sio-half.l { color: #FFFFFF; }

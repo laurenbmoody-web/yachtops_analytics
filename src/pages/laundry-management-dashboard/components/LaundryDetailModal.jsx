@@ -8,7 +8,7 @@ import { canEditCost } from '../../../utils/costPermissions';
 import '../laundry.css';
 
 const EVENT_LABEL = { created: 'Added', ready: 'Marked ready', delivered: 'Delivered', reopened: 'Reopened', edited: 'Edited', updated: 'Updated' };
-const EVENT_DOT = { created: '#B7791F', ready: '#2F6E8F', delivered: '#2F7D5A', reopened: '#6B7280', edited: '#6B7280', updated: '#6B7280' };
+const EVENT_DOT = { created: '#B7791F', ready: '#2F6E8F', delivered: '#2F7D5A', reopened: '#8B8478', edited: '#8B8478', updated: '#8B8478' };
 const fmtEventTime = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 
 const STAT = {
@@ -190,7 +190,7 @@ const LaundryDetailModal = ({ item: initial, onClose, onUpdated, onEdit }) => {
             <ul className="ldm-tl">
               {events.map((e) => (
                 <li key={e.id}>
-                  <span className="td" style={{ background: EVENT_DOT[e.action] || '#6B7280' }} />
+                  <span className="td" style={{ background: EVENT_DOT[e.action] || '#8B8478' }} />
                   <div className="ta">{EVENT_LABEL[e.action] || e.action}</div>
                   <div className="tm">{e.actorName ? `${e.actorName} · ` : ''}{fmtEventTime(e.at)}</div>
                 </li>

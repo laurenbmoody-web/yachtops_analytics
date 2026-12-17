@@ -12,7 +12,7 @@
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 500;
-  color: #6B7280;
+  color: #8B8478;
   cursor: pointer;
   margin-bottom: 16px;
   text-decoration: none;
@@ -27,7 +27,7 @@
   font-weight: 500;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   margin-bottom: 6px;
 }
 .crew-rota-title {
@@ -99,7 +99,7 @@
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 10px;
   letter-spacing: 0.04em;
-  color: #6B7280;
+  color: #8B8478;
 }
 .crew-rota-deptfilter-actions button {
   background: none;
@@ -148,7 +148,7 @@
   font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 .crew-rota-stepper {
   display: flex;
@@ -182,7 +182,7 @@
   min-width: 150px;
   text-align: center;
 }
-.crew-rota-stepper-helper { margin-left: 8px; color: #6B7280; }
+.crew-rota-stepper-helper { margin-left: 8px; color: #8B8478; }
 
 /* ── Body card ─────────────────────────────────────────────── */
 .crew-rota-card {
@@ -206,7 +206,7 @@
   font-size: 9px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   font-weight: 600;
 }
 .crew-rota-card-body { padding: 24px; }
@@ -218,7 +218,7 @@
   align-items: center;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 11px;
-  color: #6B7280;
+  color: #8B8478;
 }
 .crew-rota-card-footer a {
   color: #C65A1A;
@@ -242,7 +242,7 @@
   font-size: 9px;
   letter-spacing: 1.8px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -276,9 +276,9 @@
   font-family: 'DM Serif Display', Georgia, serif;
   font-size: 14px; line-height: 1; letter-spacing: -0.2px; color: #1C1B3A;
 }
-.cl-istat-v.muted { color: #6B7280; }
+.cl-istat-v.muted { color: #8B8478; }
 .cl-istat-v.warn { color: #C65A1A; }
-.cl-istat-off { grid-column: 2 / -1; color: #6B7280; }
+.cl-istat-off { grid-column: 2 / -1; color: #8B8478; }
 .cl-istat-warn { color: #C65A1A; font-weight: 500; }
 
 /* Expandable per-crew detail — now just the 24h timeline bar. */
@@ -307,7 +307,7 @@
   display: flex; justify-content: space-between; max-width: 560px;
   font-size: 8.5px; color: #B4BBC3; letter-spacing: 0.5px; margin-top: 4px;
 }
-.cl-off-msg { font-size: 12.5px; color: #6B7280; }
+.cl-off-msg { font-size: 12.5px; color: #8B8478; }
 .cl-breach {
   display: flex; align-items: center; gap: 6px;
   margin-bottom: 10px;
@@ -358,13 +358,13 @@
   font-weight: 600;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   margin-left: 1px;
 }
 .crew-list-rest-cap {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 11px;
-  color: #6B7280;
+  color: #8B8478;
   margin-top: 2px;
 }
 .crew-list-pill {
@@ -465,7 +465,7 @@
 }
 .rest-id-sub {
   font-size: 11px;
-  color: #6B7280;
+  color: #8B8478;
   margin-top: 8px;
 }
 .rest-id-sub b { color: #7A2E1E; font-weight: 500; }
@@ -534,7 +534,7 @@
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 .rest-section-summary {
   font-family: 'DM Serif Display', Georgia, serif;
@@ -653,7 +653,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 10px;
-  color: #6B7280;
+  color: #8B8478;
   margin-top: 8px;
 }
 
@@ -670,7 +670,7 @@
   justify-content: space-between;
   height: 120px;
   font-size: 9px;
-  color: #6B7280;
+  color: #8B8478;
   text-align: right;
   padding-right: 4px;
 }
@@ -748,7 +748,7 @@
   text-align: center;
   font-size: 10px;
   font-weight: 600;
-  color: #6B7280;
+  color: #8B8478;
   z-index: 2;
 }
 .rest-chart-fill.today .rest-chart-value { color: #7A2E1E; }
@@ -760,7 +760,7 @@
   text-align: center;
 }
 .rest-chart-day.today { color: #C65A1A; font-weight: 600; }
-.rest-chart-day.proj { font-style: italic; color: #6B7280; }
+.rest-chart-day.proj { font-style: italic; color: #8B8478; }
 
 /* 5 · Trip insights */
 .rest-insight-grid {
@@ -788,7 +788,7 @@
   font-size: 9px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   margin-top: 6px;
 }
 .rest-insight-stat.warn .rest-insight-label { color: #7A2E1E; }
@@ -852,7 +852,7 @@
   font-size: 10px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   font-weight: 600;
 }
 .rest-effect-change {
@@ -860,11 +860,11 @@
   font-size: 14px;
   line-height: 1.2;
 }
-.rest-effect-note { font-size: 10px; color: #6B7280; }
+.rest-effect-note { font-size: 10px; color: #8B8478; }
 .rest-suggestion-why {
   font-size: 11px;
   font-style: italic;
-  color: #6B7280;
+  color: #8B8478;
   margin-top: 6px;
 }
 .rest-suggestion-why a {
@@ -892,7 +892,7 @@
 .rest-footer-prose {
   font-size: 11px;
   font-style: italic;
-  color: #6B7280;
+  color: #8B8478;
   margin-top: 16px;
   padding-top: 16px;
   border-top: 0.5px solid #E0E4E8;
@@ -918,7 +918,7 @@
   font-size: 9px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   display: flex;
   align-items: flex-end;
   padding: 0 12px 0 12px;
@@ -930,7 +930,7 @@
 .rota-hour-label {
   font-family: 'DM Serif Display', Georgia, serif;
   font-size: 11px;
-  color: #6B7280;
+  color: #8B8478;
   text-align: center;
 }
 .rota-hour-label.now { color: #C65A1A; font-weight: 600; font-size: 13px; }
@@ -963,7 +963,7 @@
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   background: #FFFFFF;
   width: max-content;
 }
@@ -1069,7 +1069,7 @@
 .rota-role {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-weight: 400;
-  color: #6B7280;
+  color: #8B8478;
   font-size: 11px;
 }
 .rota-nm-rest {
@@ -1097,7 +1097,7 @@
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 500;
-  color: #6B7280;
+  color: #8B8478;
   height: 24px;
   display: flex;
   align-items: center;
@@ -1239,7 +1239,7 @@
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   margin-right: 6px;
 }
 
@@ -1353,7 +1353,7 @@
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 .tp-title {
   font-family: 'DM Serif Display', Georgia, serif;
@@ -1395,7 +1395,7 @@
   text-align: center;
   font-size: 12px;
   font-style: italic;
-  color: #6B7280;
+  color: #8B8478;
 }
 .tp-state-err { color: #7A2E1E; font-style: normal; }
 
@@ -1415,7 +1415,7 @@
 }
 .tp-group-head:hover { background: #F8F8F9; }
 .tp-group-chev {
-  color: #6B7280;
+  color: #8B8478;
   transition: transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
   flex-shrink: 0;
 }
@@ -1431,7 +1431,7 @@
 .tp-group-count {
   font-size: 10px;
   font-weight: 500;
-  color: #6B7280;
+  color: #8B8478;
   background: #F8FAFC;
   border-radius: 999px;
   padding: 1px 8px;
@@ -1527,7 +1527,7 @@
 }
 .tp-sub {
   font-size: 10px;
-  color: #6B7280;
+  color: #8B8478;
   letter-spacing: 0.3px;
   display: flex;
   gap: 6px;
@@ -1578,7 +1578,7 @@
   letter-spacing: 1.5px;
   text-transform: uppercase;
   font-weight: 600;
-  color: #6B7280;
+  color: #8B8478;
 }
 .te-input {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -1841,7 +1841,7 @@
   font-size: 9px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   font-weight: 600;
   text-align: center;
   padding: 4px 0;
@@ -1929,7 +1929,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.time-select-chevron { color: #6B7280; flex-shrink: 0; }
+.time-select-chevron { color: #8B8478; flex-shrink: 0; }
 
 .time-select-menu {
   position: absolute;
@@ -2062,7 +2062,7 @@
 .ap-crew-dept {
   font-size: 10px;
   letter-spacing: 0.5px;
-  color: #6B7280;
+  color: #8B8478;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2071,7 +2071,7 @@
 .ap-empty {
   padding: 16px;
   text-align: center;
-  color: #6B7280;
+  color: #8B8478;
   font-style: italic;
   font-size: 12px;
 }
@@ -2957,7 +2957,7 @@
   font-size: 9px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   font-weight: 600;
   padding: 2px 0 4px;
 }
@@ -3006,7 +3006,7 @@
   color: #1C1B3A;
   padding: 4px 2px;
 }
-.dp-summary em { color: #6B7280; font-style: italic; }
+.dp-summary em { color: #8B8478; font-style: italic; }
 
 /* ── Single-date popover (MonthPicker on rota stepper) ────────── */
 .mp-backdrop {
@@ -3078,7 +3078,7 @@
   border-color: #D0D5DB;
 }
 .crew-rota-stepper-date.is-button .lucide {
-  color: #6B7280;
+  color: #8B8478;
   flex-shrink: 0;
 }
 
@@ -3090,7 +3090,7 @@
 }
 .crew-rota-empty-msg {
   font-size: 13px;
-  color: #6B7280;
+  color: #8B8478;
   font-style: italic;
 }
 .crew-rota-empty-cta {
@@ -3146,7 +3146,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cs-chev { color: #6B7280; flex-shrink: 0; }
+.cs-chev { color: #8B8478; flex-shrink: 0; }
 .cs-menu {
   position: absolute;
   top: calc(100% + 4px);
@@ -3180,7 +3180,7 @@
 }
 .cs-opt:hover { background: #F8F8F9; }
 .cs-opt.is-active { background: #EEF2F7; color: #7A2E1E; font-weight: 600; }
-.cs-opt-sub { font-size: 10px; color: #6B7280; }
+.cs-opt-sub { font-size: 10px; color: #8B8478; }
 .cs-opt-clear {
   border-top: 0.5px solid #E0E4E8;
   margin-top: 4px;
@@ -3191,7 +3191,7 @@
 .cs-empty {
   padding: 12px;
   text-align: center;
-  color: #6B7280;
+  color: #8B8478;
   font-style: italic;
   font-size: 12px;
 }
@@ -3248,7 +3248,7 @@
   color: #695880;
 }
 .ap-crew-chev {
-  color: #6B7280;
+  color: #8B8478;
   flex-shrink: 0;
   transition: transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -3302,7 +3302,7 @@
 .ap-slot-role-dropped { text-decoration: line-through; color: #ABAEB2; }
 .ap-slot-dropped-note {
   font-size: 11px;
-  color: #6B7280;
+  color: #8B8478;
   font-style: italic;
   align-self: center;
 }
@@ -3374,7 +3374,7 @@
   font-size: 9px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   font-weight: 600;
 }
 .ap-slot-role {
@@ -3419,7 +3419,7 @@
   font-size: 9px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   font-weight: 600;
   padding: 4px 0;
   text-align: left;
@@ -3521,7 +3521,7 @@
   font-size: 9px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   display: flex;
   align-items: flex-end;
   padding: 0 12px;
@@ -3554,7 +3554,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #6B7280;
+  color: #8B8478;
   cursor: pointer;
   padding: 0;
 }
@@ -3591,7 +3591,7 @@
   font-size: 9px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 .cw-day-head-num {
   font-family: 'DM Serif Display', Georgia, serif;
@@ -3602,7 +3602,7 @@
 .cw-day-head-mon {
   font-family: 'DM Serif Display', Georgia, serif;
   font-size: 11px;
-  color: #6B7280;
+  color: #8B8478;
   line-height: 1;
   font-style: italic;
 }
@@ -3712,7 +3712,7 @@
 .cw-role {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-weight: 400;
-  color: #6B7280;
+  color: #8B8478;
   font-size: 11px;
 }
 
@@ -3837,7 +3837,7 @@
   font-size: 10px;
   color: #B4BBC3;
 }
-.cw-c.off .cw-c-meta { color: #6B7280; }
+.cw-c.off .cw-c-meta { color: #8B8478; }
 .cw-c-hours { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; }
 .cw-c-rest { font-variant-numeric: tabular-nums; color: #DFE3E8; font-weight: 500; }
 .cw-c-rest.w { color: #C65A1A; }
@@ -3872,7 +3872,7 @@
   gap: 14px;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 11px;
-  color: #6B7280;
+  color: #8B8478;
 }
 .rl-legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .rl-sw { width: 12px; height: 12px; border-radius: 3px; flex: 0 0 auto; }
@@ -3956,7 +3956,7 @@
   font-size: 9px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   display: flex;
   align-items: flex-end;
   padding: 0 12px;
@@ -3970,7 +3970,7 @@
   font-size: 9px;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -3982,7 +3982,7 @@
   font-size: 9px;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #8B8478;
 }
 .rl-day-head-num {
   font-family: 'DM Serif Display', Georgia, serif;
@@ -3993,7 +3993,7 @@
 .rl-day-head-mon {
   font-family: 'DM Serif Display', Georgia, serif;
   font-size: 10px;
-  color: #6B7280;
+  color: #8B8478;
   line-height: 1;
   font-style: italic;
   min-height: 12px;
@@ -4060,7 +4060,7 @@
 .rl-role {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-weight: 400;
-  color: #6B7280;
+  color: #8B8478;
   font-size: 11px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4227,7 +4227,7 @@
 /* An outstanding day a non-approver can see but not record. */
 .rbr-norec {
   flex: 1; min-width: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 12.5px; font-style: italic; color: #6B7280; padding: 5px 0;
+  font-size: 12.5px; font-style: italic; color: #8B8478; padding: 5px 0;
 }
 
 .rbr-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 26px; border-top: 1px solid #ECEDF2; }
@@ -4276,7 +4276,7 @@
 .cov-tally.full { color: #2D5A3A; }
 .cov-tally.part { color: #C65A1A; }
 
-.cov-empty { font-size: 12px; color: #6B7280; line-height: 1.55; background: #F8FAFC; border: 0.5px solid #E0E4E8; border-radius: 8px; padding: 13px 14px; }
+.cov-empty { font-size: 12px; color: #8B8478; line-height: 1.55; background: #F8FAFC; border: 0.5px solid #E0E4E8; border-radius: 8px; padding: 13px 14px; }
 
 .cov-cand { border: 0.5px solid #E0E4E8; border-radius: 9px; padding: 11px 12px; margin-bottom: 9px; }
 .cov-cand.picked { border-color: #9CC0A2; background: #FCFEFC; }
@@ -4295,7 +4295,7 @@
 .cov-cand-room .h { font-size: 8.5px; letter-spacing: 0.5px; text-transform: uppercase; color: #9299A2; }
 .cov-cand-room .v { font-family: 'DM Serif Display', Georgia, serif; font-size: 14px; color: #2D5A3A; }
 .cov-alloc { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-.cov-alloc-lbl { font-size: 10.5px; color: #6B7280; flex: 1; line-height: 1.4; }
+.cov-alloc-lbl { font-size: 10.5px; color: #8B8478; flex: 1; line-height: 1.4; }
 .cov-alloc-lbl b { color: #1C1B3A; }
 .cov-stepper { display: flex; align-items: center; border: 0.5px solid #D0D5DB; border-radius: 7px; overflow: hidden; }
 .cov-stepper button { border: 0; background: #F2F3F5; width: 26px; height: 26px; font-size: 14px; cursor: pointer; color: #1C1B3A; }
@@ -4306,7 +4306,7 @@
 .cov-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding-bottom: 14px; border-bottom: 0.5px solid #E0E4E8; margin-bottom: 2px; }
 .cov-sec-label { font-size: 9.5px; letter-spacing: 1.4px; text-transform: uppercase; color: #9299A2; }
-.cov-legend { display: flex; gap: 14px; font-size: 10.5px; color: #6B7280; }
+.cov-legend { display: flex; gap: 14px; font-size: 10.5px; color: #8B8478; }
 .cov-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .cov-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 .cov-legend i.n { background: #C8643C; }
@@ -4334,13 +4334,13 @@
 .cov-ticks span { position: absolute; transform: translateX(-50%); font-size: 8.5px; color: #B4BBC3; letter-spacing: 0.3px; }
 .cov-ticks span:first-child { transform: none; }
 .cov-ticks span:last-child { transform: translateX(-100%); }
-.cov-compliance { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 10px; color: #6B7280; }
+.cov-compliance { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 10px; color: #8B8478; }
 .cov-compliance .k { color: #9299A2; }
 
 .cov-chip { font-size: 9px; border-radius: 999px; padding: 2px 8px; font-weight: 600; }
 .cov-chip.ok { background: #EEF4EE; color: #2D5A3A; border: 0.5px solid #D2E3D4; }
 .cov-chip.warn { background: #FBEEE9; color: #C65A1A; border: 0.5px solid #F2CDBE; }
-.cov-note { font-size: 10.5px; color: #6B7280; line-height: 1.5; margin-top: 12px; }
+.cov-note { font-size: 10.5px; color: #8B8478; line-height: 1.5; margin-top: 12px; }
 .cov-note.warn { color: #C65A1A; }
 
 .cov-actions { display: flex; gap: 9px; margin-top: 16px; }
