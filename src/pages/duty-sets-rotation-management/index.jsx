@@ -112,13 +112,23 @@ const DutySetsRotationManagement = () => {
   }, [activeTenantId, loadingTenant, fetchDepartments]);
 
   // ── Set default selectedDepartmentId once departments load ──
+  // Everyone lands on their OWN department first — COMMAND included — so the
+  // page opens on the same team as the Jobs board rather than jumping to the
+  // first department alphabetically (e.g. Admin). A COMMAND user with no home
+  // department falls back to the first department, since there's nowhere
+  // narrower to land them. The fallback waits for the tenant to finish loading
+  // so we don't briefly pick the wrong department before userDepartmentId is known.
   useEffect(() => {
     if (isChiefOrHod && userDepartmentId) {
       setSelectedDepartmentId(userDepartmentId);
-    } else if (isCommandUser && !selectedDepartmentId && departments?.length > 0) {
-      setSelectedDepartmentId(departments?.[0]?.id);
+    } else if (isCommandUser && !selectedDepartmentId) {
+      if (userDepartmentId) {
+        setSelectedDepartmentId(userDepartmentId);
+      } else if (!loadingTenant && departments?.length > 0) {
+        setSelectedDepartmentId(departments?.[0]?.id);
+      }
     }
-  }, [isChiefOrHod, isCommandUser, userDepartmentId, departments, selectedDepartmentId]);
+  }, [isChiefOrHod, isCommandUser, userDepartmentId, departments, selectedDepartmentId, loadingTenant]);
 
   // ── Fetch duty_set_templates from Supabase ──
   const fetchTemplates = useCallback(async () => {
