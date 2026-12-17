@@ -662,7 +662,7 @@ const DutySetsRotationManagement = () => {
                       <div className="dsr-menu" style={{ minWidth: 248 }}>
                         <p className="dsr-menu-note">
                           <Icon name="Info" size={12} />
-                          Auto-fill keeps a bundle&rsquo;s duties on one person.
+                          Bundled duties are scheduled together.
                         </p>
                         {bundles?.length === 0 ? (
                           <p className="dsr-menu-empty">No bundles yet. Group duties that should go to one person.</p>
