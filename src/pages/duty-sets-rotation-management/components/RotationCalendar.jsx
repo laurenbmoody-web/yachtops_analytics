@@ -91,6 +91,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
   const [clearingWeek, setClearingWeek] = useState(false);
   const [dragOverKey, setDragOverKey] = useState(null); // `${memberId}__${dateKey}` being dragged over
   const [dragging, setDragging] = useState(false);
+  const [hideEmpty, setHideEmpty] = useState(false); // declutter: hide crew with no duties this week
 
   // ── Generate week dates ──
   const getWeekDates = (weekOffset = 0) => {
@@ -199,7 +200,9 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
     fetchAssignments();
   }, [fetchAssignments]);
 
-  // ── Toggle member inclusion ──
+  // ── Toggle whether a member is in the Auto-fill rotation ──
+  // This no longer hides them from the grid — it only controls who Auto-fill
+  // rotates duties through. Unchecked crew still show (and can be hand-assigned).
   const toggleMember = (memberId) => {
     setIncludedMemberIds(prev =>
       prev?.includes(memberId)
@@ -208,10 +211,20 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
     );
   };
 
-  const displayedMembers = (() => {
-    let list = members?.filter(m => includedMemberIds?.includes(m?.id)) || [];
+  // Does this member hold any duty in the visible week? (drives "hide empty")
+  const memberHasWeek = (memberId) =>
+    weekDates?.some(d => (assignments?.[`${memberId}__${formatDateKey(d)}`] || [])?.length > 0);
+
+  // Who Auto-fill rotates through (checked in the crew menu)
+  const rotationMembers = members?.filter(m => includedMemberIds?.includes(m?.id)) || [];
+
+  // Who shows on the grid — everyone, filtered by the crew search, sorted, and
+  // (optionally) with empty rows hidden. Independent of the rotation set.
+  const visibleMembers = (() => {
+    let list = members || [];
     const q = memberFilter?.toLowerCase()?.trim();
     if (q) list = list.filter(m => m?.name?.toLowerCase()?.includes(q));
+    if (hideEmpty) list = list.filter(m => memberHasWeek(m?.id));
     if (memberSort === 'name-asc') list = [...list].sort((a, b) => String(a?.name || '').localeCompare(String(b?.name || '')));
     else if (memberSort === 'name-desc') list = [...list].sort((a, b) => String(b?.name || '').localeCompare(String(a?.name || '')));
     return list;
@@ -385,7 +398,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
 
   // ── Auto Rotate ──
   const handleAutoRotate = async () => {
-    if (!templates?.length || !displayedMembers?.length || !weekDates?.length) return;
+    if (!templates?.length || !rotationMembers?.length || !weekDates?.length) return;
     setAutoRotating(true);
     try {
       // ── Step 0: Re-fetch current week assignments fresh to avoid stale state ──
@@ -419,7 +432,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
         ?.eq('department_id', departmentId)
         ?.gte('date', prevStartDate)
         ?.lte('date', prevEndDate)
-        ?.in('member_id', displayedMembers?.map(m => m?.id));
+        ?.in('member_id', rotationMembers?.map(m => m?.id));
 
       // ── Step 2: who holds each duty on each day already (manual/existing) ──
       // A duty is done once per day by one person, so if it is already placed
@@ -456,7 +469,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
       // Each unit rotates through the crew independently. Start after whoever
       // did it most recently last week (continuity), else spread the units
       // across the crew so they don't all start on the same person.
-      const memberIds = displayedMembers?.map(m => m?.id) || [];
+      const memberIds = rotationMembers?.map(m => m?.id) || [];
       const unitOfTemplate = {}; // templateId → unit.key
       units?.forEach(u => u?.templateIds?.forEach(id => { unitOfTemplate[id] = u?.key; }));
       const prevByUnit = {}; // unit.key → most recent prev-week row for any duty in the unit
@@ -483,7 +496,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
       // up again from the day they're back. A plain open-ended "on leave" with
       // no return keeps them out until their status is set back to active.
       const userIdByMember = {};
-      displayedMembers?.forEach(m => { userIdByMember[m?.id] = m?.user_id || null; });
+      rotationMembers?.forEach(m => { userIdByMember[m?.id] = m?.user_id || null; });
       const availUserIds = [...new Set(Object.values(userIdByMember)?.filter(Boolean))];
       const periodsByUser = {};
       if (availUserIds.length) {
@@ -681,7 +694,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
         const next = { ...prev };
         weekDates?.forEach(date => {
           const dateKey = formatDateKey(date);
-          displayedMembers?.forEach(member => {
+          members?.forEach(member => {
             const key = `${member?.id}__${dateKey}`;
             delete next?.[key];
           });
@@ -759,7 +772,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
             </button>
             <button
               onClick={handleAutoRotate}
-              disabled={autoRotating || clearingWeek || !templates?.length || !displayedMembers?.length}
+              disabled={autoRotating || clearingWeek || !templates?.length || !rotationMembers?.length}
               className="dsr-btn primary"
               title="Auto-fill empty slots for this week, cycling duties through the crew"
             >
@@ -783,11 +796,15 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
             {dropdownOpen && (
               <div className="rc-membermenu" onClick={e => e?.stopPropagation()}>
                 <div className="rc-membermenu-head">
-                  <span>Team members</span>
+                  <span>Auto-fill rotation</span>
                   <button onClick={() => setDropdownOpen(false)} title="Close">
                     <Icon name="X" size={13} />
                   </button>
                 </div>
+                <p className="rc-membermenu-note">
+                  <Icon name="Info" size={12} />
+                  Ticked crew are rotated by Auto-fill. Unticked crew stay on the board — Auto-fill just skips them.
+                </p>
                 <div className="rc-membermenu-list">
                   {loadingMembers ? (
                     <div className="jm-loading" style={{ padding: '20px 10px' }}>
@@ -815,8 +832,22 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
                     ))
                   )}
                 </div>
+                <label className="rc-membermenu-toggle">
+                  <input
+                    type="checkbox"
+                    checked={hideEmpty}
+                    onChange={() => setHideEmpty(prev => !prev)}
+                  />
+                  <span className="box">
+                    {hideEmpty && <Icon name="Check" size={11} />}
+                  </span>
+                  <span className="txt">
+                    <span className="lbl">Hide empty rows</span>
+                    <span className="sub">Only show crew with duties this week</span>
+                  </span>
+                </label>
                 <div className="rc-membermenu-foot">
-                  {includedMemberIds?.length} of {members?.length} selected
+                  {includedMemberIds?.length} of {members?.length} in rotation
                 </div>
               </div>
             )}
@@ -838,13 +869,18 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
         )}
 
         {/* Member rows */}
-        {!loadingMembers && displayedMembers?.map(member => (
-          <div key={member?.id} className="rc-row">
+        {!loadingMembers && visibleMembers?.map(member => {
+          const inRotation = includedMemberIds?.includes(member?.id);
+          return (
+          <div key={member?.id} className={`rc-row${inRotation ? '' : ' rc-row--norot'}`}>
             <div className="rc-cell rc-namecell">
               <span className="jm-avatar lg">
                 {member?.name?.split(' ')?.map(n => n?.[0])?.slice(0, 2)?.join('')}
               </span>
-              <span className="rc-membername">{member?.name}</span>
+              <span className="rc-namewrap">
+                <span className="rc-membername">{member?.name}</span>
+                {!inRotation && <span className="rc-norot-tag">Not in Auto-fill</span>}
+              </span>
             </div>
             {weekDates?.map((date, idx) => {
               // One cell, every duty that person holds that day, shown as soft
@@ -886,17 +922,20 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
               );
             })}
           </div>
-        ))}
+          );
+        })}
 
         {/* Empty state */}
-        {!loadingMembers && displayedMembers?.length === 0 && (
+        {!loadingMembers && visibleMembers?.length === 0 && (
           <div className="jm-empty">
             <div className="jm-empty-ico"><Icon name="Users" size={20} /></div>
             <p className="jm-empty-t">No members to display</p>
             <p className="jm-empty-s">
               {members?.length === 0
                 ? 'No active members found in this department.'
-                : 'Use the members button above to choose who appears here.'}
+                : hideEmpty
+                  ? 'No crew have duties this week. Switch off “Hide empty rows” to see everyone.'
+                  : 'No crew match your search.'}
             </p>
           </div>
         )}
