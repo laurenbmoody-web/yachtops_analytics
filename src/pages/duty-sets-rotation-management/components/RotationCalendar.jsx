@@ -837,7 +837,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
                 </div>
                 <p className="rc-membermenu-note">
                   <Icon name="Info" size={12} />
-                  Ticked crew are in the rotation. Unticked stay on the board, just skipped.
+                  Tick the crew you want to include in Auto-fill.
                 </p>
                 <div className="rc-membermenu-list">
                   {loadingMembers ? (
