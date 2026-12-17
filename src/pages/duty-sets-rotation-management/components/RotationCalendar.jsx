@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { dateLocale } from '../../../utils/dateFormat';
 import Icon from '../../../components/AppIcon';
 import LogoSpinner from '../../../components/LogoSpinner';
@@ -92,6 +93,32 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
   const [dragOverKey, setDragOverKey] = useState(null); // `${memberId}__${dateKey}` being dragged over
   const [dragging, setDragging] = useState(false);
   const [hideEmpty, setHideEmpty] = useState(false); // declutter: hide crew with no duties this week
+  const editBtnRef = useRef(null);
+  const [menuPos, setMenuPos] = useState(null); // fixed-position coords for the portaled crew menu
+
+  // Anchor the (portaled) crew menu under its button, re-measuring on open and
+  // while the page scrolls/resizes so it stays put and is never clipped by the
+  // schedule card's overflow.
+  useLayoutEffect(() => {
+    if (!dropdownOpen) { setMenuPos(null); return; }
+    const place = () => {
+      const r = editBtnRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const width = 262;
+      // keep it on-screen: prefer left-aligned to the button, nudge in if needed
+      let left = r.left;
+      if (left + width > window.innerWidth - 8) left = window.innerWidth - width - 8;
+      if (left < 8) left = 8;
+      setMenuPos({ top: r.bottom + 6, left });
+    };
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+    };
+  }, [dropdownOpen]);
 
   // ── Generate week dates ──
   const getWeekDates = (weekOffset = 0) => {
@@ -787,14 +814,21 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
           <div className="rc-cell rc-namecell rc-headcell">
             <span className="rc-headlabel">Team member</span>
             <button
+              ref={editBtnRef}
               onClick={() => setDropdownOpen(prev => !prev)}
               className={`rc-editbtn${dropdownOpen ? ' on' : ''}`}
               title={dropdownOpen ? 'Close member selector' : 'Select members'}
             >
               <Icon name={dropdownOpen ? 'Check' : 'Users'} size={14} />
             </button>
-            {dropdownOpen && (
-              <div className="rc-membermenu" onClick={e => e?.stopPropagation()}>
+            {dropdownOpen && menuPos && createPortal(
+              <>
+              <div className="rc-membermenu-backdrop" onClick={() => setDropdownOpen(false)} />
+              <div
+                className="rc-membermenu"
+                style={{ position: 'fixed', top: menuPos.top, left: menuPos.left }}
+                onClick={e => e?.stopPropagation()}
+              >
                 <div className="rc-membermenu-head">
                   <span>Auto-fill rotation</span>
                   <button onClick={() => setDropdownOpen(false)} title="Close">
@@ -803,7 +837,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
                 </div>
                 <p className="rc-membermenu-note">
                   <Icon name="Info" size={12} />
-                  Ticked crew are rotated by Auto-fill. Unticked crew stay on the board — Auto-fill just skips them.
+                  Ticked crew are in the rotation. Unticked stay on the board, just skipped.
                 </p>
                 <div className="rc-membermenu-list">
                   {loadingMembers ? (
@@ -850,6 +884,8 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
                   {includedMemberIds?.length} of {members?.length} in rotation
                 </div>
               </div>
+              </>,
+              document.body
             )}
           </div>
           {dayNames?.map((day, idx) => (
