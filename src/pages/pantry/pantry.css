@@ -21,7 +21,7 @@
   /* Ink */
   --ink:            #1C1B3A;
   --ink-muted:      #695880;
-  --ink-tertiary:   #8B8478;
+  --ink-tertiary:   #6B7280;
 
   /* Accent — terracotta */
   --accent:         #C65A1A;
@@ -2149,7 +2149,7 @@
 .cargo-od-track-sub {
   font-family: var(--font-sans);
   font-size: 12px;
-  color: #8B8478;
+  color: #6B7280;
 }
 .cargo-od-track-badge {
   flex: none;
@@ -2218,7 +2218,7 @@
   font-family: var(--font-sans);
   font-size: 10.5px;
   font-weight: 600;
-  color: #8B8478;
+  color: #6B7280;
 }
 .cargo-od-track-node.is-current .cargo-od-track-step { color: var(--accent); }
 
@@ -2239,7 +2239,7 @@
 .cargo-od-track-eta-dist {
   font-family: var(--font-sans);
   font-size: 12px;
-  color: #8B8478;
+  color: #6B7280;
 }
 .cargo-od-track-map-canvas {
   width: 100%;
@@ -2265,7 +2265,7 @@
   border-radius: 12px;
   font-family: var(--font-sans);
   font-size: 12.5px;
-  color: #8B8478;
+  color: #6B7280;
   background: #F8FAFC;
 }
 
@@ -2617,7 +2617,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #8B8478;
+  color: #6B7280;
   padding-top: 2px;
 }
 .cargo-od-paid-grid dd {
@@ -2630,7 +2630,7 @@
 }
 .cargo-od-paid-note {
   font-size: 12px;
-  color: #8B8478;
+  color: #6B7280;
   line-height: 1.5;
   margin: 0 0 20px;
 }

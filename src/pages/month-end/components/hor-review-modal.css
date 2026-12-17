@@ -77,16 +77,16 @@
 .hrm-bar span { display: block; height: 100%; border-radius: 2px; background: #1C1B3A; }
 .hrm-frac { font-size: 10.5px; color: #AEB4C2; }
 .hrm-logged { font-size: 11px; color: #AEB4C2; }
-.hrm-muted { font-size: 11px; color: #8B8478; }
+.hrm-muted { font-size: 11px; color: #6B7280; }
 .hrm-btn { font: inherit; font-size: 11.5px; font-weight: 600; border-radius: 8px; padding: 7px 13px; cursor: pointer; white-space: nowrap; border: 1px solid #E5E7EB; background: #fff; color: #1C1B3A; }
-.hrm-btn:hover { border-color: #8B8478; }
+.hrm-btn:hover { border-color: #6B7280; }
 .hrm-dark { background: #1C1B3A; color: #fff; border-color: #1C1B3A; }
 .hrm-dark:hover { background: #2a2952; }
 .hrm-link { font: inherit; font-size: 11.5px; font-weight: 600; border: none; background: none; color: #C65A1A; padding: 7px 4px; cursor: pointer; }
 .hrm-link:hover { color: #B14E16; }
 .hrm-view { font: inherit; font-size: 11px; font-weight: 600; color: #52704F; background: none; border: none; cursor: pointer; padding: 0; }
 .hrm-view:hover { opacity: .8; }
-.hrm-reminded { font-size: 11px; color: #8B8478; display: inline-flex; align-items: center; gap: 5px; }
+.hrm-reminded { font-size: 11px; color: #6B7280; display: inline-flex; align-items: center; gap: 5px; }
 .hrm-empty { padding: 60px 26px; text-align: center; color: #AEB4C2; font-size: 13px; }
 
 @media (max-width: 720px) {

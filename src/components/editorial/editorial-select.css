@@ -17,7 +17,7 @@
 .es-trigger.is-open { border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); }
 .es-trigger.is-open svg { transform: rotate(180deg); color: #C65A1A; }
 .es-trigger:focus-visible { outline: none; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); }
-.es-trigger:disabled { cursor: not-allowed; background: #F1F5F9; color: #8B8478; }
+.es-trigger:disabled { cursor: not-allowed; background: #F1F5F9; color: #6B7280; }
 .es.is-disabled .es-trigger svg { opacity: .4; }
 
 .es-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -59,7 +59,7 @@
 .es-opt:focus-visible { outline: 2px solid #C65A1A; outline-offset: -2px; }
 .es-group {
   margin: 8px 0 3px; padding: 0 10px;
-  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478;
+  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280;
 }
 .es-list > .es-group:first-child { margin-top: 2px; }
 .es-empty { margin: 0; padding: 10px; font-size: 12.5px; color: #AEB4C2; font-style: italic; }

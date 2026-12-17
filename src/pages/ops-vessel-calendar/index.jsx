@@ -76,7 +76,7 @@ const OpsVesselCalendar = () => {
               {/* Department Scope Chip (Command Only) */}
               {isCommandRole(currentUser || authUser) && (
                 <label className="inline-flex items-center gap-2" style={{ padding: '8px 14px', background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 999 }}>
-                  <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: '#8B8478' }}>Department</span>
+                  <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: '#6B7280' }}>Department</span>
                   <select
                     value={departmentScope}
                     onChange={(e) => handleDepartmentScopeChange(e?.target?.value)}

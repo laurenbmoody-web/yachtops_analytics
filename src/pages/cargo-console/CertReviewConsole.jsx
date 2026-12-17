@@ -176,7 +176,7 @@ const CertReviewConsole = () => {
                     <div className="cc-row"><span className="k">Issuing body</span><span className={`v ${c.issuingBody ? '' : 'mut'}`}>{c.issuingBody || '—'}</span></div>
                     <div className="cc-row"><span className="k">Issued</span><span className={`v ${c.issueDate ? '' : 'mut'}`}>{fmtDate(c.issueDate) || '—'}</span></div>
                     <div className="cc-row"><span className="k">Expires</span><span className="v" style={expired ? { color: '#C0392B' } : expSoon ? { color: '#9A6700' } : undefined}>{fmtDate(c.expiryDate) || <span className="mut">—</span>}{expired ? ' · expired' : expSoon ? ` · in ${expDays}d` : ''}</span></div>
-                    <div className="cc-row"><span className="k">Uploaded</span><span className="v mut" style={{ fontWeight: 400, color: '#8B8478' }}>{fmtDate(c.createdAt) || '—'}</span></div>
+                    <div className="cc-row"><span className="k">Uploaded</span><span className="v mut" style={{ fontWeight: 400, color: '#6B7280' }}>{fmtDate(c.createdAt) || '—'}</span></div>
                   </div>
 
                   {c.flags.length > 0 ? (

@@ -31,7 +31,7 @@ function StarIcon({ filled }) {
       size={16}
       strokeWidth={1.75}
       style={{
-        color: filled ? '#C65A1A' : '#8B8478',
+        color: filled ? '#C65A1A' : '#6B7280',
         fill: filled ? '#C65A1A' : 'transparent',
       }}
     />

@@ -86,7 +86,7 @@ const PersonalModeScreen = ({ userName, userId }) => {
       <span style={{ width: 38, height: 38, borderRadius: 10, background: '#EEF2F7', color: '#C65A1A', display: 'grid', placeItems: 'center', flex: '0 0 auto' }}>{icon}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: '#1C1B3A' }}>{title}</span>
-        <span style={{ display: 'block', fontSize: 12, color: '#8B8478', marginTop: 1 }}>{sub}</span>
+        <span style={{ display: 'block', fontSize: 12, color: '#6B7280', marginTop: 1 }}>{sub}</span>
       </span>
       <span style={{ color: '#C3C7CB', flex: '0 0 auto' }}><Chevron /></span>
     </button>
@@ -127,7 +127,7 @@ const PersonalModeScreen = ({ userName, userId }) => {
 
         {/* Footer */}
         <div style={{ marginTop: 20, textAlign: 'center' }}>
-          <p style={{ fontSize: 12.5, color: '#8B8478', lineHeight: 1.5, margin: '0 0 12px' }}>
+          <p style={{ fontSize: 12.5, color: '#6B7280', lineHeight: 1.5, margin: '0 0 12px' }}>
             Joining a vessel? Accept your invite link, or ask the vessel’s admin to add you.
           </p>
           <button onClick={handleSignOut} style={{ fontSize: 13, fontWeight: 600, color: '#6B7280', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>

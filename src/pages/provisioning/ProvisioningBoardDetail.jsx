@@ -622,7 +622,7 @@ const BoughtBy = ({ purchaseUnit, perPack, editable, onSetUnit, onSetCount }) =>
   ) : <span style={{ fontWeight: 700, color: '#1C1B3A' }}>{Number(perPack) || '?'}</span>;
 
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5, fontWeight: 600, color: '#8B8478', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', maxWidth: '100%' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5, fontWeight: 600, color: '#6B7280', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', maxWidth: '100%' }}>
       <span>{pluralizePack(purchaseUnit)} of</span>
       {count}
       {editable && (

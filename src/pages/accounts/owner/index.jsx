@@ -23,7 +23,7 @@ import './owner.css';
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fmtDMY = (s) => { if (!s) return '—'; const [y, m, d] = s.slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
-const SEV = { crit: '#B14E16', warn: '#B5762B', good: '#3F7A52', info: '#8B8478' };
+const SEV = { crit: '#B14E16', warn: '#B5762B', good: '#3F7A52', info: '#6B7280' };
 
 function presetRange(preset, now) {
   const y = now.getFullYear(); const m = now.getMonth();
@@ -187,7 +187,7 @@ export default function OwnerView() {
                   <div className="ow-sec-h"><span className="ow-sec-t">Where it needs eyes</span></div>
                   <div className="ow-narr">
                     {data.narrative.map((n, i) => (
-                      <div key={i} className="ow-narr-row"><i style={{ background: SEV[n.sev] || '#8B8478' }} /><span>{n.text}</span></div>
+                      <div key={i} className="ow-narr-row"><i style={{ background: SEV[n.sev] || '#6B7280' }} /><span>{n.text}</span></div>
                     ))}
                   </div>
                 </div>

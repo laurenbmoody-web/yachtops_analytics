@@ -8,12 +8,12 @@
 .tj-lead::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #C65A1A; }
 .tj-lead-fig { flex: 0 0 auto; text-align: center; line-height: .78; min-width: 40px; }
 .tj-lead-num { font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif; font-style: italic; font-size: 42px; color: #C65A1A; line-height: .78; letter-spacing: -1px; }
-.tj-lead-unit { font-size: 8px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-top: 6px; line-height: 1.25; }
+.tj-lead-unit { font-size: 8px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-top: 6px; line-height: 1.25; }
 .tj-lead-word { font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif; font-style: italic; font-size: 22px; color: #C65A1A; line-height: 1; }
 .tj-lead-m { flex: 1; min-width: 0; border-left: 1px solid #DADDE1; padding-left: 15px; }
 .tj-lead-e { font-size: 8.5px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: #C65A1A; }
 .tj-lead-t { font-size: 15px; font-weight: 700; color: #1C1B3A; margin: 4px 0 3px; line-height: 1.2; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tj-lead-s { font-size: 11px; color: #8B8478; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tj-lead-s { font-size: 11px; color: #6B7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tj-lead-s .u { color: #C65A1A; font-weight: 600; }
 .tj-lead-go { flex: 0 0 auto; color: #C9CDD8; }
 
@@ -35,10 +35,10 @@
 .tj-tick:hover svg { opacity: 1; }
 .tj-tick:disabled { opacity: .5; cursor: default; }
 .tj-t { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: #1C1B3A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tj-t .tj-sub { font-weight: 400; color: #8B8478; font-size: 11.5px; }
+.tj-t .tj-sub { font-weight: 400; color: #6B7280; font-size: 11.5px; }
 .tj-t .tj-sub .u { color: #C65A1A; font-weight: 600; }
 .tj-d { flex: 0 0 auto; font-size: 12px; color: #AEB4C2; font-weight: 500; font-variant-numeric: tabular-nums; }
-.tj-d.is-today { color: #8B8478; font-weight: 700; font-size: 10px; letter-spacing: .4px; text-transform: uppercase; }
+.tj-d.is-today { color: #6B7280; font-weight: 700; font-size: 10px; letter-spacing: .4px; text-transform: uppercase; }
 .tj-d.is-late { font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif; font-style: italic; color: #C65A1A; font-size: 14px; }
 
 .tj-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid #ECEDF3; }
@@ -51,7 +51,7 @@
 .tj-empty { text-align: center; padding: 22px 0 8px; }
 .tj-empty .ic { width: 40px; height: 40px; border-radius: 999px; background: #E7F3EC; color: #047857; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 9px; }
 .tj-empty .t { font-size: 13.5px; font-weight: 600; color: #1C1B3A; }
-.tj-empty .s { font-size: 12px; color: #8B8478; margin-top: 2px; }
+.tj-empty .s { font-size: 12px; color: #6B7280; margin-top: 2px; }
 .tj-err { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: #9A2B12; padding: 12px 0; }
 .tj-retry { background: none; border: 0; padding: 0; font-family: inherit; font-size: 12.5px; font-weight: 700; color: #9A2B12; text-decoration: underline; cursor: pointer; }
 .tj-skel { border-radius: 12px; background: #EEF0F4; animation: tj-pulse 1.3s ease-in-out infinite; }

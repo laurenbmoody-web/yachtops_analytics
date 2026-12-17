@@ -13,7 +13,7 @@
 .lsc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .lsc-eyebrow { font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #C65A1A; }
 .lsc-title { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 24px; margin: 2px 0 0; color: #1C1B3A; }
-.lsc-x { background: none; border: none; cursor: pointer; color: #8B8478; padding: 4px; border-radius: 8px; display: grid; place-items: center; }
+.lsc-x { background: none; border: none; cursor: pointer; color: #6B7280; padding: 4px; border-radius: 8px; display: grid; place-items: center; }
 .lsc-x:hover { background: #F3F4F5; color: #1C1B3A; }
 
 .lsc-stage {
@@ -50,7 +50,7 @@
 .lsc-btn.outline:disabled { color: #BBBFC4; cursor: default; }
 
 .lsc-manual { display: flex; flex-direction: column; gap: 7px; border-top: 1px solid #F0F1F5; padding-top: 14px; }
-.lsc-manual-l { font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #8B8478; }
+.lsc-manual-l { font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #6B7280; }
 .lsc-manual-row { display: flex; gap: 8px; }
 .lsc-input {
   flex: 1; font: 400 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;

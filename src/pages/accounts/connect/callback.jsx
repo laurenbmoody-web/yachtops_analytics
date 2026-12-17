@@ -100,7 +100,7 @@ export default function ConnectCallback() {
                   <span className="ca-aico bank"><Icon name="Landmark" size={17} /></span>
                   <span style={{ flex: 1 }}>
                     <span style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>{a.display_name}{a.iban_last4 ? ` ····${a.iban_last4}` : ''}</span>
-                    <span style={{ fontSize: 12, color: '#8B8478' }}>{a.currency || ''}</span>
+                    <span style={{ fontSize: 12, color: '#6B7280' }}>{a.currency || ''}</span>
                   </span>
                   <select className="ca-field" value={map[a.id]} onChange={(e) => setMap((m) => ({ ...m, [a.id]: e.target.value }))} style={{ minWidth: 220 }}>
                     <option value={NEW}>＋ Create as a new account</option>

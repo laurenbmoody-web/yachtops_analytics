@@ -54,7 +54,7 @@
 .di-dow {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  color: #8B8478; text-align: center; padding: 4px 0 6px;
+  color: #6B7280; text-align: center; padding: 4px 0 6px;
 }
 .di-day {
   height: 30px; border: 1px solid transparent; border-radius: 999px;
@@ -81,4 +81,4 @@
   transition: border-color 0.14s, color 0.14s;
 }
 .di-act:hover { border-color: #C65A1A; color: #C65A1A; }
-.di-act.muted { color: #8B8478; }
+.di-act.muted { color: #6B7280; }

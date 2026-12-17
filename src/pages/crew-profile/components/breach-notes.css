@@ -24,7 +24,7 @@
 .bn-close { color: #9098B1; padding: 2px; border: 0; background: none; cursor: pointer; }
 .bn-close:hover { color: #1C1B3A; }
 
-.bn-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin: 0; }
+.bn-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin: 0; }
 .bn-opt { color: #AEB4C2; font-weight: 600; letter-spacing: 0; text-transform: none; }
 
 /* Apply-to-all bar — for a genuine shared cause */
@@ -59,7 +59,7 @@
 .bn-row:last-child { border-bottom: 0; }
 .bn-row .bn-field { background: #F8FAFC; }
 .bn-date { font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif; font-size: 14.5px; color: #1C1B3A; }
-.bn-rest { font-size: 12px; color: #8B8478; }
+.bn-rest { font-size: 12px; color: #6B7280; }
 .bn-tick { display: inline-flex; justify-content: center; color: #5C9B6A; }
 .bn-tick.is-empty { color: #D1D4D7; }
 .bn-flag { grid-column: 1 / -1; font-size: 11px; color: #C9544B; margin: 4px 0 0; padding-left: 148px; }

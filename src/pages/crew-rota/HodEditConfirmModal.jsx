@@ -64,7 +64,7 @@ export default function HodEditConfirmModal({
             Editing moves <b>{deptCopy}</b> from <em>{statusCopy}</em> back to draft —
             it’ll need approving again before it’s re-published.
           </p>
-          <p style={{ margin: '12px 0 0', fontSize: 12, color: '#8B8478' }}>
+          <p style={{ margin: '12px 0 0', fontSize: 12, color: '#6B7280' }}>
             The crew keep seeing the current rota the whole time — nothing
             disappears. Only the shifts you change show as pending until a
             reviewer signs them off.

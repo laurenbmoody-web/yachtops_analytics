@@ -25,7 +25,7 @@
 /* Hero cash-position summary — figures on hairlines, no box */
 .ca-sum { display: flex; align-items: flex-end; gap: 28px; padding: 22px 0; border-bottom: 1px solid #E6E8EF; margin-top: 18px; }
 .ca-s b { font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; line-height: 1; display: block; font-weight: 500; }
-.ca-s span { font-size: 9px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #8B8478; margin-top: 8px; display: block; }
+.ca-s span { font-size: 9px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #6B7280; margin-top: 8px; display: block; }
 .ca-vr { width: 1px; align-self: stretch; background: #E6E8EF; margin: 3px 0; }
 
 /* Section header — serif label on a hairline rule */
@@ -33,7 +33,7 @@
 .ca-cat-head { display: flex; align-items: baseline; gap: 13px; margin-bottom: 2px; }
 .ca-cat-name { font-family: 'DM Serif Display', Georgia, serif; font-size: 21px; }
 .ca-cat-rule { flex: 1; height: 1px; background: #E6E8EF; align-self: center; }
-.ca-cat-meta { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.ca-cat-meta { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 
 /* Account rows — hairline list */
 .ca-acct { display: grid; grid-template-columns: 30px 1fr 96px 160px 24px; align-items: center; gap: 20px; padding: 15px 8px 15px 14px; border-bottom: 1px solid #E6E8EF; }
@@ -41,8 +41,8 @@
 .ca-acct-ico { color: #9A958A; display: flex; }
 .ca-acct-who { min-width: 0; }
 .ca-acct-name { font-family: 'DM Serif Display', Georgia, serif; font-size: 18px; font-weight: 400; }
-.ca-acct-sub { font-size: 11.5px; color: #8B8478; margin-top: 2px; }
-.ca-acct-cur { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: #8B8478; text-align: right; }
+.ca-acct-sub { font-size: 11.5px; color: #6B7280; margin-top: 2px; }
+.ca-acct-cur { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: #6B7280; text-align: right; }
 .ca-acct-bal { font-size: 16px; font-weight: 600; text-align: right; }
 .ca-acct-act { display: flex; justify-content: flex-end; }
 
@@ -65,7 +65,7 @@
 .ca-link svg { flex: 0 0 auto; }
 
 /* Empty state */
-.ca-empty { text-align: center; padding: 52px 20px; color: #8B8478; }
+.ca-empty { text-align: center; padding: 52px 20px; color: #6B7280; }
 .ca-empty svg { opacity: 0.3; margin-bottom: 10px; }
 .ca-empty p { font-size: 14px; }
 .ca-empty .ca-empty-sub { font-size: 12.5px; color: #AEB4C2; margin-top: 4px; }
@@ -93,10 +93,10 @@
 .ca-txn.is-progress  { box-shadow: inset 3px 0 0 0 #C9A227; }
 .ca-txn.is-complete  { box-shadow: inset 3px 0 0 0 #2F7A64; }
 .ca-txn.is-void      { box-shadow: none; }
-.ca-txn-date { font-size: 12px; color: #8B8478; font-variant-numeric: tabular-nums; }
+.ca-txn-date { font-size: 12px; color: #6B7280; font-variant-numeric: tabular-nums; }
 .ca-txn-desc { min-width: 0; }
 .ca-txn-title { font-size: 14px; font-weight: 600; color: #1C1B3A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ca-txn-cat { font-size: 11.5px; color: #8B8478; margin-top: 2px; }
+.ca-txn-cat { font-size: 11.5px; color: #6B7280; margin-top: 2px; }
 /* Operational provenance, set as ordinary text — not badges. */
 .ca-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; margin-top: 3px; font-size: 11.5px; }
 .ca-links-l { color: #AEB4C2; }
@@ -113,9 +113,9 @@
 /* ── Modal (portaled via ModalShell) ─────────────────────────────────────── */
 .ca-modal { background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; box-shadow: 0 24px 60px -16px rgba(28,27,58,0.32); width: 100%; max-width: 440px; padding: 26px 26px 22px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; }
 .ca-modal-title { font-family: 'DM Serif Display', Georgia, serif; font-size: 24px; margin-bottom: 4px; }
-.ca-modal-sub { font-size: 12.5px; color: #8B8478; margin-bottom: 18px; }
+.ca-modal-sub { font-size: 12.5px; color: #6B7280; margin-bottom: 18px; }
 .ca-form-row { margin-bottom: 14px; }
-.ca-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-bottom: 6px; }
+.ca-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-bottom: 6px; }
 .ca-label .req { color: #C65A1A; text-transform: none; letter-spacing: 0; font-weight: 600; }
 .ca-label .opt { color: #AEB4C2; text-transform: none; letter-spacing: 0; font-weight: 500; }
 .ca-input, .ca-select, .ca-textarea { width: 100%; font: inherit; font-size: 14px; color: #1C1B3A; background: #F8FAFC; border: 1px solid #E1E3E6; border-radius: 10px; padding: 10px 12px; }
@@ -139,10 +139,10 @@
 .ca-rec-group { margin-top: 16px; border-top: 1px solid #EEF0F4; padding-top: 12px; }
 .ca-rec-gh { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: #1C1B3A; }
 .ca-rec-gc { background: #F0F1F5; color: #6B7280; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
-.ca-rec-note { font-size: 11.5px; color: #8B8478; margin: 4px 0 8px; }
+.ca-rec-note { font-size: 11.5px; color: #6B7280; margin: 4px 0 8px; }
 .ca-rec-line { display: grid; grid-template-columns: 78px 1fr auto auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #F4F5F7; }
 .ca-rec-line:first-of-type { border-top: 0; }
-.ca-rec-date { font-size: 12px; color: #8B8478; font-variant-numeric: tabular-nums; }
+.ca-rec-date { font-size: 12px; color: #6B7280; font-variant-numeric: tabular-nums; }
 .ca-rec-desc { font-size: 13px; color: #1C1B3A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ca-rec-amt { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .ca-rec-act { display: inline-flex; align-items: center; gap: 10px; }
@@ -163,7 +163,7 @@
 .ca-ov-kpi { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 15px 17px; display: flex; flex-direction: column; gap: 4px; }
 .ca-ov-kpi-btn { font: inherit; text-align: left; cursor: pointer; transition: border-color 0.12s ease, box-shadow 0.12s ease; }
 .ca-ov-kpi-btn:hover { border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); }
-.ca-ov-kl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.ca-ov-kl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 .ca-ov-kv { font-family: 'DM Serif Display', Georgia, serif; font-size: 24px; line-height: 1; color: #1C1B3A; }
 .ca-ov-kv.owner { color: #3B6EA5; } .ca-ov-kv.apa { color: #7A4FA3; }
 .ca-ov-km { font-size: 10.5px; color: #AEB4C2; }
@@ -173,7 +173,7 @@
 @keyframes ca-spin { to { transform: rotate(360deg); } }
 .ca-conn { margin-top: 26px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px; padding: 14px 16px; }
 .ca-conn-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
-.ca-conn-sub { font-size: 11.5px; color: #8B8478; }
+.ca-conn-sub { font-size: 11.5px; color: #6B7280; }
 .ca-conn-row { display: flex; align-items: center; gap: 11px; padding: 10px 0; border-bottom: 1px solid #F0F1F5; }
 .ca-conn-row:last-child { border-bottom: 0; }
 .ca-conn-ico { width: 30px; height: 30px; border-radius: 8px; background: #EAF0F7; color: #3B6EA5; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
@@ -182,7 +182,7 @@
 .ca-conn-stat i { width: 7px; height: 7px; border-radius: 999px; }
 .ca-conn-stat.linked { color: #3F7A52; } .ca-conn-stat.linked i { background: #6FBF8B; }
 .ca-conn-stat.error { color: #B14E16; } .ca-conn-stat.error i { background: #C65A1A; }
-.ca-conn-stat.pending { color: #8B8478; } .ca-conn-stat.pending i { background: #AEB4C2; }
+.ca-conn-stat.pending { color: #6B7280; } .ca-conn-stat.pending i { background: #AEB4C2; }
 .ca-conn-err { font-size: 11px; color: #B14E16; }
 .ca-conn-rule { flex: 1; }
 .ca-conn-btn { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 12px; font-weight: 600; color: #6B7280; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 8px; padding: 6px 11px; cursor: pointer; transition: border-color 0.12s ease, color 0.12s ease; }
@@ -192,8 +192,8 @@
 .ca-conn-btn.danger:hover { border-color: #E7C9B6; background: #EEF2F7; }
 
 .ca-ov-listhead { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin: 30px 0 4px; flex-wrap: wrap; }
-.ca-ov-listtitle { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
-.ca-ov-note { font-size: 12px; color: #8B8478; }
+.ca-ov-listtitle { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
+.ca-ov-note { font-size: 12px; color: #6B7280; }
 .ca-ov-link { font: inherit; color: #C65A1A; font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .ca-ov-link:hover { color: #B14E16; }
 
@@ -207,9 +207,9 @@
 .ca-ov-ga { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #4B4A66; flex: 0 0 auto; font-weight: 700; font-size: 12px; letter-spacing: 0.5px; }
 .ca-ov-ga.vessel { color: #4B4A66; }
 .ca-ov-gn { font-family: 'DM Serif Display', Georgia, serif; font-size: 20px; color: #1C1B3A; }
-.ca-ov-grole { font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #8B8478; }
+.ca-ov-grole { font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #6B7280; }
 .ca-ov-grule { flex: 1; height: 1px; background: #EEF0F4; }
-.ca-ov-gtot { font-size: 12px; color: #8B8478; }
+.ca-ov-gtot { font-size: 12px; color: #6B7280; }
 .ca-ov-gtot b { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 16px; color: #1C1B3A; margin-left: 5px; }
 .ca-ov-grec { font-size: 9px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; margin-left: 4px; background: none; }
 .ca-ov-grec.ok { color: #3F7A52; border: 1px solid #BFE0C9; }
@@ -225,12 +225,12 @@
 .ca-aico.cash, .ca-aico.petty_cash { background: #EAF1EC; color: #3F7A52; }
 .ca-awho { min-width: 0; display: flex; flex-direction: column; }
 .ca-aname { font-size: 14px; font-weight: 600; color: #1C1B3A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ca-asub { font-size: 10.5px; color: #8B8478; margin-top: 2px; }
+.ca-asub { font-size: 10.5px; color: #6B7280; margin-top: 2px; }
 .ca-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; white-space: nowrap; justify-self: start; }
 .ca-tag .ca-tag-dot { width: 6px; height: 6px; border-radius: 999px; }
 .ca-tag.owner { color: #3B6EA5; border: 1px solid #C4D6E8; } .ca-tag.owner .ca-tag-dot { background: #3B6EA5; }
 .ca-tag.apa { color: #7A4FA3; border: 1px solid #D8CBE6; } .ca-tag.apa .ca-tag-dot { background: #7A4FA3; }
-.ca-tag.petty { color: #4B4A66; border: 1px solid #E5E7EB; } .ca-tag.petty .ca-tag-dot { background: #8B8478; }
+.ca-tag.petty { color: #4B4A66; border: 1px solid #E5E7EB; } .ca-tag.petty .ca-tag-dot { background: #6B7280; }
 .ca-tag.gen { color: #4B4A66; border: 1px solid #E5E7EB; } .ca-tag.gen .ca-tag-dot { background: #AEB4C2; }
 .ca-acur { font-size: 11px; color: #AEB4C2; letter-spacing: 0.5px; text-align: right; }
 .ca-abal { font-family: 'DM Serif Display', Georgia, serif; font-size: 19px; color: #1C1B3A; text-align: right; }
@@ -243,7 +243,7 @@
 .ca-month { margin-top: 6px; }
 .ca-month + .ca-month { margin-top: 26px; }
 .ca-month-head { display: flex; align-items: baseline; gap: 13px; padding: 0 8px 6px 14px; border-bottom: 1px solid #E6E8EF; }
-.ca-month-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.ca-month-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 .ca-month-total { margin-left: auto; font-size: 12.5px; font-weight: 600; color: #6B7280; font-variant-numeric: tabular-nums; }
 
 /* ── Bank-feed category suggestion ───────────────────────────────────────── */
@@ -267,7 +267,7 @@
    a mistake. */
 .ca-toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:28px}
 .ca-toolbar-lab{display:flex; align-items:center; gap:11px; margin:0; font-size:9px; font-weight:700;
-  letter-spacing:1px; text-transform:uppercase; color:#8B8478; font-variant-numeric:tabular-nums}
+  letter-spacing:1px; text-transform:uppercase; color:#6B7280; font-variant-numeric:tabular-nums}
 /* Progress reads as a rule the list sits under, not as a figure of its own. */
 .ca-tl-meter{width:74px; height:4px; border-radius:999px; background:#EEF0F4; overflow:hidden; flex:0 0 auto}
 .ca-tl-meter i{display:block; height:100%; background:#C65A1A; border-radius:999px; transition:width .3s ease}
@@ -287,7 +287,7 @@
 .ca-filterpop{position:absolute; right:0; top:44px; z-index:30; width:270px; background:#fff; border:1px solid #E5E7EB;
   border-radius:12px; box-shadow:0 24px 60px -16px rgba(28,27,58,.32); padding:14px; display:flex; flex-direction:column; gap:11px}
 .ca-fp-row{display:flex; flex-direction:column; gap:5px}
-.ca-fp-row span{font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#8B8478}
+.ca-fp-row span{font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#6B7280}
 .ca-fp-clear{align-self:flex-start; border:0; background:none; color:#C65A1A; font:inherit; font-size:12.5px;
   font-weight:600; cursor:pointer; padding:2px 0}
 .ca-fp-clear:hover{text-decoration:underline; text-underline-offset:3px}
@@ -296,7 +296,7 @@
    A ledger that ladders to Net rather than four flat tiles — the same shape as
    the month-end arithmetic, so the page reads as one method rather than two. */
 .ca-fig-lab{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:0;
-  font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#8B8478}
+  font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#6B7280}
 .ca-fig-lab b{font-size:13px; letter-spacing:0; color:#C65A1A; font-variant-numeric:tabular-nums}
 .ca-fig-eq{display:flex; flex-direction:column; margin-top:9px}
 .ca-fig-eq .r{display:flex; justify-content:space-between; align-items:baseline; gap:24px;
@@ -398,16 +398,16 @@ button.ca-mark.is-need:hover{background:#FBF6E4}
 .ca-clip.has{color:#2F7A64}
 .ca-clip.has:hover{color:#2F7A64; background:#EDF3F0}
 /* Receipt declared as never coming — evidenced, but not by an attachment. */
-.ca-clip.is-waived{color:#8B8478}
+.ca-clip.is-waived{color:#6B7280}
 .ca-txn-note{color:#6B7280}
 
 /* ── What a line still needs, as plain text ───────────────────────────────── */
 .ca-state{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:5px}
 .ca-needs{font-size:11.5px; color:#A8871B; font-style:italic}
 .ca-pend,.ca-straddle,.ca-allocx{font-size:10.5px; font-weight:600}
-.ca-pend{color:#8B8478}
+.ca-pend{color:#6B7280}
 .ca-straddle{color:#A8871B; font-weight:700}
-.ca-allocx{color:#8B8478; text-transform:uppercase; letter-spacing:.6px; font-size:9px; font-weight:700}
+.ca-allocx{color:#6B7280; text-transform:uppercase; letter-spacing:.6px; font-size:9px; font-weight:700}
 .ca-allocx.is-charter{color:#C65A1A}
 
 /* inline split breakdown on the row */
@@ -452,7 +452,7 @@ button.ca-mark.is-need:hover{background:#FBF6E4}
 .ca-refund-btn{border:1px solid #CFE3DA; background:#EDF3F0; color:#1C1B3A; border-radius:8px;
   padding:4px 10px; font:inherit; font-size:11.5px; font-weight:600; cursor:pointer; font-variant-numeric:tabular-nums}
 .ca-refund-btn:hover{background:#2F7A64; color:#fff; border-color:#2F7A64}
-.ca-refund.is-done .ca-refund-of{font-size:11px; color:#8B8478}
+.ca-refund.is-done .ca-refund-of{font-size:11px; color:#6B7280}
 
 /* ── Mobile (≤640px): trim gutters + make the account row flow (no fixed grid) ── */
 @media (max-width: 640px) {
