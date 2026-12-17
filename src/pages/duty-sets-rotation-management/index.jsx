@@ -561,12 +561,22 @@ const DutySetsRotationManagement = () => {
           <span className="muted">{categoryCount} {categoryCount === 1 ? 'Category' : 'Categories'}</span>
         </p>
 
-        {/* Header Row */}
+        {/* Header Row — page-level actions top-right, matching the Jobs page */}
         <div className="dsr-header">
           <div>
             <h1 className="dsr-headline">
               DUTIES<span className="punc">,</span> <em>on schedule</em><span className="punc">.</span>
             </h1>
+          </div>
+          <div className="dsr-actions">
+            <button className="dsr-btn ghost" title="Export the schedule">
+              <Icon name="Download" size={15} />
+              <span className="hidden sm:inline">Export schedule</span>
+            </button>
+            <button className="dsr-btn primary" onClick={() => setShowCreateTemplate(true)}>
+              <Icon name="Plus" size={15} />
+              New duty
+            </button>
           </div>
         </div>
 
@@ -680,10 +690,6 @@ const DutySetsRotationManagement = () => {
                       </div>
                     )}
                   </div>
-                  <button className="dsr-cardadd" onClick={() => setShowCreateTemplate(true)} title="New duty">
-                    <Icon name="Plus" size={15} />
-                    <span className="lbl">New duty</span>
-                  </button>
                 </div>
               </div>
 
@@ -833,13 +839,6 @@ const DutySetsRotationManagement = () => {
             <div className="dsr-viewcard">
               <div className="dsr-viewcard-bar">
                 {renderTabs()}
-                <div className="dsr-viewcard-barright">
-                  {/* Export lives here — only on the Schedule view */}
-                  <button className="dsr-btn ghost" title="Export the schedule">
-                    <Icon name="Download" size={15} />
-                    <span className="hidden sm:inline">Export schedule</span>
-                  </button>
-                </div>
               </div>
               <div className="dsr-viewcard-body sched">
                 <RotationCalendar
