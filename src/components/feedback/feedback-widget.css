@@ -95,7 +95,7 @@ body.tour-active .fbw-root { display: none; }
 .fbw-x {
   border: none;
   background: transparent;
-  color: #8B8478;
+  color: #6B7280;
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -154,7 +154,7 @@ body.tour-active .fbw-root { display: none; }
 .fbw-clip-x {
   border: none;
   background: transparent;
-  color: #8B8478;
+  color: #6B7280;
   font-size: 12px;
   cursor: pointer;
   text-decoration: underline;

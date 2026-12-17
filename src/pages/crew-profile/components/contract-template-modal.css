@@ -15,7 +15,7 @@
   gap: 16px; padding: 20px 22px 16px; border-bottom: 1px solid #E5E7EB;
 }
 .ctm-title { font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #1C1B3A; margin: 0; }
-.ctm-sub { font-size: 12.5px; color: #8B8478; margin: 3px 0 0; }
+.ctm-sub { font-size: 12.5px; color: #6B7280; margin: 3px 0 0; }
 .ctm-close {
   border: 1px solid #E5E7EB; background: #fff; border-radius: 8px; padding: 6px;
   color: #6B7280; cursor: pointer; line-height: 0; flex: 0 0 auto;
@@ -47,15 +47,15 @@
 .ctm-tag.warn { background: #EEF2F7; color: #C65A1A; }
 .ctm-pill.format { background: #1C1B3A; color: #fff; letter-spacing: .5px; }
 .ctm-row-actions { flex: 0 0 auto; display: flex; gap: 2px; padding-right: 4px; }
-.ctm-icon { border: 0; background: none; color: #8B8478; padding: 4px; border-radius: 6px; cursor: pointer; line-height: 0; }
+.ctm-icon { border: 0; background: none; color: #6B7280; padding: 4px; border-radius: 6px; cursor: pointer; line-height: 0; }
 .ctm-icon:hover { background: #F3F4F5; color: #1C1B3A; }
 .ctm-icon.danger:hover { background: #EEF2F7; color: #C65A1A; }
 .ctm-row-edit { flex-basis: 100%; padding: 6px 8px 12px; border-top: 1px dashed #E5E7EB; }
 .ctm-row-edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 
 /* Section labels */
-.ctm-section-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-bottom: 8px; }
-.ctm-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin: 10px 0 8px; }
+.ctm-section-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-bottom: 8px; }
+.ctm-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin: 10px 0 8px; }
 
 /* Upload */
 .ctm-upload { border-top: 1px solid #E5E7EB; padding-top: 16px; margin-top: 4px; }
@@ -81,7 +81,7 @@
 }
 .ctm-roles-trigger:hover { border-color: #C65A1A; }
 .ctm-roles.is-open .ctm-roles-trigger { border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); }
-.ctm-roles-trigger svg { color: #8B8478; flex: 0 0 auto; }
+.ctm-roles-trigger svg { color: #6B7280; flex: 0 0 auto; }
 
 .ctm-roles-selected { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .ctm-chip {
@@ -173,7 +173,7 @@
   display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 0;
   background: none; border: 0; border-bottom: 1px solid #F0F1F5; cursor: pointer; color: #1C1B3A;
 }
-.ctm-section-toggle svg { color: #8B8478; }
+.ctm-section-toggle svg { color: #6B7280; }
 .ctm-templates { padding: 6px 0 10px; }
 .ctm-search {
   width: 100%; margin: 6px 0 12px; padding: 9px 12px; font-size: 13px; color: #1C1B3A;
@@ -197,7 +197,7 @@
 .ctm-add-btn input { display: none; }
 .ctm-add-btn svg { color: #C65A1A; }
 .ctm-add-btn .t { font-size: 13px; font-weight: 600; color: #1C1B3A; }
-.ctm-add-btn .d { font-size: 11.5px; color: #8B8478; line-height: 1.35; }
+.ctm-add-btn .d { font-size: 11.5px; color: #6B7280; line-height: 1.35; }
 .ctm-upload-form { margin-top: 14px; padding-top: 14px; border-top: 1px solid #F0F1F5; }
 
 /* Search box inside the role dropdown */

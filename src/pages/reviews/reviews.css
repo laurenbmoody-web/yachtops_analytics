@@ -492,17 +492,17 @@
 }
 .rv-card-rota {
   font-size: 13px;
-  color: #8B8478;
+  color: #6B7280;
   margin-top: 6px;
 }
 .rv-card-meta {
   text-align: right;
   font-size: 12px;
-  color: #8B8478;
+  color: #6B7280;
 }
 .rv-card-meta-sub {
   font-size: 11px;
-  color: #8B8478;
+  color: #6B7280;
   margin-top: 2px;
 }
 
@@ -847,7 +847,7 @@
 }
 .rv-empty-sub {
   font-size: 13px;
-  color: #8B8478;
+  color: #6B7280;
   max-width: 420px;
   margin: 0 auto;
   line-height: 1.5;
@@ -1453,7 +1453,7 @@
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #8B8478;
+  color: #6B7280;
   margin-bottom: 6px;
 }
 .rv-cr-flow-val {
@@ -1462,7 +1462,7 @@
   color: #1C1B3A;
   overflow-wrap: anywhere;
 }
-.rv-cr-flow-val.muted { color: #8B8478; font-weight: 500; }
+.rv-cr-flow-val.muted { color: #6B7280; font-weight: 500; }
 .rv-cr-flow-arrow { color: #BEC4CE; flex: none; }
 .rv-cr-actions { display: flex; gap: 12px; }
 .rv-cr-approve {

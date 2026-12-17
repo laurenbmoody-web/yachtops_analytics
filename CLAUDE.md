@@ -97,7 +97,7 @@ an old-styled surface, bring it up to this system.
 **Palette**
 - Navy ink (text/headings): `#1C1B3A`
 - Terracotta accent (primary actions, selected, emphasis): `#C65A1A` (hover `#B14E16`)
-- Muted text: `#8B8478` / `#6B7280`; faint: `#AEB4C2`
+- Muted text: `#6B7280` (cool — the one muted grey; the old warm `#8B8478` is retired, do not reintroduce it); faint: `#AEB4C2`
 - Soft borders / hairlines: `#E5E7EB`, `#EEF0F4`, `#F0F1F5` — on page surfaces
   and on portaled modals/panels alike. (`#ECEAE3` used to be allowed here; it is
   beige and is now banned, see below.)
@@ -136,7 +136,7 @@ line is saturation — beige sits around 0.42 and below, the nearest amber at
 - Headings: `'DM Serif Display', 'DM Serif Text', Georgia, serif`
 - Body/UI: `'Inter', system-ui, sans-serif`
 - Section labels: tracked caps — `9px`, `font-weight:700`, `letter-spacing:1px`,
-  `text-transform:uppercase`, color `#8B8478`. Mark optional/required inline
+  `text-transform:uppercase`, color `#6B7280`. Mark optional/required inline
   (`required` in terracotta, `optional` in faint).
 
 **Page headers — ALWAYS the canonical editorial pair, never a bespoke title.**

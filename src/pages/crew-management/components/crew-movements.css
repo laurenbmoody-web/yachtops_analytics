@@ -3,7 +3,7 @@
    Serif (DM Serif Display): section head 18 · card/popover name 16 · serif
      numerals (date, month) 18/14.
    Inter: name/entry 13·600 · body 13 · muted 12·#6B7280 · micro-label
-     9·700 upper #8B8478 · group header 10·700 upper · tabular number 12·700 ·
+     9·700 upper #6B7280 · group header 10·700 upper · tabular number 12·700 ·
      dirpill 10·700 upper · day numerals 9 · bar 10.5.                          */
 .mv { position: relative; margin-top: 18px; font-family: 'Inter', system-ui, sans-serif; color: #1C1B3A; }
 .mv-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; font-size: 13px; font-weight: 600; padding: 8px 14px; cursor: pointer; }
@@ -32,7 +32,7 @@
 .mv-flt.sel { background: #EEF2F7; box-shadow: inset 0 0 0 1.5px #E8B6A6; }
 .mv-flt .date { flex: 0 0 52px; }
 .mv-flt .date .d { font-family: 'DM Serif Display', serif; font-size: 18px; }
-.mv-flt .date .m { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-left: 4px; }
+.mv-flt .date .m { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-left: 4px; }
 .mv-flt .mv-dir { flex: 0 0 118px; display: flex; }
 .mv-flt .dirpill { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; border-radius: 999px; padding: 4px 10px; }
 .mv-flt .dirpill.dep { background: #EEF2F7; color: #C65A1A; }
@@ -45,7 +45,7 @@
 .mv-flt .legs { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .mv-flt .leg { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #1C1B3A; }
 .mv-flt .leg.sub { font-size: 12px; color: #6B7280; }
-.mv-flt .leg svg { color: #8B8478; flex: 0 0 auto; }
+.mv-flt .leg svg { color: #6B7280; flex: 0 0 auto; }
 .mv-flt .leg.sub svg { color: #AEB4C2; }
 .mv-flt .leg .rt { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mv-flt .leg .no { flex: 0 0 auto; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; color: #1C1B3A; background: #EEEFF1; border: 1px solid #E5E7EB; border-radius: 999px; padding: 2px 9px; min-width: 62px; text-align: center; }
@@ -80,7 +80,7 @@
 /* Presence — plain single-month grid, one column per day of the month
    (no scrolling; unchanged from before the Cabins rework below). */
 .mv-dnum { flex: 1 1 0; min-width: 14px; text-align: center; font-size: 9px; font-weight: 600; color: #AEB4C2; }
-.mv-dnum.d5 { color: #8B8478; font-weight: 700; }
+.mv-dnum.d5 { color: #6B7280; font-weight: 700; }
 .mv-cell { flex: 1 1 0; min-width: 14px; height: 24px; border-radius: 4px; background: #F0F1F5; }
 /* Today's column — inset ring so it reads over an empty cell or a status fill
    alike, without nudging the grid by a pixel. Declared before .sel so a
@@ -97,7 +97,7 @@
 .mv-daypick { position: fixed; width: 216px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; box-shadow: 0 24px 60px -16px rgba(28,27,58,0.32); padding: 8px; }
 .mv-daypick-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 8px 8px; border-bottom: 1px solid #F0F1F5; margin-bottom: 6px; }
 .mv-daypick-head .who { font-size: 12.5px; font-weight: 600; color: #1C1B3A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mv-daypick-head .dt { font-size: 11px; color: #8B8478; white-space: nowrap; }
+.mv-daypick-head .dt { font-size: 11px; color: #6B7280; white-space: nowrap; }
 .mv-daypick-opts { display: flex; flex-direction: column; gap: 2px; }
 .mv-daypick-opt { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 8px; border: none; background: transparent; border-radius: 8px; cursor: pointer; text-align: left; font-size: 13px; color: #1C1B3A; }
 .mv-daypick-opt:hover:not(:disabled) { background: #F8FAFC; }
@@ -124,7 +124,7 @@
 }
 .mv-namegroup {
   position: relative; height: 20px; margin: 10px 0 4px; display: flex; align-items: center;
-  font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #8B8478;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #6B7280;
   padding-left: 16px; padding-right: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 /* Pinned to the column's own corner rather than flowing inline after the
@@ -141,7 +141,7 @@
 .mv-monthband {
   position: absolute; top: 0; height: 16px; display: flex; align-items: center;
   padding-left: 6px; border-left: 1px solid #E6E8EF; font-size: 10px; font-weight: 700;
-  letter-spacing: 0.5px; text-transform: uppercase; color: #8B8478; white-space: nowrap; overflow: hidden;
+  letter-spacing: 0.5px; text-transform: uppercase; color: #6B7280; white-space: nowrap; overflow: hidden;
 }
 .mv-legend, .mv-legrow { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #E6E8EF; }
 .mv-leg { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #6B7280; }
@@ -216,7 +216,7 @@
    dashed warning box for what's usually a routine, temporary state. */
 .mv-unberthed { margin-top: 22px; }
 .mv-unb-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
-.mv-unb-eyebrow { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; white-space: nowrap; }
+.mv-unb-eyebrow { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; white-space: nowrap; }
 .mv-unb-rule { flex: 1; height: 1px; background: #E5E7EB; }
 .mv-unb-ok { font-size: 12px; color: #4E8C63; font-weight: 600; }
 .mv-unb-list { display: flex; flex-wrap: wrap; gap: 20px 24px; }
@@ -224,7 +224,7 @@
 .mv-unb-chip .av, .mv-occ .av { width: 26px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #1C1B3A; flex: 0 0 auto; }
 .mv-unb-who { display: flex; flex-direction: column; line-height: 1.35; }
 .mv-unb-nm { font-size: 12.5px; font-weight: 600; color: #1C1B3A; }
-.mv-unb-rl { font-size: 10.5px; color: #8B8478; display: flex; align-items: center; gap: 5px; }
+.mv-unb-rl { font-size: 10.5px; color: #6B7280; display: flex; align-items: center; gap: 5px; }
 .mv-unb-subhead { margin-top: 20px; }
 .mv-unb-hint { font-size: 11px; color: #AEB4C2; white-space: nowrap; }
 .mv-unb-dot { width: 7px; height: 7px; border-radius: 999px; flex: 0 0 auto; }
@@ -250,7 +250,7 @@
    so mark the occupant rather than hide them. Mirrors the "On leave" tray. */
 .mv-occ.is-away .av { opacity: 0.82; }
 .mv-occ.is-away .on { color: #6B7280; }
-.mv-occ-leave { display: inline-flex; align-items: center; gap: 5px; color: #8B8478; }
+.mv-occ-leave { display: inline-flex; align-items: center; gap: 5px; color: #6B7280; }
 .mv-occ-leave i { width: 7px; height: 7px; border-radius: 999px; flex: 0 0 auto; }
 
 .mv-setup { text-align: center; padding: 40px 0; }
@@ -260,7 +260,7 @@
 .mv-pop { position: absolute; z-index: 20; background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; box-shadow: 0 20px 50px -16px rgba(28,27,58,0.4); padding: 14px; width: 250px; }
 .mv-pop h4 { margin: 0 0 2px; font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 16px; }
 .mv-pop .sub { font-size: 11px; color: #6B7280; margin-bottom: 10px; }
-.mv-pop label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin: 10px 0 4px; }
+.mv-pop label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin: 10px 0 4px; }
 .mv-pop select, .mv-pop input[type=date] { width: 100%; font-size: 12px; border: 1px solid #E6E8EF; border-radius: 8px; padding: 7px 9px; background: #F8FAFC; font-family: inherit; color: #1C1B3A; }
 .mv-pop .act { display: flex; gap: 8px; margin-top: 14px; }
 .mv-pop .apply { flex: 1; background: #C65A1A; color: #fff; border: 0; border-radius: 9px; padding: 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -271,7 +271,7 @@
 .mv-pop-end { margin-top: 14px; padding-top: 12px; border-top: 1px solid #F0F1F5; }
 .mv-pop-end label { margin-top: 0; }
 .mv-pop-end label + input + .act + label { margin-top: 12px; }
-.mv-pop-note { margin: 6px 0 0; font-size: 11px; color: #8B8478; }
+.mv-pop-note { margin: 6px 0 0; font-size: 11px; color: #6B7280; }
 .mv-pop-end .act { margin-top: 10px; }
 
 /* handover dialog */
@@ -286,7 +286,7 @@
 .mv-dlg .move:hover { background: #EEF2F7; }
 .mv-dlg .yes:disabled { opacity: 0.5; cursor: default; }
 .mv-dlg-date { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding: 10px 12px; background: #F8FAFC; border: 1px solid #EEF0F4; border-radius: 10px; }
-.mv-dlg-date span { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.mv-dlg-date span { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 .mv-dlg-date input { border: 1px solid #E1E3E6; border-radius: 8px; padding: 7px 10px; font-size: 13px; color: #1C1B3A; background: #fff; font-family: inherit; }
 .mv-dlg-date input:focus { outline: none; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); }
 .mv-legdept { display: flex; flex-wrap: wrap; gap: 16px; }

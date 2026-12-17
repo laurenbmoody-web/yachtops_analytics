@@ -20,5 +20,5 @@
 .crg-Critical { background: #A32D2D; }
 .crg-High { background: #B9761A; }
 .crg-b-title { font-size: 13px; font-weight: 600; color: #1C1B3A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.crg-b-loc { flex: 1; min-width: 0; font-size: 12px; color: #8B8478; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crg-b-loc { flex: 1; min-width: 0; font-size: 12px; color: #6B7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crg-b-open { flex: none; font-size: 12px; font-weight: 600; color: #C65A1A; }

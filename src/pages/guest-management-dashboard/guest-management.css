@@ -77,7 +77,7 @@
 .gm-field { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
 .gm-field > span {
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478;
+  text-transform: uppercase; color: #6B7280;
 }
 
 .gm-toggle {
@@ -104,14 +104,14 @@
   display: inline-flex; align-items: center; gap: 4px;
   background: none; border: 0; padding: 0; cursor: pointer;
   font: inherit; font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478;
+  text-transform: uppercase; color: #6B7280;
   transition: color 0.14s;
 }
 .gm-th:hover { color: #C65A1A; }
 .gm-th[data-sorted='y'] { color: #C65A1A; }
 .gm-th svg { opacity: 0.4; }
 .gm-th[data-sorted='y'] svg { opacity: 1; }
-.gm-th.static, .gm-th.static:hover { cursor: default; color: #8B8478; }
+.gm-th.static, .gm-th.static:hover { cursor: default; color: #6B7280; }
 .gm-th.right { justify-content: flex-end; }
 
 .gm-row {
@@ -167,7 +167,7 @@
   display: grid; place-items: center;
   width: 30px; height: 30px; padding: 0; cursor: pointer;
   background: none; border: 1px solid transparent; border-radius: 8px;
-  color: #8B8478; transition: background 0.12s, color 0.12s, border-color 0.12s;
+  color: #6B7280; transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
 .gm-iconbtn:hover { background: #FFFFFF; border-color: #E5E7EB; color: #C65A1A; }
 .gm-iconbtn[data-open='y'] { background: #FFFFFF; border-color: #E5E7EB; color: #C65A1A; }
@@ -203,7 +203,7 @@
 /* ── states ─────────────────────────────────────────────────── */
 .gm-empty {
   padding: 56px 20px; text-align: center;
-  font-size: 13.5px; line-height: 1.6; color: #8B8478;
+  font-size: 13.5px; line-height: 1.6; color: #6B7280;
 }
 .gm-empty b { display: block; margin-bottom: 6px; font-size: 15px; color: #1C1B3A; font-weight: 600; }
 
@@ -218,7 +218,7 @@
 
 .gm-loading {
   display: flex; align-items: center; justify-content: center;
-  gap: 10px; padding: 70px 20px; font-size: 13px; color: #8B8478;
+  gap: 10px; padding: 70px 20px; font-size: 13px; color: #6B7280;
 }
 
 /* ── narrow ─────────────────────────────────────────────────── */
@@ -259,7 +259,7 @@
 .gm-list-count {
   margin: 0 0 10px;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478;
+  text-transform: uppercase; color: #6B7280;
 }
 
 .gm-pick {
@@ -288,7 +288,7 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .gm-pick-sub {
-  display: block; margin-top: 2px; font-size: 11.5px; color: #8B8478;
+  display: block; margin-top: 2px; font-size: 11.5px; color: #6B7280;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .gm-pick-flag { flex: 0 0 auto; color: #C65A1A; }
@@ -300,7 +300,7 @@
   gap: 8px; padding: 90px 24px; text-align: center;
 }
 .gm-pane-empty b { font-size: 15px; font-weight: 600; color: #1C1B3A; }
-.gm-pane-empty span { font-size: 13px; color: #8B8478; }
+.gm-pane-empty span { font-size: 13px; color: #6B7280; }
 
 @media (max-width: 1000px) {
   .gm-list {

@@ -1,8 +1,8 @@
 .slm-panel { width: min(440px, 94vw); padding: 20px; }
 .slm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.slm-eyebrow { font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-bottom: 4px; }
+.slm-eyebrow { font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-bottom: 4px; }
 .slm-title { font-family: 'DM Serif Display', Georgia, serif; font-size: 24px; line-height: 1.1; color: #1C1B3A; margin: 0; }
-.slm-x { border: none; background: none; color: #8B8478; cursor: pointer; padding: 4px; border-radius: 8px; display: inline-flex; }
+.slm-x { border: none; background: none; color: #6B7280; cursor: pointer; padding: 4px; border-radius: 8px; display: inline-flex; }
 .slm-x:hover { background: #F0F1F5; color: #1C1B3A; }
 
 .slm-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 12px;
@@ -12,14 +12,14 @@
 .slm-sep { color: #AEB4C2; }
 
 .slm-list { display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow-y: auto; margin-bottom: 14px; }
-.slm-empty { font: 500 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; padding: 14px 2px; }
+.slm-empty { font: 500 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; padding: 14px 2px; }
 .slm-row { display: flex; align-items: center; gap: 6px; }
 .slm-name { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0;
   padding: 10px 12px; border: 1px solid #EEF0F4; border-radius: 10px; background: #FFFFFF; cursor: pointer;
   font: 600 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; text-align: left; transition: border-color .14s; }
 .slm-name:hover { border-color: #C65A1A; }
 .slm-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.slm-count { flex: none; margin-left: auto; font-size: 11px; color: #8B8478; background: #F0F1F5; border-radius: 999px; padding: 1px 7px; }
+.slm-count { flex: none; margin-left: auto; font-size: 11px; color: #6B7280; background: #F0F1F5; border-radius: 999px; padding: 1px 7px; }
 .slm-chev { flex: none; color: #AEB4C2; }
 .slm-name .slm-count + .slm-chev { margin-left: 6px; }
 .slm-icon { flex: none; border: 1px solid #E5E7EB; background: #FFFFFF; color: #6B7280; cursor: pointer;

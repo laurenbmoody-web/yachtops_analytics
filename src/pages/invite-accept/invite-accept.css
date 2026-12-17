@@ -43,7 +43,7 @@
 .ia-stats { display: flex; gap: 28px; margin-top: 20px; padding-bottom: 4px; }
 .ia-stat { display: flex; flex-direction: column; gap: 3px; }
 .ia-stat .v { font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif; font-weight: 500; font-size: 22px; color: #1C1B3A; }
-.ia-stat .k { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.ia-stat .k { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 
 /* wider panel for the 6-field About You step */
 .ia-panel-wide { max-width: 560px; }
@@ -51,7 +51,7 @@
 /* summary rows (invite/join screens) */
 .ia-summary { display: flex; flex-direction: column; margin-top: 18px; }
 .ia-ro { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid #F0F1F5; }
-.ia-ro .k { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; align-self: center; flex: none; }
+.ia-ro .k { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; align-self: center; flex: none; }
 .ia-ro .v { font-size: 14px; font-weight: 500; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* hairline fields (details/password/login screens) */
@@ -61,7 +61,7 @@
 .ia-field { display: flex; flex-direction: column; gap: 5px; padding: 6px 0 12px; margin-top: 12px; border-bottom: 1px solid #E5E7EB; transition: border-color .15s; }
 .ia-field:focus-within { border-bottom-color: #C65A1A; }
 .ia-field.ro { pointer-events: none; }
-.ia-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.ia-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 .ia-label .req { color: #C65A1A; margin-left: 1px; }
 .ia-input { border: none; background: none; padding: 0; font: inherit; font-size: 15px; font-weight: 500; color: #1C1B3A; width: 100%; }
 .ia-input:focus { outline: none; }
@@ -72,8 +72,8 @@ select.ia-input:invalid, select.ia-input option[value=""] { color: #AEB4C2; }
 .ia-pw { display: flex; align-items: center; gap: 8px; }
 .ia-pw .ia-input { flex: 1; }
 .ia-eye { border: none; background: none; color: #AEB4C2; cursor: pointer; padding: 0; display: flex; }
-.ia-eye:hover { color: #8B8478; }
-.ia-hint { font-size: 11px; color: #8B8478; margin: 6px 0 0; }
+.ia-eye:hover { color: #6B7280; }
+.ia-hint { font-size: 11px; color: #6B7280; margin: 6px 0 0; }
 
 /* password strength meter + requirements (password step) */
 .pwmeter { margin: 4px 0 6px; }
@@ -84,7 +84,7 @@ select.ia-input:invalid, select.ia-input option[value=""] { color: #AEB4C2; }
 .pwmeter-fill.s3 { width: 75%; background: #C65A1A; }
 .pwmeter-fill.s4 { width: 100%; background: #2F8F5B; }
 .pwreqs { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
-.pwreqs li { position: relative; padding-left: 20px; font-size: 12px; color: #8B8478; }
+.pwreqs li { position: relative; padding-left: 20px; font-size: 12px; color: #6B7280; }
 .pwreqs li::before { content: ''; position: absolute; left: 0; top: 3px; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #DADDE0; }
 .pwreqs li.ok { color: #1C1B3A; }
 .pwreqs li.ok::before { background: #2F8F5B; border-color: #2F8F5B; }

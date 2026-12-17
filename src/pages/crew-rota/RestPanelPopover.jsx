@@ -370,7 +370,7 @@ export default function RestPanelPopover({ crew, onClose, onViewSchedule, onOpen
                         {ef.from && (
                           <>
                             <span style={{ color: ef.fromColor }}>{ef.from}</span>
-                            <span style={{ color: '#8B8478' }}> → </span>
+                            <span style={{ color: '#6B7280' }}> → </span>
                           </>
                         )}
                         <span style={{ color: ef.toColor }}>{ef.to}</span>

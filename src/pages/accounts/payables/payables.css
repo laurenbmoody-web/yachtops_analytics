@@ -17,7 +17,7 @@
   font-size: 14px; font-weight: 600; color: #1C1B3A;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.pay-sub { font-size: 12px; color: #8B8478; margin-top: 2px; }
+.pay-sub { font-size: 12px; color: #6B7280; margin-top: 2px; }
 .pay-num { font-variant-numeric: tabular-nums; color: #6B7280; }
 .pay-dim { color: #AEB4C2; }
 

@@ -39,7 +39,7 @@
   box-shadow: 0 2px 6px rgba(0,0,0,.3); }
 .rs-corner:active { cursor: grabbing; transform: scale(1.15); }
 
-.rs-tip { font-size: 12px; color: #8B8478; margin: 12px 20px 0; line-height: 1.45; }
+.rs-tip { font-size: 12px; color: #6B7280; margin: 12px 20px 0; line-height: 1.45; }
 
 .rs-act { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px 18px; }
 .rs-btn { display: inline-flex; align-items: center; gap: 7px; border-radius: 10px; padding: 9px 16px;

@@ -53,7 +53,7 @@ function CodeSelect({ value, onChange }) {
         onClick={() => setOpen(o => !o)}
         style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4, width: '100%', cursor: 'pointer' }}>
         <span>{value}</span>
-        <Icon name="ChevronDown" size={14} color="#8B8478" />
+        <Icon name="ChevronDown" size={14} color="#6B7280" />
       </button>
       {open && (
         <div role="listbox" style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 60,
@@ -66,7 +66,7 @@ function CodeSelect({ value, onChange }) {
                 textAlign: 'left', padding: '8px 12px', border: 'none', cursor: 'pointer', fontSize: 13,
                 background: code === value ? '#EEF2F7' : '#fff', color: '#1C1B3A' }}>
               <span>{country}</span>
-              <span style={{ color: '#8B8478' }}>{code}</span>
+              <span style={{ color: '#6B7280' }}>{code}</span>
             </button>
           ))}
         </div>

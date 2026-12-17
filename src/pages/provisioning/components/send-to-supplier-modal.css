@@ -47,7 +47,7 @@
 }
 .stsm-sub {
   font-size: 12.5px;
-  color: #8B8478;
+  color: #6B7280;
   margin-top: 8px;
   letter-spacing: 0.01em;
   font-weight: 500;
@@ -99,7 +99,7 @@
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #8B8478;
+  color: #6B7280;
   margin-bottom: 8px;
 }
 .stsm-label .req { color: #C65A1A; font-weight: 700; margin-left: 3px; }
@@ -152,7 +152,7 @@
 
 .stsm-helper {
   font-size: 12px;
-  color: #8B8478;
+  color: #6B7280;
   margin-top: 6px;
   padding-left: 2px;
   letter-spacing: 0.005em;
@@ -202,7 +202,7 @@
   justify-content: center;
   width: 18px;
   height: 22px;
-  color: #8B8478;
+  color: #6B7280;
   flex-shrink: 0;
   transition: transform 0.15s ease, color 0.12s ease;
 }
@@ -230,7 +230,7 @@
   text-overflow: ellipsis;
 }
 .stsm-row-meta {
-  color: #8B8478;
+  color: #6B7280;
   font-family: 'Inter', system-ui, sans-serif;
   font-weight: 500;
   font-size: 12.5px;
@@ -239,7 +239,7 @@
 }
 .stsm-row-contact {
   font-size: 12px;
-  color: #8B8478;
+  color: #6B7280;
   letter-spacing: 0.01em;
   white-space: nowrap;
   overflow: hidden;
@@ -280,7 +280,7 @@
 .stsm-btnpair { display: flex; align-items: center; gap: 6px; }
 .stsm-hint {
   font-size: 10.5px;
-  color: #8B8478;
+  color: #6B7280;
   text-align: right;
 }
 
@@ -374,7 +374,7 @@
   color: #1C1B3A;
   padding: 2px 0;
 }
-.stsm-itemrow.is-sent { color: #8B8478; text-decoration: line-through; }
+.stsm-itemrow.is-sent { color: #6B7280; text-decoration: line-through; }
 .stsm-itemname {
   flex: 1;
   min-width: 0;
@@ -385,7 +385,7 @@
 }
 .stsm-itemqty {
   font-size: 12px;
-  color: #8B8478;
+  color: #6B7280;
   font-feature-settings: 'tnum';
   flex-shrink: 0;
 }
@@ -489,7 +489,7 @@
   text-align: center;
   padding: 32px 18px;
   font-size: 13.5px;
-  color: #8B8478;
+  color: #6B7280;
 }
 .stsm-done {
   text-align: center;

@@ -818,7 +818,7 @@
 .pv-edit-modal-hint {
   margin: 6px 0 0;
   font-size: 11px;
-  color: var(--d-muted, #8B8478);
+  color: var(--d-muted, #6B7280);
   line-height: 1.45;
 }
 .pv-edit-modal-textarea {

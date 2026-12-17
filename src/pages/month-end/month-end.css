@@ -29,15 +29,15 @@
 .mp-monthnav-row { display: flex; justify-content: flex-start; margin-top: -8px; }
 .mp-monthnav { flex: 0 0 auto; }
 .mp-monthnav { display: inline-flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #E6E8EF; border-radius: 999px; padding: 7px 8px; font-size: 13.5px; font-weight: 600; color: #1C1B3A; }
-.mp-monthnav button { border: 0; background: #F3F4F5; width: 26px; height: 26px; border-radius: 999px; cursor: pointer; color: #8B8478; font-size: 15px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+.mp-monthnav button { border: 0; background: #F3F4F5; width: 26px; height: 26px; border-radius: 999px; cursor: pointer; color: #6B7280; font-size: 15px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 .mp-monthnav button:hover { color: #C65A1A; }
 .mp-monthnav span { padding: 0 2px; }
 
 /* Summary — figures separated by hairlines, no box */
 .mp-sum { display: flex; align-items: flex-end; gap: 28px; padding: 22px 0; border-bottom: 1px solid #E6E8EF; margin-top: 22px; }
 .mp-s b { font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; line-height: 1; display: block; }
-.mp-s b i { font-style: normal; font-size: 15px; color: #8B8478; }
-.mp-s span { font-size: 9px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #8B8478; margin-top: 7px; display: block; }
+.mp-s b i { font-style: normal; font-size: 15px; color: #6B7280; }
+.mp-s span { font-size: 9px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #6B7280; margin-top: 7px; display: block; }
 .mp-vr { width: 1px; align-self: stretch; background: #E6E8EF; margin: 3px 0; }
 .mp-sum-cta { margin-left: auto; }
 
@@ -61,7 +61,7 @@
 .mp-cat-head { display: flex; align-items: baseline; gap: 13px; margin-bottom: 2px; }
 .mp-cat-name { font-family: 'DM Serif Display', Georgia, serif; font-size: 21px; }
 .mp-cat-rule { flex: 1; height: 1px; background: #E6E8EF; align-self: center; }
-.mp-cat-meta { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.mp-cat-meta { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 
 /* Pack rows — pure hairline list, no card boxes. Every row keeps its bottom
    hairline so stacked outstanding rows read as separate items, not one block. */
@@ -73,13 +73,13 @@
 .mp-row.is-action .mp-row-ico { color: #C65A1A; }
 .mp-row-who { min-width: 0; }
 .mp-row-title { font-family: 'DM Serif Display', Georgia, serif; font-size: 18px; font-weight: 400; letter-spacing: 0.2px; }
-.mp-row-note { font-size: 11.5px; color: #8B8478; margin-top: 2px; }
+.mp-row-note { font-size: 11.5px; color: #6B7280; margin-top: 2px; }
 .mp-planned { display: inline-block; margin-left: 9px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: #9A958A; border: 1px solid #E5E7EB; border-radius: 999px; padding: 1px 7px; vertical-align: middle; font-family: 'Inter', system-ui, sans-serif; }
 
 .mp-row-prog { display: flex; align-items: center; gap: 11px; }
 .mp-bar { flex: 1; height: 5px; border-radius: 3px; background: #E6E8EF; overflow: hidden; }
 .mp-bar span { display: block; height: 100%; border-radius: 3px; }
-.mp-frac { font-size: 11.5px; font-weight: 600; color: #8B8478; white-space: nowrap; }
+.mp-frac { font-size: 11.5px; font-weight: 600; color: #6B7280; white-space: nowrap; }
 
 .mp-status { font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; }
 .mp-status.mp-soon { color: #AEB4C2; font-style: italic; font-weight: 500; }
@@ -89,7 +89,7 @@
 /* HOR detail — the expanded crew roster aligns with the pack line (no indent);
    its one bottom hairline is the separator before the next pack. */
 .mp-detail { padding: 2px 0 14px 0; border-bottom: 1px solid #EEF0F4; }
-.mp-empty { padding: 22px; text-align: center; color: #8B8478; font-size: 14px; }
+.mp-empty { padding: 22px; text-align: center; color: #6B7280; font-size: 14px; }
 
 /* ── Crew roster (HOR detail) — collapsible status blocks, dept groups ─────── */
 /* Each status block (Awaiting approval / Not started / Confirmed) collapses; the
@@ -116,8 +116,8 @@
 .me-dot { width: 9px; height: 9px; border-radius: 999px; flex: 0 0 auto; margin-left: 11px; }
 .me-who { min-width: 0; flex: 1; margin-left: 32px; }
 .me-name { font-size: 14.5px; font-weight: 600; color: #1C1B3A; }
-.me-sub { font-size: 11.5px; color: #8B8478; margin-top: 2px; }
-.me-meta { font-size: 11px; color: #8B8478; font-style: italic; }
+.me-sub { font-size: 11.5px; color: #6B7280; margin-top: 2px; }
+.me-meta { font-size: 11px; color: #6B7280; font-style: italic; }
 
 /* "Logged this month" coverage column. The bar only appears once a crew member
    has logged something — otherwise the more direct "X days unlogged" reads in
@@ -125,8 +125,8 @@
 .me-log { display: flex; align-items: center; justify-content: flex-end; gap: 11px; width: 188px; flex: 0 0 auto; }
 .me-logbar { flex: 1; height: 5px; border-radius: 3px; background: #E8EAED; overflow: hidden; }
 .me-logbar span { display: block; height: 100%; border-radius: 3px; }
-.me-logfrac { font-size: 11.5px; font-weight: 600; color: #8B8478; white-space: nowrap; min-width: 42px; }
-.me-log-note { font-size: 11.5px; color: #8B8478; font-style: italic; white-space: nowrap; }
+.me-logfrac { font-size: 11.5px; font-weight: 600; color: #6B7280; white-space: nowrap; min-width: 42px; }
+.me-log-note { font-size: 11.5px; color: #6B7280; font-style: italic; white-space: nowrap; }
 
 .me-action { display: flex; justify-content: flex-end; align-items: center; min-width: 150px; margin-left: 14px; }
 .me-signed { color: #5C9B6A; display: inline-flex; }
@@ -134,7 +134,7 @@
 
 /* End-of-month export bar — sits under the roster blocks. */
 .me-export { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 16px 2px 4px; margin-top: 6px; border-top: 1px solid #F0F1F5; }
-.me-export-note { font-size: 12px; color: #8B8478; }
+.me-export-note { font-size: 12px; color: #6B7280; }
 .me-link-inline { background: none; border: none; padding: 0; font: inherit; color: #C65A1A; cursor: pointer; text-decoration: underline; }
 .me-link-inline:hover { color: #B14E16; }
 .me-sent-tick { display: inline-flex; align-items: center; justify-content: center; color: #3F7A52; vertical-align: -2px; margin-right: 2px; }
@@ -153,17 +153,17 @@
 
 /* ── Signed-records vault ──────────────────────────────────────────────────── */
 .me-vault { margin-top: 14px; padding-top: 12px; border-top: 1px solid #F0F1F5; }
-.me-vault-head { display: flex; align-items: center; gap: 8px; color: #8B8478; padding: 0 2px 8px; }
+.me-vault-head { display: flex; align-items: center; gap: 8px; color: #6B7280; padding: 0 2px 8px; }
 .me-vault-title { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .me-vault-count { margin-left: auto; font-size: 11px; font-weight: 600; color: #AEB4C2; letter-spacing: 0.3px; }
-.me-vault-empty { font-size: 12px; color: #8B8478; padding: 4px 2px 6px; }
+.me-vault-empty { font-size: 12px; color: #6B7280; padding: 4px 2px 6px; }
 .me-vault-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid #F0F1F5; padding: 9px 6px; cursor: pointer; transition: background 0.12s ease; }
 .me-vault-row:last-child { border-bottom: none; }
 .me-vault-row:hover { background: #F8FAFC; }
 .me-vault-ico { display: inline-flex; color: #C65A1A; }
 .me-vault-who { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .me-vault-name { font-size: 13.5px; font-weight: 600; color: #1C1B3A; }
-.me-vault-sub { font-size: 11.5px; color: #8B8478; }
+.me-vault-sub { font-size: 11.5px; color: #6B7280; }
 .me-vault-open { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: #C65A1A; white-space: nowrap; }
 .me-vault-row:hover .me-vault-open { color: #B14E16; }
 

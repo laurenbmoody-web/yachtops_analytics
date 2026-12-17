@@ -6,7 +6,7 @@
    outside the page tree, so nothing here relies on a page-level
    ancestor and no theme tokens are used (hardcoded, so the warm
    `day` theme cannot tint a panel).
-   Palette: navy #1C1B3A · terracotta #C65A1A · muted #8B8478
+   Palette: navy #1C1B3A · terracotta #C65A1A · muted #6B7280
    Panels: radius 16px, 1px #E5E7EB hairline, soft deep shadow.
    ============================================================ */
 
@@ -40,7 +40,7 @@
 .jm-eyebrow {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478; margin: 0 0 6px;
+  text-transform: uppercase; color: #6B7280; margin: 0 0 6px;
 }
 .jm-title {
   font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif;
@@ -48,11 +48,11 @@
   color: #1C1B3A; margin: 0;
 }
 .jm-title em { font-style: italic; color: #C65A1A; }
-.jm-sub { font-size: 12.5px; color: #8B8478; margin: 7px 0 0; line-height: 1.5; }
+.jm-sub { font-size: 12.5px; color: #6B7280; margin: 7px 0 0; line-height: 1.5; }
 .jm-x {
   flex-shrink: 0; width: 32px; height: 32px; border-radius: 9px;
   display: flex; align-items: center; justify-content: center;
-  background: none; border: none; cursor: pointer; color: #8B8478;
+  background: none; border: none; cursor: pointer; color: #6B7280;
   transition: background 0.12s, color 0.12s;
 }
 .jm-x:hover { background: #F5F6F8; color: #1C1B3A; }
@@ -91,7 +91,7 @@
   display: block;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478; margin: 0 0 7px;
+  text-transform: uppercase; color: #6B7280; margin: 0 0 7px;
 }
 .jm-label .req { color: #C65A1A; margin-left: 5px; letter-spacing: 0.5px; }
 .jm-label .opt { color: #AEB4C2; margin-left: 5px; letter-spacing: 0.5px; }
@@ -137,7 +137,7 @@
 .jm-titlefield::placeholder { color: #C9CED6; }
 .jm-titlefield:focus { outline: none; border-bottom-color: #C65A1A; }
 .jm-err { font-size: 11.5px; color: #C0453C; margin: 6px 0 0; display: flex; align-items: center; gap: 5px; }
-.jm-hint { font-size: 11.5px; color: #8B8478; margin: 6px 0 0; line-height: 1.5; }
+.jm-hint { font-size: 11.5px; color: #6B7280; margin: 6px 0 0; line-height: 1.5; }
 
 /* read-only / locked value shown where a field would be */
 .jm-readonly {
@@ -146,8 +146,8 @@
   background: #F7F8FA; border: 1px solid #EEF0F4;
   font: 500 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
 }
-.jm-readonly .note { font-size: 11.5px; color: #8B8478; font-weight: 500; }
-.jm-readonly.muted { color: #8B8478; font-style: italic; }
+.jm-readonly .note { font-size: 11.5px; color: #6B7280; font-weight: 500; }
+.jm-readonly.muted { color: #6B7280; font-style: italic; }
 
 /* field layout */
 .jm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -232,7 +232,7 @@
   display: inline-flex; align-items: center; gap: 6px;
   padding: 8px 16px; border-radius: 999px; border: none; background: none;
   font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif;
-  color: #8B8478; cursor: pointer; transition: background 0.14s, color 0.14s;
+  color: #6B7280; cursor: pointer; transition: background 0.14s, color 0.14s;
 }
 .jm-tab:hover { color: #1C1B3A; }
 .jm-tab.on { background: #FFFFFF; color: #C65A1A; box-shadow: 0 1px 3px rgba(28,27,58,0.10); }
@@ -247,7 +247,7 @@
 .jm-row-main { flex: 1; min-width: 0; }
 .jm-row-title { font: 600 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; margin: 0; }
 .jm-row-sub {
-  font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   margin: 5px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   font-variant-numeric: tabular-nums;
 }
@@ -269,7 +269,7 @@
 .jm-optgroup {
   margin: 8px 12px 3px; padding-top: 7px;
   font: 700 9px 'Inter', system-ui, sans-serif; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478;
+  text-transform: uppercase; color: #6B7280;
   border-top: 1px solid #F0F1F5;
 }
 .jm-optgroup:first-child { border-top: 0; padding-top: 0; }
@@ -325,7 +325,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif;
   font-weight: 400; font-size: 19px; color: #1C1B3A; margin: 0 0 5px;
 }
-.jm-empty-s { font: 400 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; margin: 0; }
+.jm-empty-s { font: 400 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; margin: 0; }
 .jm-loading { text-align: center; padding: 40px 20px; }
 .jm-spin {
   width: 26px; height: 26px; border-radius: 999px; margin: 0 auto 12px;
@@ -334,7 +334,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 }
 .jm-spin.sm { width: 15px; height: 15px; border-width: 2px; margin: 0; }
 @keyframes jmspin { to { transform: rotate(360deg); } }
-.jm-loading p { font: 500 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; margin: 0; }
+.jm-loading p { font: 500 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; margin: 0; }
 
 /* ── checkbox / toggle ──────────────────────────────────────── */
 .jm-check {
@@ -383,7 +383,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 }
 .jm-cal-count {
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: 11px; font-weight: 600; color: #8B8478;
+  font-size: 11px; font-weight: 600; color: #6B7280;
   letter-spacing: 0.2px;
 }
 .jm-cal-nav {
@@ -398,7 +398,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .jm-cal-dow {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  color: #8B8478; text-align: center; padding-bottom: 6px;
+  color: #6B7280; text-align: center; padding-bottom: 6px;
 }
 .jm-cal-day {
   aspect-ratio: 1; border-radius: 10px; border: 1px solid transparent;
@@ -451,7 +451,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 }
 .jm-combo-control:disabled { opacity: 0.6; cursor: not-allowed; }
 .jm-combo-control .ph { color: #AEB4C2; flex: 1; }
-.jm-combo-control > svg { color: #8B8478; flex-shrink: 0; margin-left: auto; }
+.jm-combo-control > svg { color: #6B7280; flex-shrink: 0; margin-left: auto; }
 .jm-combo-chips { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; min-width: 0; }
 .jm-combo-search {
   display: flex; align-items: center; gap: 8px;
@@ -466,9 +466,9 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .jm-combo-search input::placeholder { color: #AEB4C2; }
 .jm-combo-empty {
   font: 400 12.5px 'Plus Jakarta Sans', system-ui, sans-serif;
-  color: #8B8478; text-align: center; padding: 14px 10px; margin: 0;
+  color: #6B7280; text-align: center; padding: 14px 10px; margin: 0;
 }
-.jm-combo-desc { display: block; font-size: 11px; color: #8B8478; font-weight: 500; margin-top: 2px; }
+.jm-combo-desc { display: block; font-size: 11px; color: #6B7280; font-weight: 500; margin-top: 2px; }
 .jm-option.on .jm-combo-desc { color: #C98A63; }
 
 /* ── file drop + attachment list ────────────────────────────── */
@@ -485,7 +485,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 }
 .jm-drop-ico svg { color: #C65A1A; }
 .jm-drop-t { font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; }
-.jm-drop-s { font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; margin-top: 3px; }
+.jm-drop-s { font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; margin-top: 3px; }
 .jm-filelist { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 .jm-file {
   display: flex; align-items: center; gap: 9px;
@@ -493,7 +493,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   background: #F6F8FB; border: 1px solid #EEF0F4;
   font: 500 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
 }
-.jm-file > svg { color: #8B8478; flex-shrink: 0; }
+.jm-file > svg { color: #6B7280; flex-shrink: 0; }
 .jm-file .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jm-file .size { font-size: 11px; color: #AEB4C2; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .jm-file-x {
@@ -527,7 +527,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; line-height: 1.4;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.rq-item-sub { font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+.rq-item-sub { font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; }
 .rq-item-meta {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   font: 500 10.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #AEB4C2;
@@ -554,7 +554,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   font-style: normal;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478;
+  text-transform: uppercase; color: #6B7280;
 }
 .rq-handoff-note {
   display: block; margin-top: 10px; padding-top: 9px;
@@ -619,7 +619,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   font-weight: 400; font-size: 18px; color: #1C1B3A; margin: 0;
 }
 .ar-side-head p {
-  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   margin: 4px 0 0; font-variant-numeric: tabular-nums;
 }
 .ar-side-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 7px; }
@@ -638,11 +638,11 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; line-height: 1.4;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.ar-job .s { font: 400 11px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+.ar-job .s { font: 400 11px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; }
 .ar-job .b { font: 600 11px 'Plus Jakarta Sans', system-ui, sans-serif; color: #C65A1A; }
 .ar-job .w {
   display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;
-  font: 500 11px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 500 11px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   font-variant-numeric: tabular-nums;
 }
 .ar-job .w svg { color: #4F8A5B; }
@@ -653,7 +653,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .ar-backbtn {
   display: inline-flex; align-items: center; gap: 5px;
   background: none; border: none; padding: 0; cursor: pointer;
-  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   transition: color 0.14s;
 }
 .ar-backbtn:hover { color: #C65A1A; }
@@ -725,7 +725,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .ar-detail-desc.muted { color: #AEB4C2; font-style: italic; }
 .ar-doneby {
   margin: 6px 0 0; font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif;
-  color: #8B8478;
+  color: #6B7280;
 }
 /* read-only steps checklist in the history detail */
 .ar-steps { display: flex; flex-direction: column; gap: 5px; }
@@ -737,7 +737,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 }
 .ar-step.done .ar-stepcheck { background: #4F8A5B; border-color: #4F8A5B; }
 .ar-steptext { font: 400 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; }
-.ar-step.done .ar-steptext { color: #8B8478; text-decoration: line-through; }
+.ar-step.done .ar-steptext { color: #6B7280; text-decoration: line-through; }
 .ar-labels { display: flex; flex-wrap: wrap; gap: 6px; }
 .ar-label {
   display: inline-flex; align-items: center;
@@ -815,7 +815,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   display: flex; align-items: center; gap: 7px; margin: 0 0 14px;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478;
+  text-transform: uppercase; color: #6B7280;
 }
 .jm-secthead svg { color: #C65A1A; }
 .jm-secthead-row {
@@ -829,7 +829,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   gap: 12px; background: none; border: none; padding: 0; cursor: pointer; text-align: left;
 }
 .jm-disclosure .jm-secthead { margin: 0; }
-.jm-disclosure > svg { color: #8B8478; }
+.jm-disclosure > svg { color: #6B7280; }
 .jm-disclosure:hover .jm-secthead { color: #C65A1A; }
 .jm-disclosure-body {
   margin-top: 16px; padding-left: 16px; border-left: 1px solid #F0F1F5;
@@ -877,7 +877,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .jm-toggle-t { margin: 0; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; }
 .jm-toggle-s {
   margin: 4px 0 0; font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif;
-  color: #8B8478; line-height: 1.5;
+  color: #6B7280; line-height: 1.5;
 }
 .jm-switch {
   position: relative; flex-shrink: 0; width: 42px; height: 24px; padding: 0;
@@ -935,10 +935,10 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   transition: background 0.12s;
 }
 .cd-meta-head:hover { background: #F5F6F8; }
-.cd-meta-head > svg { color: #8B8478; flex-shrink: 0; margin-left: auto; }
+.cd-meta-head > svg { color: #6B7280; flex-shrink: 0; margin-left: auto; }
 .cd-meta-summary {
   flex: 1; min-width: 0; text-align: right;
-  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .cd-meta-body {
@@ -951,7 +951,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   flex-shrink: 0; width: 116px;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478; padding-top: 2px;
+  text-transform: uppercase; color: #6B7280; padding-top: 2px;
 }
 .cd-fact .v {
   flex: 1; min-width: 0;
@@ -961,7 +961,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .cd-fact .v.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; text-transform: none; }
 .cd-fact .v .sub {
   display: block; margin-top: 3px; text-transform: none;
-  font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
 }
 .cd-decision-note {
   display: block; margin-top: 8px; padding: 9px 11px; border-radius: 9px;
@@ -992,7 +992,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   display: flex; align-items: center; gap: 12px; width: 100%;
   padding: 13px 14px; border: none; background: none; cursor: pointer;
   text-align: left; border-bottom: 1px solid #F0F1F5;
-  font: 500 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 500 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   transition: background 0.12s, color 0.12s;
 }
 .cd-row:last-child { border-bottom: none; }
@@ -1089,11 +1089,11 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .cd-photo-add {
   width: 84px; height: 84px; border: 1.5px dashed #D4D8E0; border-radius: 10px; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  color: #8B8478; font: 600 11px 'Inter', system-ui, sans-serif; transition: border-color 0.14s, color 0.14s;
+  color: #6B7280; font: 600 11px 'Inter', system-ui, sans-serif; transition: border-color 0.14s, color 0.14s;
 }
 .cd-photo-add:hover { border-color: #C65A1A; color: #C65A1A; }
 .cd-photo-add.busy { cursor: default; opacity: 0.7; }
-.cd-photo-empty { margin: 0; font: 500 12.5px 'Inter', system-ui, sans-serif; color: #8B8478; }
+.cd-photo-empty { margin: 0; font: 500 12.5px 'Inter', system-ui, sans-serif; color: #6B7280; }
 .cd-lightbox {
   position: fixed; inset: 0; z-index: 3000; background: rgba(16, 15, 34, 0.86);
   display: flex; align-items: center; justify-content: center; padding: 28px; cursor: zoom-out;
@@ -1125,7 +1125,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 }
 .cd-repeat-off {
   margin-top: 14px; border: none; background: none; cursor: pointer; padding: 0;
-  font: 600 12.5px 'Inter', system-ui, sans-serif; color: #8B8478;
+  font: 600 12.5px 'Inter', system-ui, sans-serif; color: #6B7280;
 }
 .cd-repeat-off:hover { color: #C65A1A; }
 
@@ -1149,7 +1149,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 }
 .cd-steptext:focus { outline: none; background: #FFFFFF; box-shadow: 0 0 0 2px rgba(198, 90, 26, 0.14); }
 .cd-steptext.ro { padding: 4px 2px; }
-.cd-step.done .cd-steptext { color: #8B8478; text-decoration: line-through; }
+.cd-step.done .cd-steptext { color: #6B7280; text-decoration: line-through; }
 .cd-stepx {
   flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px;
   display: flex; align-items: center; justify-content: center;
@@ -1170,12 +1170,12 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   flex: 1; min-width: 0; border: none; background: none; padding: 2px 0;
   font: 500 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
 }
-.cd-stepinput::placeholder { color: #8B8478; }
+.cd-stepinput::placeholder { color: #6B7280; }
 .cd-stepinput:focus { outline: none; }
 .cd-stepadding { flex: none; }
 .cd-stepcount {
   margin: 6px 0 0; font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif;
-  color: #8B8478; font-variant-numeric: tabular-nums;
+  color: #6B7280; font-variant-numeric: tabular-nums;
 }
 
 /* ── Complete, beside the title where To Do puts it ────────── */
@@ -1210,7 +1210,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 14px; border-radius: 999px;
   border: 1px solid #E5E7EB; background: #FFFFFF; cursor: pointer;
-  font: 500 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 500 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   transition: border-color 0.12s, background 0.12s, color 0.12s;
 }
 .cd-quickbtn svg { color: #AEB4C2; transition: color 0.12s; }
@@ -1231,14 +1231,14 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .cd-quickpanel .jm-label { margin-top: 0; }
 .cd-quickclear {
   margin-top: 10px; padding: 0; border: none; background: none; cursor: pointer;
-  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   text-decoration: underline; text-underline-offset: 2px;
 }
 .cd-quickclear:hover { color: #C65A1A; }
 
 /* checklist */
 .cd-progress-count {
-  font: 600 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 600 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   font-variant-numeric: tabular-nums;
 }
 .cd-progress {
@@ -1249,7 +1249,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .cd-checkrow { padding: 7px 6px; border-radius: 9px; width: 100%; transition: background 0.12s; }
 .cd-checkrow:hover { background: #F6F8FB; }
 .cd-checkrow .t { flex: 1; min-width: 0; }
-.cd-checkrow .t.done { text-decoration: line-through; color: #8B8478; }
+.cd-checkrow .t.done { text-decoration: line-through; color: #6B7280; }
 .cd-checkrow .rm { display: flex; color: #AEB4C2; cursor: pointer; opacity: 0; transition: opacity 0.12s, color 0.12s; }
 .cd-checkrow:hover .rm { opacity: 1; }
 .cd-checkrow .rm:hover { color: #C0453C; }
@@ -1303,7 +1303,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   display: block; margin-bottom: 4px;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478;
+  text-transform: uppercase; color: #6B7280;
 }
 .cd-change-grid code {
   display: block; padding: 7px 9px; border-radius: 8px;
@@ -1317,7 +1317,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   margin-top: 12px; padding-top: 10px; border-top: 1px solid #EEF0F4;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478;
+  text-transform: uppercase; color: #6B7280;
 }
 .cd-hash code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1351,7 +1351,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 }
 .jl-sub {
   display: block; margin: 2px 0 0;
-  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .jl-qty { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -1371,7 +1371,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .jl-purposeopt {
   height: 34px; border: 1.4px solid #E5E7EB; border-radius: 9px; background: #FFFFFF;
   cursor: pointer; padding: 0 14px;
-  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   transition: color 0.12s, border-color 0.12s, background 0.12s;
 }
 .jl-purposeopt:hover:not(:disabled):not(.on) { color: #1C1B3A; border-color: #CDD2DB; }
@@ -1408,9 +1408,9 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   width: 96px; padding: 7px 9px;
   font: 500 12px 'Plus Jakarta Sans', system-ui, sans-serif;
 }
-.jl-sizefield:invalid, .jl-sizefield[value=""] { color: #8B8478; }
+.jl-sizefield:invalid, .jl-sizefield[value=""] { color: #6B7280; }
 .jl-unit {
-  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   min-width: 26px;
 }
 /* A consumed quantity stays editable — the correction is the point */
@@ -1445,7 +1445,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .jl-grouphead {
   margin: 12px 0 5px; font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478;
+  text-transform: uppercase; color: #6B7280;
 }
 .jl-grouphead:first-child { margin-top: 0; }
 .jl-result {
@@ -1486,7 +1486,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   margin: 0 0 4px; padding-bottom: 7px; border-bottom: 1px solid #F0F1F5;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478;
+  text-transform: uppercase; color: #6B7280;
 }
 .dc-grouphead .n {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -1498,7 +1498,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .dc-groupnote {
   margin: 8px 0 2px;
   font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif;
-  color: #8B8478; line-height: 1.5;
+  color: #6B7280; line-height: 1.5;
 }
 
 .dc-task {
@@ -1506,7 +1506,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   gap: 4px 10px; padding: 9px 2px; border-bottom: 1px solid #F7F8FA;
 }
 .dc-task:last-child { border-bottom: none; }
-.dc-task.done .dc-check .t { text-decoration: line-through; color: #8B8478; }
+.dc-task.done .dc-check .t { text-decoration: line-through; color: #6B7280; }
 
 .dc-check {
   position: relative;
@@ -1552,7 +1552,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .dc-recent { margin-top: 18px; }
 .dc-recent > summary {
   cursor: pointer; list-style: none;
-  font: 600 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 600 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   padding: 9px 0; border-top: 1px solid #F0F1F5;
 }
 .dc-recent > summary::-webkit-details-marker { display: none; }
@@ -1646,7 +1646,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .cd-rowmeta {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  color: #8B8478; flex-shrink: 0;
+  color: #6B7280; flex-shrink: 0;
 }
 .cd-remindrow { display: flex; gap: 8px; align-items: center; }
 /* The date field takes the slack; the time field is a fixed 104px. Without
@@ -1659,7 +1659,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 .cd-remindwholbl {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  color: #8B8478; flex-shrink: 0;
+  color: #6B7280; flex-shrink: 0;
 }
 .cd-remindwho .jm-select { flex: 1; min-width: 0; }
 
@@ -1686,13 +1686,13 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   transition: background 0.14s;
 }
 .jm-accbtn:hover { background: #F6F8FB; }
-.jm-accico { color: #8B8478; display: inline-flex; flex-shrink: 0; }
+.jm-accico { color: #6B7280; display: inline-flex; flex-shrink: 0; }
 .jm-acc.open .jm-accico, .jm-accbtn:hover .jm-accico { color: #C65A1A; }
 .jm-acctitle { flex-shrink: 0; }
 /* The value, read back while the section is shut. */
 .jm-accsum {
   flex: 1; min-width: 0; text-align: right;
-  font-weight: 500; font-size: 12.5px; color: #8B8478;
+  font-weight: 500; font-size: 12.5px; color: #6B7280;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .jm-accchev { color: #AEB4C2; display: inline-flex; flex-shrink: 0; }
@@ -1740,9 +1740,9 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   flex: 0 0 auto; min-width: 84px;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  color: #8B8478;
+  color: #6B7280;
 }
-.jm-drawer .cd-kv > .k svg { color: #8B8478; }
+.jm-drawer .cd-kv > .k svg { color: #6B7280; }
 /* Everything that is not the label shares the rest of the line, right-aligned. */
 .jm-drawer .cd-kv > *:not(.k) {
   flex: 1; min-width: 0; margin: 0; text-align: right;
@@ -1768,7 +1768,7 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   font: 400 14px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
   line-height: 1.5; text-align: left; resize: none; outline: none;
 }
-.cd-descline.ghost { display: inline-flex; align-items: center; gap: 7px; color: #8B8478; cursor: pointer; }
+.cd-descline.ghost { display: inline-flex; align-items: center; gap: 7px; color: #6B7280; cursor: pointer; }
 .cd-descline.ghost svg { color: #AEB4C2; }
 .cd-descline.ghost:hover { color: #1C1B3A; }
 .cd-descline.editable { cursor: text; }
@@ -1789,7 +1789,7 @@ textarea.cd-descline::placeholder { color: #AEB4C2; }
   transition: background 0.12s, border-color 0.12s;
 }
 .cd-fieldbtn:hover { background: #F6F8FB; border-color: #CDD2DB; }
-.cd-fieldbtn svg { color: #8B8478; flex: none; }
+.cd-fieldbtn svg { color: #6B7280; flex: none; }
 .cd-fieldcount {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
@@ -1800,15 +1800,15 @@ textarea.cd-descline::placeholder { color: #AEB4C2; }
    the type line itself (Labels / Comments), a dropdown (Department) or a small
    label (Linked to) — no separate heading, no boxed input. */
 .cd-fieldlead { display: flex; align-items: center; gap: 9px; }
-.cd-fieldleadico { color: #8B8478; flex: none; }
+.cd-fieldleadico { color: #6B7280; flex: none; }
 .cd-fieldinput {
   flex: 1; min-width: 0; border: 0; background: none; outline: none; padding: 2px 0;
   font: 500 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
 }
-.cd-fieldinput::placeholder { color: #8B8478; }
+.cd-fieldinput::placeholder { color: #6B7280; }
 .cd-fieldlabel {
   flex: 1; min-width: 0; font: 700 9px 'Inter', system-ui, sans-serif;
-  letter-spacing: 1px; text-transform: uppercase; color: #8B8478;
+  letter-spacing: 1px; text-transform: uppercase; color: #6B7280;
 }
 .cd-fieldx {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
@@ -1887,7 +1887,7 @@ textarea.cd-descline::placeholder { color: #AEB4C2; }
   flex: 1; min-width: 0; border: 0; background: none; outline: none; padding: 2px 0;
   font: 500 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
 }
-.cd-typeline input::placeholder { color: #8B8478; }
+.cd-typeline input::placeholder { color: #6B7280; }
 /* The "link stock or equipment" control inside the Linked to field. */
 .jl-addlink {
   display: inline-flex; align-items: center; gap: 7px; margin-top: 2px;
@@ -1904,7 +1904,7 @@ textarea.cd-descline::placeholder { color: #AEB4C2; }
   font: 500 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.jm-drawer .cd-kv .cd-detailedit.empty { color: #8B8478; }
+.jm-drawer .cd-kv .cd-detailedit.empty { color: #6B7280; }
 .jm-drawer .cd-kv .jm-pills { justify-content: flex-end; }
 .jm-drawer .cd-kv .dsr-inlineadd { display: flex; gap: 6px; }
 
@@ -1914,10 +1914,10 @@ textarea.cd-descline::placeholder { color: #AEB4C2; }
   background: none; border: 0; padding: 0; cursor: pointer;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  color: #8B8478;
+  color: #6B7280;
 }
 .dc-toggle:hover { color: #C65A1A; }
-.dc-toggle svg { color: #8B8478; }
+.dc-toggle svg { color: #6B7280; }
 .dc-toggle:hover svg { color: #C65A1A; }
 .dc.shut .cd-progress { margin-bottom: 4px; }
 

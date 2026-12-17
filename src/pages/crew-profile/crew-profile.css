@@ -182,7 +182,7 @@ body.crew-profile-editorial {
 .crew-profile-page .cp-hor-title em { font-style: italic; color: #C65A1A; }
 .crew-profile-page .cp-hor-title .pn { color: #1C1B3A; font-style: normal; }
 .crew-profile-page .cp-hor-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-.crew-profile-page .cp-hor-await { font-size: 12px; color: #8B8478; font-style: italic; }
+.crew-profile-page .cp-hor-await { font-size: 12px; color: #6B7280; font-style: italic; }
 .crew-profile-page .cp-hor-btn {
   display: inline-flex;
   align-items: center;
@@ -241,13 +241,13 @@ body.crew-profile-editorial {
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #8B8478;
+  color: #6B7280;
   margin-bottom: 3px;
 }
 
 .crew-profile-page .cp-field-hint {
   font-size: 10px;
-  color: #8B8478;
+  color: #6B7280;
   margin-top: 3px;
 }
 /* Soft, non-blocking validation warning (IBAN/SWIFT typo catcher). */
@@ -398,7 +398,7 @@ body.crew-profile-editorial {
 .crew-profile-page .cp-allergy-ref .body { min-width: 0; }
 .crew-profile-page .cp-allergy-ref .lbl {
   font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  color: #8B8478; display: flex; align-items: center; gap: 6px; margin-bottom: 2px;
+  color: #6B7280; display: flex; align-items: center; gap: 6px; margin-bottom: 2px;
 }
 .crew-profile-page .cp-allergy-ref .sev {
   font-size: 8.5px; font-weight: 800; letter-spacing: 0.6px; padding: 1px 6px; border-radius: 999px;
@@ -414,7 +414,7 @@ body.crew-profile-editorial {
   background: none; border: 0; cursor: pointer; white-space: nowrap;
 }
 .crew-profile-page .cp-allergy-jump:hover { text-decoration: underline; }
-.crew-profile-page .cp-allergy-note { font-size: 11px; color: #8B8478; margin-top: 6px; }
+.crew-profile-page .cp-allergy-note { font-size: 11px; color: #6B7280; margin-top: 6px; }
 .crew-profile-page .cp-inline-check {
   display: flex;
   align-items: center;
@@ -444,7 +444,7 @@ body.crew-profile-editorial {
   margin-left: 8px;
   font-size: 12px;
   font-weight: 400;
-  color: #8B8478;
+  color: #6B7280;
 }
 
 /* Grid with a little air above (e.g. the dietary line under the allergy ref). */
@@ -520,7 +520,7 @@ body.crew-profile-editorial {
   gap: 4px 14px;
   margin-top: 3px;
   font-size: 11.5px;
-  color: #8B8478;
+  color: #6B7280;
 }
 /* Multi-phone editor (Personal Details). */
 .crew-profile-page .cp-phone-rows { display: flex; flex-direction: column; gap: 2px; }
@@ -529,7 +529,7 @@ body.crew-profile-editorial {
 .crew-profile-page .cp-phone-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #EEF1F6; }
 .crew-profile-page .cp-phone-row:last-of-type { border-bottom: 0; }
 .crew-profile-page .cp-field-card select.cp-phone-labelsel { width: 104px; flex: 0 0 104px; color: #695880 !important; font-weight: 600 !important; }
-.crew-profile-page .cp-phone-remove { color: #8B8478; padding: 2px; flex: 0 0 auto; }
+.crew-profile-page .cp-phone-remove { color: #6B7280; padding: 2px; flex: 0 0 auto; }
 .crew-profile-page .cp-phone-remove:hover { color: #A32D2D; }
 .crew-profile-page .cp-phone-add {
   align-self: flex-start;
@@ -545,7 +545,7 @@ body.crew-profile-editorial {
 .crew-profile-page .cp-phone-read { font-size: 14px; color: #1C1B3A; display: flex; gap: 8px; align-items: baseline; }
 .crew-profile-page .cp-phone-tag {
   font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-  color: #8B8478; min-width: 64px;
+  color: #6B7280; min-width: 64px;
 }
 
 /* Tag / chip input — allergies + medical conditions. Each item is a discrete
@@ -638,7 +638,7 @@ body.crew-profile-editorial {
   padding: 4px 8px 8px; border-bottom: 1px solid #EAEDF0; margin-bottom: 4px;
 }
 .crew-profile-page .cp-completion-pop-head .pct { font-size: 12px; font-weight: 800; color: #C65A1A; }
-.crew-profile-page .cp-completion-pop-head .rem { font-size: 11px; color: #8B8478; }
+.crew-profile-page .cp-completion-pop-head .rem { font-size: 11px; color: #6B7280; }
 .crew-profile-page .cp-completion-pop-list { list-style: none; margin: 0; padding: 0; max-height: 280px; overflow-y: auto; }
 .crew-profile-page .cp-completion-pop-list button {
   display: flex; align-items: center; gap: 8px; width: 100%;
@@ -664,7 +664,7 @@ body.crew-profile-editorial {
    traffic-light bar always means something (green = valid / no expiry,
    amber = expiring ≤90d, red = expired, grey = a required doc missing). */
 .crew-profile-page .cd-eyebrow {
-  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478;
+  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280;
 }
 
 /* Controls — section heading (or breadcrumb) + view toggle. Extra top space so
@@ -686,7 +686,7 @@ body.crew-profile-editorial {
 }
 .crew-profile-page .cd-seg button {
   border: 0; background: none; border-radius: 999px; padding: 7px 16px;
-  font-size: 12px; font-weight: 600; color: #8B8478; cursor: pointer;
+  font-size: 12px; font-weight: 600; color: #6B7280; cursor: pointer;
 }
 .crew-profile-page .cd-seg button.on { background: #C65A1A; color: #fff; }
 
@@ -694,7 +694,7 @@ body.crew-profile-editorial {
    the grid so blank tiles don't clutter the default view. */
 .crew-profile-page .cd-show-empty {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 14px;
-  font-size: 12px; font-weight: 600; color: #8B8478;
+  font-size: 12px; font-weight: 600; color: #6B7280;
   background: none; border: 0; cursor: pointer; padding: 4px 2px;
 }
 .crew-profile-page .cd-show-empty:hover { color: #C65A1A; }
@@ -731,7 +731,7 @@ body.crew-profile-editorial {
      keeps the bar (and footer) at a consistent Y across every tile. */
   min-height: 39px;
 }
-.crew-profile-page .cd-tile-break { font-size: 11.5px; color: #8B8478; margin-top: 3px; }
+.crew-profile-page .cd-tile-break { font-size: 11.5px; color: #6B7280; margin-top: 3px; }
 .crew-profile-page .cd-tile-break b { color: #1C1B3A; font-weight: 600; }
 .crew-profile-page .cd-tile-break .rd { color: #A32D2D; font-weight: 600; }
 .crew-profile-page .cd-tile-break .cd-faint { color: #AEB4C2; }
@@ -763,7 +763,7 @@ body.crew-profile-editorial {
   font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 19px; color: #1C1B3A; margin: 0;
 }
 .crew-profile-page .cd-detail-head > :last-child { margin-left: auto; }
-.crew-profile-page .cd-muted { font-size: 13px; color: #8B8478; padding: 8px 2px; }
+.crew-profile-page .cd-muted { font-size: 13px; color: #6B7280; padding: 8px 2px; }
 .crew-profile-page .cd-sep { color: #CCD0D4; }
 
 /* Historic records — held on file, but refreshed/superseded so they no longer
@@ -783,16 +783,16 @@ body.crew-profile-editorial {
 }
 
 /* ── Issued Kit — uniform / company-kit register with receipt sign-off ─── */
-.crew-profile-page .kit-sub { font-size: 12.5px; color: #8B8478; margin: 4px 0 18px; }
+.crew-profile-page .kit-sub { font-size: 12.5px; color: #6B7280; margin: 4px 0 18px; }
 .crew-profile-page .kit-row .cp-doc-title { font-weight: 600; }
-.crew-profile-page .kit-notes { font-size: 11.5px; color: #8B8478; font-style: italic; margin-top: 3px; }
+.crew-profile-page .kit-notes { font-size: 11.5px; color: #6B7280; font-style: italic; margin-top: 3px; }
 .crew-profile-page .kit-sig-thumb {
   height: 26px; width: auto; max-width: 80px; border-radius: 4px;
   background: #fff; border: 1px solid #E5E7EB; object-fit: contain;
 }
 .crew-profile-page .kit-empty {
   display: flex; flex-direction: column; align-items: center; gap: 10px;
-  padding: 48px 16px; text-align: center; color: #8B8478;
+  padding: 48px 16px; text-align: center; color: #6B7280;
   border: 1px dashed #E5E7EB; border-radius: 14px; background: #FFFFFF;
 }
 .crew-profile-page .kit-empty p { font-size: 13.5px; margin: 0; }
@@ -837,7 +837,7 @@ body.crew-profile-editorial {
 }
 .crew-profile-page .kit-panel-eyebrow {
   display: block; font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif;
-  letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-bottom: 3px;
+  letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-bottom: 3px;
 }
 .crew-profile-page .kit-panel-eyebrow::before { content: '●'; color: #C65A1A; font-size: 6px; margin-right: 6px; vertical-align: 2px; }
 .crew-profile-page .kit-panel-note {
@@ -850,7 +850,7 @@ body.crew-profile-editorial {
 }
 .crew-profile-page .kit-field input[type="date"]:focus::-webkit-calendar-picker-indicator { opacity: 1; }
 
-.crew-profile-page .kit-empty-hint { font-size: 12.5px; color: #8B8478; margin: 0; }
+.crew-profile-page .kit-empty-hint { font-size: 12.5px; color: #6B7280; margin: 0; }
 .crew-profile-page .kit-empty-hint b { color: #1C1B3A; }
 
 /* Receipt scope chooser */
@@ -864,12 +864,12 @@ body.crew-profile-editorial {
 .crew-profile-page .kit-scope-opt:disabled { opacity: 0.5; cursor: default; }
 .crew-profile-page .kit-scope-opt svg { color: #C65A1A; flex: none; margin-top: 1px; }
 .crew-profile-page .kit-scope-opt b { display: block; font-size: 14px; font-weight: 600; }
-.crew-profile-page .kit-scope-opt small { display: block; font-size: 12px; color: #8B8478; margin-top: 2px; }
+.crew-profile-page .kit-scope-opt small { display: block; font-size: 12px; color: #6B7280; margin-top: 2px; }
 .crew-profile-page .kit-panel-head h4 {
   font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif; font-weight: 400;
   font-size: 21px; color: #1C1B3A; margin: 0;
 }
-.crew-profile-page .kit-x { color: #8B8478; padding: 2px; border: 0; background: none; cursor: pointer; }
+.crew-profile-page .kit-x { color: #6B7280; padding: 2px; border: 0; background: none; cursor: pointer; }
 .crew-profile-page .kit-x:hover { color: #1C1B3A; }
 .crew-profile-page .kit-form {
   display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 18px 20px;
@@ -877,7 +877,7 @@ body.crew-profile-editorial {
 .crew-profile-page .kit-col-2 { grid-column: 1 / -1; }
 .crew-profile-page .kit-field { display: flex; flex-direction: column; gap: 5px; }
 .crew-profile-page .kit-field > span {
-  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478;
+  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280;
 }
 .crew-profile-page .kit-field > span em { font-style: normal; color: #C65A1A; margin-left: 4px; }
 .crew-profile-page .kit-field.kit-static b { font-size: 14px; font-weight: 600; color: #1C1B3A; }
@@ -906,7 +906,7 @@ body.crew-profile-editorial {
   padding: 9px 12px; font-size: 13px; color: #1C1B3A; border-bottom: 1px solid #F0F1F5;
 }
 .crew-profile-page .kit-ack-list li:last-child { border-bottom: 0; }
-.crew-profile-page .kit-ack-cat { font-size: 11px; color: #8B8478; white-space: nowrap; }
+.crew-profile-page .kit-ack-cat { font-size: 11px; color: #6B7280; white-space: nowrap; }
 
 /* Garment thumbnail so the crew member can see what each piece is. */
 .crew-profile-page .kit-ack-thumb { flex: none; width: 34px; height: 34px; border-radius: 8px; border: 1px solid #E5E7EB; background: #F8FAFC; display: grid; place-items: center; overflow: hidden; color: #AEB4C2; }
@@ -950,7 +950,7 @@ body.crew-profile-editorial {
 .crew-profile-page .kit-tile-sig { position: absolute; bottom: 6px; right: 6px; width: 58px; height: 30px; object-fit: contain; background: rgba(255, 255, 255, 0.94); border: 1px solid #E5E7EB; border-radius: 7px; padding: 2px 4px; box-shadow: 0 1px 4px -1px rgba(28, 27, 58, 0.18); }
 .crew-profile-page .kit-tile-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 5px; }
 .crew-profile-page .kit-tile-nm { font-weight: 600; font-size: 13px; color: #1C1B3A; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.crew-profile-page .kit-tile-sub { font-size: 11px; color: #8B8478; }
+.crew-profile-page .kit-tile-sub { font-size: 11px; color: #6B7280; }
 .crew-profile-page .kit-tile-swap { display: inline-flex; align-items: center; gap: 5px; font: 700 10.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #B45309; }
 .crew-profile-page .kit-tile-note { font-size: 10.5px; color: #AEB4C2; font-style: italic; line-height: 1.35; }
 .crew-profile-page .kit-tile-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
@@ -996,7 +996,7 @@ body.crew-profile-editorial {
 .crew-profile-page .kit-col-full { margin-top: 16px; }
 .crew-profile-page .kit-size-read { display: flex; flex-direction: column; gap: 4px; }
 .crew-profile-page .kit-size-read .lbl {
-  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478;
+  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280;
 }
 .crew-profile-page .kit-size-read .val { font-size: 14px; font-weight: 600; color: #1C1B3A; }
 /* Edit-mode group headers above each size sub-grid. */
@@ -1023,14 +1023,14 @@ body.crew-profile-editorial {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
   padding: 7px 2px; border-bottom: 1px solid #F0F1F5;
 }
-.crew-profile-page .kit-lrow .l { font-size: 12.5px; color: #8B8478; }
+.crew-profile-page .kit-lrow .l { font-size: 12.5px; color: #6B7280; }
 .crew-profile-page .kit-lrow .v { font-size: 14px; font-weight: 600; color: #1C1B3A; text-align: right; }
 .crew-profile-page .kit-lrow.is-foot .v { color: #C65A1A; font-size: 13px; }
 @media (max-width: 900px) { .crew-profile-page .kit-ledger-cols { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .crew-profile-page .kit-ledger-cols { grid-template-columns: 1fr; } }
 
-.crew-profile-page .kit-size-none { font-size: 13px; color: #8B8478; padding: 8px 2px 2px; }
-.crew-profile-page .kit-size-notes { font-size: 12.5px; color: #8B8478; font-style: italic; margin-top: 14px; }
+.crew-profile-page .kit-size-none { font-size: 13px; color: #6B7280; padding: 8px 2px 2px; }
+.crew-profile-page .kit-size-notes { font-size: 12.5px; color: #6B7280; font-style: italic; margin-top: 14px; }
 .crew-profile-page .kit-size-hint {
   align-self: flex-start; margin-top: 5px; font-size: 11px; font-weight: 600;
   color: #C65A1A; background: none; border: 0; padding: 0; cursor: pointer;
@@ -1053,13 +1053,13 @@ body.crew-profile-editorial {
   width: 7px; height: 7px; border-radius: 50%; background: #CFD2D6; margin-top: 5px; flex: none;
 }
 .crew-profile-page .kit-ev-desc { font-size: 13px; color: #1C1B3A; }
-.crew-profile-page .kit-ev-meta { font-size: 11px; color: #8B8478; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.crew-profile-page .kit-ev-meta { font-size: 11px; color: #6B7280; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
 /* Manager return bar */
 .crew-profile-page .kit-return-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 9px 14px; border: 1px solid #E5E7EB; border-radius: 10px; background: #FFFFFF;
-  font-size: 12.5px; color: #8B8478; margin-bottom: 16px;
+  font-size: 12.5px; color: #6B7280; margin-bottom: 16px;
 }
 .crew-profile-page .kit-return-bar button {
   display: inline-flex; align-items: center; gap: 6px;
@@ -1213,7 +1213,7 @@ body.crew-profile-editorial {
 .crew-profile-page .cp-hor-subh .mo { color: #1C1B3A; font-size: 13px; min-width: 96px; text-align: center; }
 .crew-profile-page .cp-hor-navbtn { background: none; border: 0; cursor: pointer; color: #1C1B3A; padding: 2px 7px; border-radius: 6px; line-height: 1; }
 .crew-profile-page .cp-hor-navbtn:hover { background: #F1F5F9; }
-.crew-profile-page .cp-hor-lockednote { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #8B8478; background: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 999px; padding: 7px 14px; }
+.crew-profile-page .cp-hor-lockednote { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #6B7280; background: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 999px; padding: 7px 14px; }
 .crew-profile-page .cp-hor-lockednote svg { color: #C65A1A; flex: 0 0 auto; }
 .crew-profile-page .cp-hor-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .crew-profile-page .cp-hor-dow { font-size: 8.5px; text-transform: uppercase; color: #9aa0b0; text-align: center; font-weight: 600; padding-bottom: 2px; }
@@ -1448,7 +1448,7 @@ body.crew-profile-editorial {
   .crew-profile-page .cp-sigrcpt.two { grid-template-columns: 1fr 1fr; }
   .crew-profile-page .cp-sigrcpt.two .cp-sig + .cp-sig { border-top: 0; border-left: 1px solid #F0F1F5; }
 }
-.crew-profile-page .cp-sig-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.crew-profile-page .cp-sig-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 /* White field behind the ink so the transparent-background signature PNG (dark
    strokes) always reads, and a taller box so a thin stroke isn't downscaled to
    near-invisible. Signature rests bottom-left like a real signing line. */
@@ -1512,7 +1512,7 @@ body.crew-profile-editorial {
 .crew-profile-page .cp-brrow.is-editable:hover { background: #F8FAFC; }
 .crew-profile-page .cp-brrow-main { min-width: 0; }
 .crew-profile-page .cp-brrow-date { font-size: 13.5px; font-weight: 600; color: #1C1B3A; }
-.crew-profile-page .cp-brrow-rule { margin-top: 2px; font-size: 12px; color: #8B8478; }
+.crew-profile-page .cp-brrow-rule { margin-top: 2px; font-size: 12px; color: #6B7280; }
 .crew-profile-page .cp-brrow-reason { margin-top: 6px; font-size: 13px; color: #1C1B3A; }
 .crew-profile-page .cp-brrow-reason.none { color: #C65A1A; font-style: italic; }
 .crew-profile-page .cp-brrow-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
@@ -1535,7 +1535,7 @@ body.crew-profile-editorial {
 .crew-profile-page .cp-set-label {
   font-size: 14px; font-weight: 600; color: #1C1B3A; display: flex; align-items: center; gap: 8px;
 }
-.crew-profile-page .cp-set-desc { font-size: 12.5px; color: #8B8478; margin: 5px 0 0; line-height: 1.55; }
+.crew-profile-page .cp-set-desc { font-size: 12.5px; color: #6B7280; margin: 5px 0 0; line-height: 1.55; }
 .crew-profile-page .cp-set-note { font-size: 11.5px; color: #AEB4C2; margin: 6px 0 0; }
 .crew-profile-page .cp-set-side { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
 .crew-profile-page .cp-set-note-empty { font-size: 13px; color: #6B7280; margin: 4px 0 0; }
@@ -1560,30 +1560,30 @@ body.crew-profile-editorial {
   background: #fff; box-shadow: 0 1px 2px rgba(28,27,58,0.25); transition: left 150ms ease;
 }
 .crew-profile-page .cp-switch[aria-checked="true"] .knob { left: 22px; }
-.crew-profile-page .cp-switch-label { font-size: 11px; font-weight: 600; color: #8B8478; min-width: 24px; text-align: right; }
+.crew-profile-page .cp-switch-label { font-size: 11px; font-weight: 600; color: #6B7280; min-width: 24px; text-align: right; }
 
 /* Channel chips (Bell / Email) shown per notification row. */
 .crew-profile-page .cp-chanchip {
   display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
-  font-size: 10.5px; font-weight: 600; border: 1px solid #E5E7EB; color: #8B8478; background: #fff;
+  font-size: 10.5px; font-weight: 600; border: 1px solid #E5E7EB; color: #6B7280; background: #fff;
 }
 .crew-profile-page .cp-chanchip.on { background: #EEF2F7; border-color: #EEF2F7; color: #C65A1A; }
 
 /* ── Clean settings surface (Notifications + Permissions) ─────────────────────
    The GitHub/Vercel LAYOUT, skinned in the Cargo system: navy ink #1C1B3A,
-   warm muted #8B8478/#6B7280, terracotta accent, warm hairlines. Section title
+   warm muted #6B7280/#6B7280, terracotta accent, warm hairlines. Section title
    and body inherit the app's own type — no bespoke font stack. Scoped to
    .cp-settings2 so the other profile tabs are untouched. */
 .crew-profile-page .cp-settings2 { max-width: none; }
 .crew-profile-page .s2-sub { font-size: 13px; color: #6B7280; margin: 6px 0 22px; max-width: 60ch; line-height: 1.55; }
 /* group label — Cargo tracked-caps micro-label (on-brand, warm) */
-.crew-profile-page .s2-grp { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin: 26px 0 4px; }
+.crew-profile-page .s2-grp { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin: 26px 0 4px; }
 /* rows */
 .crew-profile-page .s2-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 15px 0; border-bottom: 1px solid #F0F1F5; }
 .crew-profile-page .s2-row:last-child { border-bottom: 0; }
 .crew-profile-page .s2-main { min-width: 0; }
 .crew-profile-page .s2-label { font-family: 'Manrope', 'Inter', system-ui, sans-serif; font-size: 14px; font-weight: 500; letter-spacing: -0.005em; color: #1C1B3A; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-.crew-profile-page .s2-desc { font-size: 12.5px; color: #8B8478; margin-top: 4px; line-height: 1.5; }
+.crew-profile-page .s2-desc { font-size: 12.5px; color: #6B7280; margin-top: 4px; line-height: 1.5; }
 .crew-profile-page .s2-flag { font-size: 9px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: #C65A1A; background: #EEF2F7; border-radius: 999px; padding: 3px 8px; }
 /* checkbox channels */
 .crew-profile-page .s2-cbs { flex: 0 0 auto; display: flex; gap: 20px; }
@@ -1597,7 +1597,7 @@ body.crew-profile-editorial {
 /* Notifications header line — title left, compact quiet-hours control right. */
 .crew-profile-page .cp-settings2 .cp-section-head.s2-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .crew-profile-page .s2-qmini { display: inline-flex; align-items: center; gap: 10px; border: 1px solid #E5E7EB; border-radius: 12px; padding: 5px 7px 5px 12px; background: #fff; box-shadow: 0 1px 2px rgba(28,27,58,0.03); }
-.crew-profile-page .s2-qmini > svg { color: #8B8478; flex: 0 0 auto; }
+.crew-profile-page .s2-qmini > svg { color: #6B7280; flex: 0 0 auto; }
 .crew-profile-page .s2-qmini-lbl { font-family: 'Manrope', 'Inter', system-ui, sans-serif; font-weight: 500; font-size: 12.5px; color: #1C1B3A; letter-spacing: -0.005em; }
 .crew-profile-page .s2-qmini-times { display: inline-flex; align-items: center; gap: 6px; transition: opacity 0.2s ease; }
 .crew-profile-page .s2-qmini.off .s2-qmini-times { opacity: 0.4; }
@@ -1625,13 +1625,13 @@ body.crew-profile-editorial {
   background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; box-shadow: 0 24px 60px -16px rgba(28,27,58,0.32); padding: 16px 18px 14px; }
 .crew-profile-page .s2-pop::before { content: ''; position: absolute; top: -6px; right: 34px; width: 11px; height: 11px; background: #fff; border-left: 1px solid #E5E7EB; border-top: 1px solid #E5E7EB; transform: rotate(45deg); }
 .crew-profile-page .s2-pop-h { font-family: 'Manrope', 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 13.5px; color: #1C1B3A; }
-.crew-profile-page .s2-pop-s { font-size: 12px; color: #8B8478; margin: 2px 0 12px; line-height: 1.45; }
+.crew-profile-page .s2-pop-s { font-size: 12px; color: #6B7280; margin: 2px 0 12px; line-height: 1.45; }
 .crew-profile-page .s2-pop-grp { font-size: 9px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #AEB4C2; margin: 12px 0 5px; }
 .crew-profile-page .s2-pop > div:first-of-type .s2-pop-grp, .crew-profile-page .s2-pop-h + .s2-pop-s + div .s2-pop-grp { margin-top: 0; }
 .crew-profile-page .s2-pop-i { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: #1C1B3A; padding: 3px 0; }
 .crew-profile-page .s2-pop-i svg { color: #5E8E6F; flex: 0 0 auto; margin-top: 2px; }
 /* lock line */
-.crew-profile-page .s2-lock { display: flex; gap: 8px; align-items: center; margin-top: 22px; font-size: 12.5px; color: #8B8478; }
+.crew-profile-page .s2-lock { display: flex; gap: 8px; align-items: center; margin-top: 22px; font-size: 12.5px; color: #6B7280; }
 .crew-profile-page .s2-lock svg { color: #AEB4C2; flex: 0 0 auto; }
 
 /* ── Contract / Employment: spec sheet (field cards) + contract rail ───────── */
@@ -1660,7 +1660,7 @@ body.crew-profile-editorial {
 .crew-profile-page .cp-rail-btn:disabled { opacity: .55; cursor: not-allowed; }
 .crew-profile-page .cp-rail-step code { background: #EEF2F7; border-radius: 5px; padding: 1px 5px; font-size: 11px; color: #C65A1A; }
 .crew-profile-page .cp-rail-chosen { display: flex; flex-direction: column; gap: 2px; margin: 14px 0 4px; padding: 10px 12px; border: 1px solid #E5E7EB; border-radius: 10px; background: #F8FAFC; }
-.crew-profile-page .cp-rail-chosen-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.crew-profile-page .cp-rail-chosen-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 .crew-profile-page .cp-rail-chosen-name { font-size: 13px; font-weight: 600; color: #1C1B3A; }
 
 /* Editorial date picker sitting inside a field card: drop its own box so it
@@ -1669,7 +1669,7 @@ body.crew-profile-editorial {
 .crew-profile-page .cp-field-card .edp { width: 100%; }
 .crew-profile-page .cp-field-card .edp-field { border: 0 !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; }
 .crew-profile-page .cp-field-card .edp-input { font-size: 14px !important; font-weight: 500; color: #1C1B3A !important; padding: 0 !important; }
-.crew-profile-page .cp-field-card .edp-trigger { color: #8B8478; }
+.crew-profile-page .cp-field-card .edp-trigger { color: #6B7280; }
 
 /* Probation period quick-pick chips. */
 .crew-profile-page .cp-prob { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -1704,16 +1704,16 @@ body.crew-profile-editorial {
 .crew-profile-page .act-body { flex: 1; min-width: 0; }
 .crew-profile-page .act-title { font-size: 13.5px; font-weight: 600; color: #1C1B3A; }
 .crew-profile-page .act-detail { font-size: 12px; color: #6B7280; margin-top: 2px; }
-.crew-profile-page .act-actor { font-size: 11px; color: #8B8478; margin-top: 2px; }
+.crew-profile-page .act-actor { font-size: 11px; color: #6B7280; margin-top: 2px; }
 .crew-profile-page .act-when {
-  font-size: 11.5px; color: #8B8478; white-space: nowrap; flex: none; margin-top: 2px;
+  font-size: 11.5px; color: #6B7280; white-space: nowrap; flex: none; margin-top: 2px;
   font-variant-numeric: tabular-nums;
 }
 
 /* Status calendar */
 .crew-profile-page .act-cal { margin-top: 6px; }
 .crew-profile-page .act-cal-nav { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
-.crew-profile-page .act-cal-nav button { color: #8B8478; background: none; border: 0; cursor: pointer; padding: 4px; border-radius: 8px; }
+.crew-profile-page .act-cal-nav button { color: #6B7280; background: none; border: 0; cursor: pointer; padding: 4px; border-radius: 8px; }
 .crew-profile-page .act-cal-nav button:hover { background: #EEF0F2; color: #1C1B3A; }
 .crew-profile-page .act-cal-nav span { font-size: 14px; font-weight: 600; color: #1C1B3A; min-width: 140px; text-align: center; }
 .crew-profile-page .act-cal-today {
@@ -1772,16 +1772,16 @@ body.crew-profile-editorial {
 .crew-profile-page .act-kpi i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .crew-profile-page .act-kpi b { font-size: 13px; font-weight: 700; color: #1C1B3A; font-variant-numeric: tabular-nums; }
 .crew-profile-page .act-kpi span { font-size: 11.5px; color: #6B7280; }
-.crew-profile-page .act-kpi-empty { font-size: 12px; color: #8B8478; }
+.crew-profile-page .act-kpi-empty { font-size: 12px; color: #6B7280; }
 
 /* Day panel */
 .crew-profile-page .act-daypanel { border: 1px solid #E5E7EB; border-radius: 14px; padding: 18px; background: #fff; }
 .crew-profile-page .act-dp-date { font-family: 'DM Serif Display', Georgia, serif; font-size: 17px; color: #1C1B3A; display: flex; flex-direction: column; line-height: 1.2; }
-.crew-profile-page .act-dp-date span { font-size: 12px; color: #8B8478; font-family: 'Inter', sans-serif; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.crew-profile-page .act-dp-date span { font-size: 12px; color: #6B7280; font-family: 'Inter', sans-serif; margin-top: 3px; font-variant-numeric: tabular-nums; }
 .crew-profile-page .act-dp-status { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #1C1B3A; margin-top: 12px; }
 .crew-profile-page .act-dp-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .crew-profile-page .act-dp-entry { margin-top: 14px; padding-top: 14px; border-top: 1px solid #F0F1F5; }
-.crew-profile-page .act-dp-kind { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-bottom: 6px; }
+.crew-profile-page .act-dp-kind { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-bottom: 6px; }
 .crew-profile-page .act-dp-line { font-size: 13px; color: #1C1B3A; margin-bottom: 4px; }
 .crew-profile-page .act-dp-note { font-size: 12.5px; color: #6B7280; font-style: italic; margin-top: 8px; }
 .crew-profile-page .act-dp-actions { display: flex; gap: 16px; margin-top: 14px; }
@@ -1794,7 +1794,7 @@ body.crew-profile-editorial {
   padding: 10px 12px; cursor: pointer;
 }
 .crew-profile-page .act-dp-add:hover { background: #EEF2F7; }
-.crew-profile-page .act-dp-empty { font-size: 13px; color: #8B8478; margin-top: 14px; }
+.crew-profile-page .act-dp-empty { font-size: 13px; color: #6B7280; margin-top: 14px; }
 /* Vessel sign-on / sign-off stamp controls in the day panel. */
 .crew-profile-page .act-dp-stamp { margin-top: 14px; padding-top: 14px; border-top: 1px solid #F0F1F5; }
 .crew-profile-page .act-stamp-row { display: flex; align-items: center; gap: 7px; }
@@ -1804,7 +1804,7 @@ body.crew-profile-editorial {
 .crew-profile-page .act-stamp-actions button:hover { border-color: #C65A1A; color: #C65A1A; }
 /* Last-365-days KPI card — tappable rows that filter the calendar. */
 .crew-profile-page .act-statcard { border: 1px solid #E5E7EB; border-radius: 14px; padding: 14px 16px; background: #fff; }
-.crew-profile-page .act-statcard-h { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-bottom: 6px; }
+.crew-profile-page .act-statcard-h { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-bottom: 6px; }
 .crew-profile-page .act-statcard-h em { font-style: normal; color: #AEB4C2; }
 .crew-profile-page .act-kpirow { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; background: none; border-radius: 8px; cursor: pointer; font: inherit; text-align: left; transition: background .12s ease, opacity .2s ease; }
 .crew-profile-page .act-kpirow:hover { background: #F8FAFC; }
@@ -1820,14 +1820,14 @@ body.crew-profile-editorial {
 .crew-profile-page .act-filterpill b { font-weight: 700; }
 /* Residency & visas — scaffolded; switches on once per-day location is captured. */
 .crew-profile-page .act-rescard { border: 1px solid #E5E7EB; border-radius: 14px; padding: 14px 16px; background: #fff; }
-.crew-profile-page .act-res-h { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; display: flex; align-items: center; gap: 7px; }
+.crew-profile-page .act-res-h { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; display: flex; align-items: center; gap: 7px; }
 .crew-profile-page .act-res-gauge { height: 11px; border-radius: 999px; background: #F0F1F5; overflow: hidden; margin: 11px 0 2px; }
-.crew-profile-page .act-res-soon { font-size: 12px; color: #8B8478; line-height: 1.5; margin-top: 8px; }
+.crew-profile-page .act-res-soon { font-size: 12px; color: #6B7280; line-height: 1.5; margin-top: 8px; }
 .crew-profile-page .act-res-tag { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #AEB4C2; padding: 2px 2px; }
 .crew-profile-page .act-res-figure { display: flex; align-items: baseline; gap: 8px; margin: 9px 0 9px; }
 .crew-profile-page .act-res-figure > span:last-child { font-size: 12.5px; color: #6B7280; }
 .crew-profile-page .act-res-num { font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; color: #1C1B3A; line-height: 1; }
-.crew-profile-page .act-res-den { font-size: 16px; color: #8B8478; }
+.crew-profile-page .act-res-den { font-size: 16px; color: #6B7280; }
 .crew-profile-page .act-taxrow { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: #1C1B3A; padding: 7px 0; border-bottom: 1px solid #F0F1F5; }
 .crew-profile-page .act-taxrow:last-child { border-bottom: 0; }
 .crew-profile-page .act-taxrow em { font-style: normal; font-size: 10px; color: #AEB4C2; }
@@ -1852,7 +1852,7 @@ body.crew-profile-editorial {
   .crew-profile-page .ps-wrap-edit { grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "main side" "main spark"; }
 }
 
-.crew-profile-page .ps-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-bottom: 8px; }
+.crew-profile-page .ps-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-bottom: 8px; }
 .crew-profile-page .ps-label em { font-style: normal; color: #AEB4C2; font-weight: 600; }
 .crew-profile-page .ps-area { width: 100%; border: 1px solid #E5E7EB; border-radius: 12px; background: #fff; padding: 14px 16px; font: inherit; font-size: 14px; line-height: 1.6; color: #1C1B3A; resize: vertical; }
 .crew-profile-page .ps-area:focus { outline: none; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, .1); }
@@ -1862,7 +1862,7 @@ body.crew-profile-editorial {
 .crew-profile-page .ps-meta { display: flex; gap: 6px; font-size: 11.5px; color: #AEB4C2; margin-top: 7px; }
 .crew-profile-page .ps-meta .ps-over { color: #C65A1A; font-weight: 600; }
 .crew-profile-page .ps-voice { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
-.crew-profile-page .ps-voice-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-right: 4px; }
+.crew-profile-page .ps-voice-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-right: 4px; }
 .crew-profile-page .ps-tone { font: inherit; font-size: 12px; font-weight: 600; color: #6B7280; background: #fff; border: 1px solid #E5E7EB; border-radius: 999px; padding: 5px 13px; cursor: pointer; transition: .15s; }
 .crew-profile-page .ps-tone:hover { border-color: #d8b9a6; color: #1C1B3A; }
 .crew-profile-page .ps-tone.on { background: #C65A1A; border-color: #C65A1A; color: #fff; }
@@ -1872,21 +1872,21 @@ body.crew-profile-editorial {
 .crew-profile-page .ps-aibtn:disabled { opacity: .6; cursor: default; }
 .crew-profile-page .ps-aibtn.ghost { color: #6B7280; border-color: #E5E7EB; }
 .crew-profile-page .ps-aibtn.ghost:hover { background: #F8FAFC; border-color: #d8b9a6; color: #1C1B3A; }
-.crew-profile-page .ps-aihint { font-size: 11.5px; color: #8B8478; margin-top: 9px; max-width: 460px; line-height: 1.45; }
+.crew-profile-page .ps-aihint { font-size: 11.5px; color: #6B7280; margin-top: 9px; max-width: 460px; line-height: 1.45; }
 .crew-profile-page .ps-aihint b { color: #6B7280; font-weight: 600; }
 
 /* read-only statement view */
 .crew-profile-page .ps-readout { font-size: 15px; line-height: 1.7; color: #3a3852; white-space: pre-wrap; max-width: 640px; }
 .crew-profile-page .ps-empty { font-size: 13.5px; color: #AEB4C2; padding: 4px 0; }
 .crew-profile-page .ps-readfields { display: flex; flex-direction: column; gap: 14px; }
-.crew-profile-page .ps-readfield span { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-bottom: 3px; }
+.crew-profile-page .ps-readfield span { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-bottom: 3px; }
 .crew-profile-page .ps-readfield p { margin: 0; font-size: 13.5px; color: #1C1B3A; }
 
 /* edit actions — sit directly under the editor on the left */
 .crew-profile-page .ps-actions { display: flex; gap: 10px; margin-top: 18px; }
 
 .crew-profile-page .ps-field { display: flex; flex-direction: column; gap: 7px; }
-.crew-profile-page .ps-field span { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.crew-profile-page .ps-field span { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 .crew-profile-page .ps-field input { border: 1px solid #E5E7EB; border-radius: 10px; background: #fff; padding: 10px 13px; font: inherit; font-size: 13.5px; color: #1C1B3A; }
 .crew-profile-page .ps-field input:focus { outline: none; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, .1); }
 .crew-profile-page .ps-field input:disabled { background: #fff !important; color: #6B6A7E; -webkit-text-fill-color: #6B6A7E; opacity: 1; cursor: default; }
@@ -1894,7 +1894,7 @@ body.crew-profile-editorial {
 .crew-profile-page .ps-field input:disabled::placeholder { color: #AEB4C2; -webkit-text-fill-color: #AEB4C2; opacity: 1; }
 
 .crew-profile-page .ps-prompts { margin-top: 4px; border: 1px solid #EAECEF; border-radius: 12px; background: #FBFCFD; padding: 14px 16px; }
-.crew-profile-page .ps-prompts-h { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; margin-bottom: 10px; }
+.crew-profile-page .ps-prompts-h { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; margin-bottom: 10px; }
 .crew-profile-page .ps-prompts ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 .crew-profile-page .ps-prompts li { position: relative; padding-left: 16px; font-size: 12.5px; line-height: 1.45; color: #6B7280; }
 .crew-profile-page .ps-prompts li::before { content: ''; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 999px; background: #C65A1A; opacity: .55; }
@@ -1934,7 +1934,7 @@ body.crew-profile-editorial {
 }
 .crew-profile-page .cp-rail-strip-lbl {
   font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  color: #8B8478; flex: 0 0 auto;
+  color: #6B7280; flex: 0 0 auto;
 }
 .crew-profile-page .cp-rail-strip-cur {
   font-size: 14px; font-weight: 700; color: #1C1B3A;

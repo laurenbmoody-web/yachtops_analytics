@@ -50,7 +50,7 @@ export default function SectionCrew() {
       >
         <div style={{
           fontFamily: 'var(--font-sans)', fontSize: 11,
-          color: '#8B8478', fontStyle: 'italic', marginTop: 8,
+          color: '#6B7280', fontStyle: 'italic', marginTop: 8,
         }}>
           Loading crew…
         </div>
@@ -74,7 +74,7 @@ export default function SectionCrew() {
           margin: '0 6px',
         }}>/</span>
         <span style={{
-          fontFamily: 'var(--font-serif)', fontSize: 20, color: '#8B8478', lineHeight: 1,
+          fontFamily: 'var(--font-serif)', fontSize: 20, color: '#6B7280', lineHeight: 1,
         }}>{total}</span>
         <span style={{
           fontFamily: 'var(--font-sans)', fontSize: 11, color: '#695880', marginLeft: 6,
@@ -92,12 +92,12 @@ export default function SectionCrew() {
             }}>
               <span style={{
                 fontSize: 9, textTransform: 'uppercase', letterSpacing: 1,
-                color: '#8B8478', fontWeight: 600,
+                color: '#6B7280', fontWeight: 600,
               }}>{dept}</span>
               <span style={{ fontSize: 11 }}>
                 <span style={{ color: '#1C1B3A' }}>{on} on</span>
                 {off > 0 && (
-                  <span style={{ color: '#8B8478' }}> · {off} off</span>
+                  <span style={{ color: '#6B7280' }}> · {off} off</span>
                 )}
               </span>
             </div>

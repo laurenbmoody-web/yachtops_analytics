@@ -3,7 +3,7 @@
 .ow-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ow-person-head { display: flex; align-items: center; gap: 13px; margin: 2px 0 6px; }
 .ow-person-nm { font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; color: #1C1B3A; line-height: 1.1; }
-.ow-person-ct { font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.9px; text-transform: uppercase; color: #8B8478; }
+.ow-person-ct { font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.9px; text-transform: uppercase; color: #6B7280; }
 .ow-avatar { width: 46px; height: 46px; border-radius: 999px; overflow: hidden; background: #EEF2F7; border: 1px solid #F3D9CB; display: grid; place-items: center; flex: none; }
 .ow-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .ow-avatar span { font: 800 15px 'Plus Jakarta Sans', system-ui, sans-serif; color: #C65A1A; }
@@ -19,8 +19,8 @@
 .ow-dialog-fields { padding: 18px 26px 6px; display: flex; flex-direction: column; gap: 14px; }
 .ow-fieldcol { display: flex; flex-direction: column; gap: 6px; }
 .ow-fieldcol .ow-l { margin-top: 0; }
-.ow-dialog-hint { margin: 2px 0 0; font: 500 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; line-height: 1.5; }
-.ow-field-l { padding: 16px 26px 0; font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.9px; text-transform: uppercase; color: #8B8478; }
+.ow-dialog-hint { margin: 2px 0 0; font: 500 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; line-height: 1.5; }
+.ow-field-l { padding: 16px 26px 0; font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.9px; text-transform: uppercase; color: #6B7280; }
 .ow-field { margin: 8px 26px 0; padding: 10px 12px; border: 1px solid #E5E7EB; border-radius: 10px; background: #F8FAFC; font: 500 14px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; }
 .ow-field:focus { outline: none; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); background: #FFFFFF; }
 
@@ -165,7 +165,7 @@
 .ow-modal-body { padding: 20px 26px 24px; overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 9px; }
 .ow-modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 26px; border-top: 1px solid #EEF0F4; }
 
-.ow-l { font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #8B8478; margin-top: 6px; }
+.ow-l { font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #6B7280; margin-top: 6px; }
 .ow-req { color: #C65A1A; margin-left: 4px; }
 .ow-inline-map { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; background: none; border: none; padding: 0; cursor: pointer; font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #C65A1A; vertical-align: baseline; }
 .ow-inline-map:hover { text-decoration: underline; }
@@ -245,12 +245,12 @@
 
 .ow-full-info { display: flex; flex-direction: column; min-height: 0; padding: 22px 22px 16px; }
 .ow-full-head { flex: none; }
-.ow-full-state { display: inline-block; margin-bottom: 6px; font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #8B8478; }
+.ow-full-state { display: inline-block; margin-bottom: 6px; font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #6B7280; }
 .ow-full-state.stored { color: #2F7D5A; }
 .ow-full-state.prog { color: #B7791F; }
 .ow-full-state.away { color: #4A4863; }
 .ow-full-nm { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 25px; line-height: 1.15; margin: 0; color: #1C1B3A; }
-.ow-full-brand { margin: 4px 0 0; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+.ow-full-brand { margin: 4px 0 0; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; }
 .ow-full-scroll { flex: 1; min-height: 0; overflow-y: auto; margin: 10px 0 4px; }
 .ow-full-desc { margin: 0 0 6px; font: 400 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #4B5563; line-height: 1.5; }
 .ow-full-dl { margin: 0; }
@@ -280,7 +280,7 @@
 
 /* Detail / History tabs */
 .ow-full-tabs { display: flex; margin-top: 12px; border-bottom: 1px solid #EEF0F4; }
-.ow-full-tabs button { border: none; background: none; cursor: pointer; padding: 8px 0; margin-right: 18px; margin-bottom: -1px; font: 700 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; border-bottom: 2px solid transparent; }
+.ow-full-tabs button { border: none; background: none; cursor: pointer; padding: 8px 0; margin-right: 18px; margin-bottom: -1px; font: 700 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; border-bottom: 2px solid transparent; }
 .ow-full-tabs button:hover { color: #1C1B3A; }
 .ow-full-tabs button.on { color: #1C1B3A; border-bottom-color: #C65A1A; }
 
@@ -324,7 +324,7 @@
 .ow-wm-ic { flex: none; width: 34px; height: 34px; border-radius: 9px; background: #EEF2F7; color: #C65A1A; display: grid; place-items: center; }
 .ow-wm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .ow-wm-nm { font: 700 14px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; }
-.ow-wm-sub { font: 500 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+.ow-wm-sub { font: 500 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; }
 .ow-wm-input { flex: 1; }
 .ow-wm-acts { display: flex; align-items: center; gap: 6px; flex: none; }
 .ow-wm-icon { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid #E5E7EB; background: #FFFFFF; border-radius: 8px; color: #6B7280; cursor: pointer; }
@@ -366,9 +366,9 @@
 /* Contents rows read as compact line items. */
 .ow-case-list .ow-case-row { padding: 7px 6px; }
 .ow-case-list .ow-card-nm { font: 600 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; }
-.ow-case-list .ow-card-sub { font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+.ow-case-list .ow-card-sub { font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; }
 .ow-lug-qty { flex: none; font: 700 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; margin-left: 4px; }
-.ow-lug-pickhint { margin: 2px 2px 8px; font: 700 10px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #8B8478; }
+.ow-lug-pickhint { margin: 2px 2px 8px; font: 700 10px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #6B7280; }
 /* Per-item unpack: tick, split a quantity, choose a destination each. */
 .ow-lug-defnote { margin-left: 6px; font: 500 10px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #AEB4C2; }
 .ow-unpack-list { margin-top: 8px; }
@@ -394,7 +394,7 @@
 .ow-case-x:hover { background: #FBECEA; color: #C24632; }
 .ow-case-count { font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; }
 .ow-case-unpack { padding: 6px 4px; }
-.ow-case-unpack-note { margin-top: 10px; font: 500 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+.ow-case-unpack-note { margin-top: 10px; font: 500 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; }
 
 /* Person-page "+ Add" dropdown */
 .ow-addmenu { position: relative; }
@@ -414,11 +414,11 @@
 .ow-lug .ow-emptybig { padding: 20px 8px 26px; gap: 12px; }
 .ow-lug .ow-addtile-big { min-height: 148px; width: 220px; }
 .ow-lug-emptyic { width: 46px; height: 46px; border-radius: 999px; background: #EEF2F7; color: #C65A1A; display: grid; place-items: center; }
-.ow-lug .ow-eyebrow { display: block; margin-bottom: 4px; font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.ow-lug .ow-eyebrow { display: block; margin-bottom: 4px; font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 /* Right padding clears the absolutely-positioned close button so the state
    pill isn't clipped underneath it. */
 .ow-lug-detail-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding-right: 38px; }
-.ow-lug-back { display: inline-flex; align-items: center; gap: 5px; padding: 0; background: none; border: none; cursor: pointer; font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+.ow-lug-back { display: inline-flex; align-items: center; gap: 5px; padding: 0; background: none; border: none; cursor: pointer; font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; }
 .ow-lug-back:hover { color: #C65A1A; }
 .ow-lug-state { flex: none; font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #EEF0F4; color: #4A4863; }
 .ow-lug-state.stored { background: #E8F3EC; color: #2F7D5A; }
@@ -433,10 +433,10 @@
 .ow-lug-photos .ow-photos { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
 .ow-lug-photos .ow-photo-add { aspect-ratio: auto; min-height: 84px; }
 .ow-lug-photos .ow-photos, .ow-lug-ref .ow-photos { margin-top: 6px; }
-.ow-lug-plabel { display: flex; align-items: baseline; gap: 8px; font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.ow-lug-plabel { display: flex; align-items: baseline; gap: 8px; font: 700 9px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 .ow-lug-plabel span { font-size: 10px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #AEB4C2; }
 .ow-lug-ref { margin-top: 14px; }
-.ow-lug-contents-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 8px; font: 700 11px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; color: #8B8478; }
+.ow-lug-contents-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 8px; font: 700 11px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; color: #6B7280; }
 .ow-lug-add { display: flex; gap: 6px; }
 .ow-btn.sm { height: 30px; padding: 0 10px; font-size: 12px; }
 .ow-full-actions .ow-btn.ghost.danger { color: #C24632; }

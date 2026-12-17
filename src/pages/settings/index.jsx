@@ -1341,7 +1341,7 @@ const SettingsPage = () => {
               <RowNav ext label="FAQ" desc="Answers to common questions." onClick={() => window.open('/faq', '_blank', 'noopener')} />
               <RowNav label="Contact support" desc="Message the Cargo team — we’ll reply to you directly." onClick={() => { setSupportSent(false); setSupportMsg(''); setSupportErr(''); setSupportOpen(true); }} />
               <RowNav label="Report a bug" desc="Send feedback or flag an issue." onClick={() => window.dispatchEvent(new Event('cargo:open-feedback'))} />
-              <div className="set-r"><div className="set-r-main"><div className="set-r-label" style={{ color: '#8B8478', fontWeight: 400 }}>Version 1.0.0</div></div></div>
+              <div className="set-r"><div className="set-r-main"><div className="set-r-label" style={{ color: '#6B7280', fontWeight: 400 }}>Version 1.0.0</div></div></div>
             </Group>
           </>
         );
@@ -1378,7 +1378,7 @@ const SettingsPage = () => {
           <button
             type="button"
             onClick={() => { if (activeTenantId) navigate('/dashboard'); else window.location.href = '/dashboard'; }}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#8B8478', background: 'none', border: 'none', cursor: 'pointer', padding: 0, marginBottom: 16 }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#6B7280', background: 'none', border: 'none', cursor: 'pointer', padding: 0, marginBottom: 16 }}
           >
             <Icon name="ChevronLeft" size={16} /> {activeTenantId ? 'Back to Dashboard' : 'Back'}
           </button>
@@ -1408,7 +1408,7 @@ const SettingsPage = () => {
                     <div className={`set-nav-grp${gi === 0 ? ' first' : ''}`}>{group.grp}</div>
                     {group.items.map(item => (
                       <button key={item.id} className={`set-nav-it${activeSection === item.id ? ' active' : ''}`} onClick={() => { setActiveSection(item.id); setRailOpen(false); }} title={navCollapsed && !railNarrow ? item.label : undefined}>
-                        <Icon name={item.icon} size={18} color={activeSection === item.id ? '#C65A1A' : '#8B8478'} />
+                        <Icon name={item.icon} size={18} color={activeSection === item.id ? '#C65A1A' : '#6B7280'} />
                         <span>{item.label}</span>
                       </button>
                     ))}
@@ -1420,7 +1420,7 @@ const SettingsPage = () => {
                     {/* One entry that jumps straight to the vessel settings page,
                         which hosts its own sections (profile, locations, roles…). */}
                     <button className="set-nav-it" onClick={() => navigate('/settings/vessel')} title={navCollapsed ? 'Vessel settings' : undefined}>
-                      <Icon name="Ship" size={18} color="#8B8478" />
+                      <Icon name="Ship" size={18} color="#6B7280" />
                       <span>Vessel settings</span>
                       <Icon name="ArrowUpRight" size={14} className="set-ext" />
                     </button>
@@ -1459,7 +1459,7 @@ const SettingsPage = () => {
                   Send us a message and we’ll get back to you at <strong>{acct.email || 'your account email'}</strong>.
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 10, background: '#F8FAFC', border: '1px solid #E5E7EB', marginBottom: 12 }}>
-                  <Icon name="User" size={15} color="#8B8478" />
+                  <Icon name="User" size={15} color="#6B7280" />
                   <span style={{ fontSize: 12.5, color: '#6B7280' }}>
                     {acct.name || 'You'}{acct.tenant ? ` · ${acct.tenant}` : ''}
                   </span>

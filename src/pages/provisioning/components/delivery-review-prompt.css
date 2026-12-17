@@ -47,7 +47,7 @@
 }
 .drp-detail-cap { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #AEB4C2; margin-bottom: 1px; }
 .drp-sub { display: flex; align-items: center; gap: 12px; }
-.drp-sub .l { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: #8B8478; min-width: 62px; }
+.drp-sub .l { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: #6B7280; min-width: 62px; }
 
 .drp-note {
   width: 100%; box-sizing: border-box; resize: vertical; min-height: 56px;
@@ -66,7 +66,7 @@
 .drp-save:disabled { opacity: 0.5; cursor: default; }
 
 .drp-foot { margin-top: 16px; text-align: center; }
-.drp-later { background: none; border: none; cursor: pointer; font-family: inherit; font-size: 12.5px; color: #8B8478; padding: 4px; }
+.drp-later { background: none; border: none; cursor: pointer; font-family: inherit; font-size: 12.5px; color: #6B7280; padding: 4px; }
 .drp-later:hover { color: #1C1B3A; }
 .drp-done-btn { background: none; border: none; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 700; color: #C65A1A; padding: 4px 8px; }
 .drp-done-btn:hover { color: #B14E16; }

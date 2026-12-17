@@ -20,7 +20,7 @@
   font-size: 30px; line-height: 1; color: #1C1B3A;
 }
 .fbi-title em { font-style: italic; color: #C65A1A; }
-.fbi-sub { margin: 8px 0 22px; font-size: 13px; color: #8B8478; }
+.fbi-sub { margin: 8px 0 22px; font-size: 13px; color: #6B7280; }
 
 .fbi-filters { display: flex; gap: 8px; }
 .fbi-chip {
@@ -33,7 +33,7 @@
 }
 .fbi-chip.is-on { background: #C65A1A; border-color: #C65A1A; color: #FFFFFF; }
 
-.fbi-empty { padding: 40px 0; text-align: center; color: #8B8478; font-size: 14px; }
+.fbi-empty { padding: 40px 0; text-align: center; color: #6B7280; font-size: 14px; }
 
 .fbi-list { list-style: none; margin: 0; padding: 0; }
 .fbi-item {
@@ -48,7 +48,7 @@
 .fbi-item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .fbi-who { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .fbi-name { font-size: 14px; font-weight: 600; color: #1C1B3A; }
-.fbi-email { font-size: 12px; color: #8B8478; }
+.fbi-email { font-size: 12px; color: #6B7280; }
 .fbi-when { font-size: 11px; color: #AEB4C2; white-space: nowrap; }
 
 .fbi-msg {
@@ -74,7 +74,7 @@
   padding: 3px 9px; border-radius: 999px;
   background: #EEF2F7; color: #C65A1A; font-weight: 600;
 }
-.fbi-tag.soft { background: #F3F4F5; color: #8B8478; font-weight: 500; }
+.fbi-tag.soft { background: #F3F4F5; color: #6B7280; font-weight: 500; }
 
 .fbi-item-actions { display: flex; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #F0F1F5; }
 .fbi-act {

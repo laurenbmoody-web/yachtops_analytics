@@ -11,16 +11,16 @@
 .att-back svg { color: inherit; }
 
 .att-meta { margin-bottom: 12px; }
-.att-loading, .att-empty { font-size: 14px; color: #8B8478; margin-top: 32px; }
+.att-loading, .att-empty { font-size: 14px; color: #6B7280; margin-top: 32px; }
 
 .att-summary { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
 .att-summary-val { font: 700 15px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; font-variant-numeric: tabular-nums; }
-.att-summary-lbl { font-size: 12.5px; color: #8B8478; }
+.att-summary-lbl { font-size: 12.5px; color: #6B7280; }
 .att-summary-sep { color: #C9CDD6; margin: 0 4px; }
 
 .att-sec-r { display: inline-flex; align-items: center; gap: 14px; }
 .att-winmode { display: inline-flex; gap: 2px; padding: 2px; background: #F0F1F5; border-radius: 8px; }
-.att-winmode button { border: 0; background: none; cursor: pointer; padding: 4px 9px; border-radius: 6px; font: 700 11px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+.att-winmode button { border: 0; background: none; cursor: pointer; padding: 4px 9px; border-radius: 6px; font: 700 11px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; }
 .att-winmode button.on { background: #FFFFFF; color: #1C6DB4; box-shadow: 0 1px 2px rgba(28,27,58,0.08); }
 
 /* ── toolbar: search + department + sort ─────────────────────────────── */
@@ -44,7 +44,7 @@
 }
 .att-tool:hover { border-color: #C9CED6; }
 .att-tool.on { border-color: #C65A1A; color: #C65A1A; }
-.att-tool svg { color: #8B8478; flex: none; }
+.att-tool svg { color: #6B7280; flex: none; }
 .att-tool.on svg { color: #C65A1A; }
 .att-tool-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #C65A1A; color: #FFFFFF; font-size: 11px; font-weight: 700; }
 .att-caret { transition: transform .15s ease; }
@@ -68,7 +68,7 @@
 .att-filterpanel { min-width: 264px; padding: 14px; overflow: visible; }
 .att-fgroup { margin-bottom: 14px; }
 .att-fgroup:last-of-type { margin-bottom: 8px; }
-.att-flabel { margin: 0 0 8px; font: 700 8.5px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #8B8478; }
+.att-flabel { margin: 0 0 8px; font: 700 8.5px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #6B7280; }
 
 .att-fdd { position: relative; }
 .att-fdd-btn {
@@ -79,7 +79,7 @@
 }
 .att-fdd-btn:hover { border-color: #C9CED6; }
 .att-fdd-btn.open { border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); }
-.att-fdd-btn svg { color: #8B8478; flex: none; }
+.att-fdd-btn svg { color: #6B7280; flex: none; }
 .att-fdd-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .att-fdd-menu {
   position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 60;
@@ -101,7 +101,7 @@
 .att-fmode { display: inline-flex; gap: 2px; padding: 2px; background: #F0F1F5; border-radius: 8px; }
 .att-fmode button {
   border: 0; background: none; cursor: pointer; padding: 4px 9px; border-radius: 6px;
-  font: 600 11px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 600 11px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
 }
 .att-fmode button.on { background: #FFFFFF; color: #C65A1A; box-shadow: 0 1px 2px rgba(28,27,58,0.08); }
 
@@ -138,8 +138,8 @@
 .att-name { font: 600 14px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .att-name-btn { min-width: 0; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 .att-name-btn:hover { color: #C65A1A; text-decoration: underline; text-underline-offset: 2px; }
-.att-value { justify-self: end; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.att-loc { font-size: 12.5px; color: #8B8478; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att-value { justify-self: end; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.att-loc { font-size: 12.5px; color: #6B7280; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .att-metric { justify-self: end; font: 700 13px 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #1C1B3A; white-space: nowrap; }
 .att-metric.tone-red { color: #B42318; }
 .att-metric.tone-amber { color: #C65A1A; }

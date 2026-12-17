@@ -35,7 +35,7 @@
 }
 .tj-headline em { font-style: italic; font-weight: 400; color: #C65A1A; text-transform: none; }
 .tj-headline .punc { color: #1C1B3A; }
-.tj-subtitle { font-size: 13px; color: #8B8478; margin: 7px 0 0; }
+.tj-subtitle { font-size: 13px; color: #6B7280; margin: 7px 0 0; }
 .tj-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
 /* ── buttons ────────────────────────────────────────────────── */
@@ -112,7 +112,7 @@
   font-size: 11px; font-weight: 700;
   display: flex; align-items: center; justify-content: center;
 }
-.tj-tool-lead { color: #8B8478; font-weight: 500; }
+.tj-tool-lead { color: #6B7280; font-weight: 500; }
 
 /* dropdown menus (sort / department) */
 .tj-menuwrap { position: relative; }
@@ -148,7 +148,7 @@
 .tj-fp-label {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478; margin: 0 0 8px;
+  text-transform: uppercase; color: #6B7280; margin: 0 0 8px;
 }
 .tj-fp-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .tj-fp-opt {
@@ -167,7 +167,7 @@
 }
 .tj-fp-clear {
   background: none; border: none; cursor: pointer; padding: 0;
-  font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
 }
 .tj-fp-clear:hover { color: #C65A1A; }
 .tj-fp-done {
@@ -189,7 +189,7 @@
 .tj-chip button:hover { opacity: 0.7; }
 .tj-chips-clear {
   background: none; border: none; cursor: pointer; padding: 0 4px;
-  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
 }
 .tj-chips-clear:hover { color: #C65A1A; }
 
@@ -233,11 +233,11 @@
 .tj-col-sub {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: #8B8478; margin: 4px 0 0;
+  text-transform: uppercase; color: #6B7280; margin: 4px 0 0;
 }
 .tj-col-count {
   font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif;
-  color: #8B8478; white-space: nowrap; flex-shrink: 0;
+  color: #6B7280; white-space: nowrap; flex-shrink: 0;
   font-variant-numeric: tabular-nums; padding-top: 4px;
   /* Last in the header whatever else lands beside the title — the count is
      the number you scan down the strip for, so it stays pinned to the right
@@ -262,7 +262,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-col-menubtn {
   width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px;
   display: flex; align-items: center; justify-content: center;
-  background: none; border: none; cursor: pointer; color: #8B8478;
+  background: none; border: none; cursor: pointer; color: #6B7280;
   transition: background 0.12s, color 0.12s;
 }
 .tj-col-menubtn:hover { background: #F5F6F8; color: #1C1B3A; }
@@ -291,7 +291,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-addjob {
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px;
   padding: 9px; border-radius: 10px; border: 1px solid transparent; background: #F6F8FB;
-  font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   cursor: pointer; transition: color 0.14s, border-color 0.14s, background 0.14s;
 }
 .tj-addjob:hover { color: #C65A1A; border-color: #F3D9CB; background: #EEF2F7; }
@@ -316,11 +316,11 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   color: #1C1B3A; line-height: 1.4;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.tj-card.done .tj-card-title { text-decoration: line-through; color: #8B8478; }
+.tj-card.done .tj-card-title { text-decoration: line-through; color: #6B7280; }
 .tj-card-meta {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   margin-top: 7px;
-  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
   font-variant-numeric: tabular-nums;
 }
 .tj-card-meta .tj-repeat { display: inline-flex; align-items: center; color: #AEB4C2; }
@@ -419,7 +419,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   border: none; border-top: 1px solid #F0F1F5; background: transparent;
   padding: 12px 2px 4px; margin: 12px 0 2px; cursor: pointer; text-align: left;
   font: 700 10.5px 'Inter', system-ui, sans-serif; letter-spacing: 0.08em;
-  text-transform: uppercase; color: #8B8478; transition: color 0.12s;
+  text-transform: uppercase; color: #6B7280; transition: color 0.12s;
 }
 .tj-donebar:hover { color: #1C1B3A; }
 .tj-donecheck {
@@ -442,7 +442,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 }
 .tj-empty-ico svg { color: #C65A1A; }
 .tj-empty-t { font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; margin: 0 0 4px; }
-.tj-empty-s { font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; margin: 0; }
+.tj-empty-s { font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; margin: 0; }
 
 /* ── new board tile ─────────────────────────────────────────── */
 .tj-newboard {
@@ -462,7 +462,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif;
   font-weight: 400; font-size: 20px; color: #1C1B3A; margin: 0 0 5px;
 }
-.tj-newboard-s { font: 400 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; margin: 0; }
+.tj-newboard-s { font: 400 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; margin: 0; }
 
 /* ── loading skeleton ───────────────────────────────────────── */
 .tj-skel { background: #EDEFF3; border-radius: 8px; animation: tjpulse 1.5s ease-in-out infinite; }
@@ -473,7 +473,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   border: 2px solid #F3D9CB; border-top-color: #C65A1A;
   animation: tjspin 0.8s linear infinite;
 }
-.tj-loading p { font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; margin: 0; }
+.tj-loading p { font: 500 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280; margin: 0; }
 
 /* ── move-board modal (portaled — scoped under tjm-) ────────── */
 .tjm-panel {
@@ -487,9 +487,9 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif;
   font-weight: 400; font-size: 24px; margin: 0; color: #1C1B3A;
 }
-.tjm-x { background: none; border: none; cursor: pointer; color: #8B8478; display: flex; padding: 4px; border-radius: 8px; }
+.tjm-x { background: none; border: none; cursor: pointer; color: #6B7280; display: flex; padding: 4px; border-radius: 8px; }
 .tjm-x:hover { color: #1C1B3A; background: #F5F6F8; }
-.tjm-sub { font-size: 12.5px; color: #8B8478; margin: 0 0 14px; }
+.tjm-sub { font-size: 12.5px; color: #6B7280; margin: 0 0 14px; }
 .tjm-sub strong { color: #1C1B3A; font-weight: 600; }
 .tjm-list { display: flex; flex-direction: column; gap: 3px; max-height: 280px; overflow-y: auto; }
 .tjm-item {
@@ -580,7 +580,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-back:hover svg { transform: translateX(-2px); }
 
 /* current-selection suffix on a toolbar button ("Sort · Due date") */
-.tj-tool-cur { color: #8B8478; font-weight: 500; }
+.tj-tool-cur { color: #6B7280; font-weight: 500; }
 .tj-tool.on .tj-tool-cur { color: rgba(255,255,255,0.82); }
 
 /* menu footer — Reset / Done, matching the crew-management dropdowns */
@@ -591,7 +591,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 }
 .tj-menu-clear {
   background: none; border: none; padding: 0; cursor: pointer;
-  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478;
+  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #6B7280;
 }
 .tj-menu-clear:hover:not(:disabled) { color: #C65A1A; }
 .tj-menu-clear:disabled { opacity: 0.45; cursor: default; }
@@ -646,7 +646,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-lane.overdue .tj-lane-head { border-bottom-color: #B4443B; }
 .tj-lane-lbl {
   font: 700 11px 'Inter', system-ui, sans-serif; letter-spacing: 0.08em;
-  text-transform: uppercase; color: #8B8478; white-space: nowrap;
+  text-transform: uppercase; color: #6B7280; white-space: nowrap;
 }
 .tj-lane.today .tj-lane-lbl { color: #C65A1A; }
 .tj-lane.overdue .tj-lane-lbl { color: #B4443B; }
@@ -732,7 +732,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   border-radius: 12px; box-shadow: 0 24px 60px -16px rgba(28,27,58,0.32); padding: 7px;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 .tj-qa-ph { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-  color: #8B8478; padding: 3px 6px 7px; margin: 0; }
+  color: #6B7280; padding: 3px 6px 7px; margin: 0; }
 .tj-qa-ph.sub { padding-top: 9px; border-top: 1px solid #F0F1F5; margin-top: 4px; }
 .tj-qa-ava.sm.team { background: #EEF2F7; color: #6B7280; }
 .tj-qa-list { display: flex; flex-direction: column; gap: 1px; }
@@ -744,10 +744,10 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-qa-row.on svg { color: #C65A1A; margin-left: auto; }
 .tj-qa-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tj-qa-prio { width: 9px; height: 9px; border-radius: 999px; flex: none; }
-.tj-qa-empty { font-size: 12.5px; color: #8B8478; padding: 6px 8px; margin: 0; }
+.tj-qa-empty { font-size: 12.5px; color: #6B7280; padding: 6px 8px; margin: 0; }
 .tj-qa-clear { display: flex; align-items: center; gap: 7px; width: 100%; margin-top: 4px;
   padding: 8px; border: none; border-top: 1px solid #F0F1F5; background: none; cursor: pointer;
-  color: #8B8478; font-size: 12.5px; }
+  color: #6B7280; font-size: 12.5px; }
 .tj-qa-clear:hover { color: #B4443B; }
 .tj-qa-dues { display: flex; gap: 6px; padding: 0 2px 8px; }
 .tj-qa-due { flex: 1; min-width: 0; padding: 7px 4px; border: 1px solid #E5E7EB; border-radius: 8px;
@@ -755,7 +755,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   white-space: nowrap; }
 .tj-qa-due:hover { border-color: #C65A1A; color: #C65A1A; background: #FFFFFF; }
 .tj-qa-date { display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 2px 6px; font-size: 12px; color: #8B8478; }
+  padding: 2px 6px; font-size: 12px; color: #6B7280; }
 .tj-qa-date input { border: 1px solid #E5E7EB; border-radius: 7px; padding: 5px 7px;
   font: inherit; color: #1C1B3A; }
 .tj-qa-date input:focus { outline: none; border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198,90,26,0.14); }
@@ -779,7 +779,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-uphead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .tj-uptitle { font: 400 19px 'DM Serif Display', Georgia, serif; color: #1C1B3A; }
 .tj-upgroup.overdue .tj-uptitle { color: #B4443B; }
-.tj-upcount { font-size: 11px; font-weight: 700; color: #8B8478; background: #EEF2F7;
+.tj-upcount { font-size: 11px; font-weight: 700; color: #6B7280; background: #EEF2F7;
   border-radius: 999px; padding: 2px 9px; font-variant-numeric: tabular-nums; }
 .tj-upgroup.overdue .tj-upcount { color: #B4443B; background: #FBEDEC; }
 .tj-uplist { display: flex; flex-direction: column; gap: 8px; }
@@ -797,13 +797,13 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   border: none; background: transparent; border-radius: 0;
   padding: 4px 2px 9px; margin: 0 0 2px; cursor: pointer; text-align: left;
   font: 700 10.5px 'Inter', system-ui, sans-serif; letter-spacing: 0.08em;
-  text-transform: uppercase; color: #8B8478; transition: color 0.12s;
+  text-transform: uppercase; color: #6B7280; transition: color 0.12s;
 }
 .tj-anytimebar:hover { color: #1C1B3A; }
 /* When Anytime is the only open content it is shown expanded as a plain label
    (no chevron, nothing to collapse into). */
 .tj-anytimebar.as-label { cursor: default; }
-.tj-anytimebar.as-label:hover { color: #8B8478; }
+.tj-anytimebar.as-label:hover { color: #6B7280; }
 .tj-anytimecnt {
   font-size: 10px; font-weight: 700; color: #AEB4C2;
   font-variant-numeric: tabular-nums;
@@ -824,7 +824,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-fromteams-group { display: flex; flex-direction: column; gap: 8px; }
 .tj-fromteams-sender {
   margin: 0; font: 700 10px 'Inter', system-ui, sans-serif; letter-spacing: 0.06em;
-  text-transform: uppercase; color: #8B8478;
+  text-transform: uppercase; color: #6B7280;
 }
 
 /* A day marker separates the dated jobs into their days. */
@@ -832,7 +832,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 .tj-daymarker { display: flex; align-items: center; gap: 10px; padding: 4px 2px 9px; }
 .tj-daylbl {
   font: 700 10.5px 'Inter', system-ui, sans-serif; letter-spacing: 0.08em;
-  text-transform: uppercase; color: #8B8478; white-space: nowrap;
+  text-transform: uppercase; color: #6B7280; white-space: nowrap;
 }
 .tj-daygroup.overdue .tj-daylbl { color: #B4443B; }
 .tj-dayline { flex: 1; height: 1px; background: #E5E7EB; }

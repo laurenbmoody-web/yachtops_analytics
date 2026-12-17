@@ -11,7 +11,7 @@
 .ufs-t {
   display: inline-flex; align-items: center; gap: 7px;
   font: 700 9px/1 'Inter', system-ui, sans-serif;
-  letter-spacing: 1px; text-transform: uppercase; color: #8B8478;
+  letter-spacing: 1px; text-transform: uppercase; color: #6B7280;
   white-space: nowrap;
 }
 .ufs-t svg { color: #C65A1A; }
@@ -38,7 +38,7 @@
 .ufs-btn.primary:hover { background: #B14E16; }
 .ufs-btn:disabled { opacity: .55; cursor: default; }
 
-.ufs-none { font: 400 13px/1.5 'Inter', system-ui, sans-serif; color: #8B8478; margin: 2px 0 0; }
+.ufs-none { font: 400 13px/1.5 'Inter', system-ui, sans-serif; color: #6B7280; margin: 2px 0 0; }
 
 /* Read ledger — two-ish columns of label/value rows, grouped. */
 .ufs-ledger {
@@ -58,7 +58,7 @@
 .ufs-lrow .v { font: 600 13px/1.3 'Inter', system-ui, sans-serif; color: #1C1B3A; text-align: right; }
 .ufs-notes {
   margin: 12px 0 0; font: 400 12px/1.5 'Inter', system-ui, sans-serif;
-  color: #8B8478; font-style: italic;
+  color: #6B7280; font-style: italic;
 }
 
 /* Edit mode */
