@@ -66,9 +66,11 @@ const DutySetsRotationManagement = () => {
   // ── Derive user department info ──
   const normalizedTenantRole = tenantRole?.toUpperCase()?.trim();
   const isCommandUser = normalizedTenantRole === 'COMMAND' || hasCommandAccess(currentUser);
-  const isChiefOrHod = !isCommandUser && (
+  // HOD is pinned to their own department. Chief can switch into other
+  // departments (to view, not edit — see canEdit below).
+  const isHodUser = !isCommandUser && normalizedTenantRole === 'HOD' && !hasChiefAccess(currentUser);
+  const isChiefUser = !isCommandUser && !isHodUser && (
     normalizedTenantRole === 'CHIEF' ||
-    normalizedTenantRole === 'HOD' ||
     hasChiefAccess(currentUser)
   );
   const userDepartmentId = currentTenantMember?.department_id || null;
@@ -80,9 +82,17 @@ const DutySetsRotationManagement = () => {
   const actingUserId = session?.user?.id || currentUser?.id || null;
 
   // ── Effective department_id to use ──
-  const effectiveDepartmentId = isChiefOrHod
+  // HOD is locked to their own department; COMMAND and CHIEF follow the picker.
+  const effectiveDepartmentId = isHodUser
     ? userDepartmentId
     : selectedDepartmentId;
+
+  // ── Edit vs view ──
+  // COMMAND edits anywhere. CHIEF and HOD edit only their OWN department; a
+  // chief who has switched into another department can look but not touch,
+  // mirroring the Jobs board.
+  const isOwnDeptView = !!effectiveDepartmentId && effectiveDepartmentId === userDepartmentId;
+  const canEdit = isCommandUser || isOwnDeptView;
 
   // ── Fetch departments ──
   const fetchDepartments = useCallback(async () => {
@@ -111,24 +121,22 @@ const DutySetsRotationManagement = () => {
     }
   }, [activeTenantId, loadingTenant, fetchDepartments]);
 
-  // ── Set default selectedDepartmentId once departments load ──
-  // Everyone lands on their OWN department first — COMMAND included — so the
-  // page opens on the same team as the Jobs board rather than jumping to the
-  // first department alphabetically (e.g. Admin). A COMMAND user with no home
-  // department falls back to the first department, since there's nowhere
-  // narrower to land them. The fallback waits for the tenant to finish loading
-  // so we don't briefly pick the wrong department before userDepartmentId is known.
+  // ── Set default selectedDepartmentId once ──
+  // Everyone lands on their OWN department first — COMMAND and CHIEF included —
+  // so the page opens on the same team as the Jobs board rather than jumping to
+  // the first department alphabetically (e.g. Admin). This runs only while no
+  // department is selected yet, so once a COMMAND or CHIEF user switches, we
+  // don't yank them back. A user with no home department falls back to the
+  // first department (waiting for the tenant to load so we don't pick wrongly).
+  // HOD ignores this — effectiveDepartmentId is pinned to their own department.
   useEffect(() => {
-    if (isChiefOrHod && userDepartmentId) {
+    if (selectedDepartmentId) return;
+    if (userDepartmentId) {
       setSelectedDepartmentId(userDepartmentId);
-    } else if (isCommandUser && !selectedDepartmentId) {
-      if (userDepartmentId) {
-        setSelectedDepartmentId(userDepartmentId);
-      } else if (!loadingTenant && departments?.length > 0) {
-        setSelectedDepartmentId(departments?.[0]?.id);
-      }
+    } else if (!loadingTenant && departments?.length > 0) {
+      setSelectedDepartmentId(departments?.[0]?.id);
     }
-  }, [isChiefOrHod, isCommandUser, userDepartmentId, departments, selectedDepartmentId, loadingTenant]);
+  }, [userDepartmentId, departments, selectedDepartmentId, loadingTenant]);
 
   // ── Fetch duty_set_templates from Supabase ──
   const fetchTemplates = useCallback(async () => {
@@ -480,9 +488,10 @@ const DutySetsRotationManagement = () => {
   );
 
   // ── Department picker — same control on every view's toolbar row ──
-  // COMMAND can switch department; CHIEF/HOD are locked to their own (a chip).
+  // COMMAND and CHIEF can switch department (chief = view-only elsewhere);
+  // HOD is locked to their own (a chip).
   const renderDeptPicker = () => {
-    if (isCommandUser && departments?.length > 0) {
+    if ((isCommandUser || isChiefUser) && departments?.length > 0) {
       return (
         <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
           <button className="dsr-tool" onClick={() => { setShowDeptMenu(v => !v); setShowSortMenu(false); }}>
@@ -507,7 +516,7 @@ const DutySetsRotationManagement = () => {
         </div>
       );
     }
-    if (isChiefOrHod && userDepartmentId && departments?.length > 0) {
+    if (isHodUser && userDepartmentId && departments?.length > 0) {
       return (
         <span className="dsr-deptchip">
           <Icon name="Building2" size={14} />
@@ -517,6 +526,14 @@ const DutySetsRotationManagement = () => {
     }
     return null;
   };
+
+  // A read-only marker for chiefs who've switched into another department.
+  const renderViewOnlyTag = () => (!canEdit ? (
+    <span className="dsr-viewonly" title="You can view this department but only edit your own">
+      <Icon name="Eye" size={13} />
+      View only
+    </span>
+  ) : null);
 
   // Show loading while auth is bootstrapping
   if (!bootstrapComplete) {
@@ -582,14 +599,17 @@ const DutySetsRotationManagement = () => {
             </h1>
           </div>
           <div className="dsr-actions">
+            {renderViewOnlyTag()}
             <button className="dsr-btn ghost" title="Export the schedule">
               <Icon name="Download" size={15} />
               <span className="hidden sm:inline">Export schedule</span>
             </button>
-            <button className="dsr-btn primary" onClick={() => setShowCreateTemplate(true)}>
-              <Icon name="Plus" size={15} />
-              New duty
-            </button>
+            {canEdit && (
+              <button className="dsr-btn primary" onClick={() => setShowCreateTemplate(true)}>
+                <Icon name="Plus" size={15} />
+                New duty
+              </button>
+            )}
           </div>
         </div>
 
@@ -681,29 +701,41 @@ const DutySetsRotationManagement = () => {
                           <p className="dsr-menu-empty">No bundles yet. Group duties that should go to one person.</p>
                         ) : (
                           bundles.map(b => (
-                            <button
-                              key={b?.id}
-                              className="dsr-menuitem"
-                              onClick={() => { setEditingBundle(b); setShowBundleMenu(false); }}
-                            >
-                              <span className="dsr-menuitem-main">
-                                <Icon name="Layers" size={13} />
-                                {b?.name}
-                              </span>
-                              <span className="dsr-menuitem-count">{(b?.template_ids || [])?.length}</span>
-                            </button>
+                            canEdit ? (
+                              <button
+                                key={b?.id}
+                                className="dsr-menuitem"
+                                onClick={() => { setEditingBundle(b); setShowBundleMenu(false); }}
+                              >
+                                <span className="dsr-menuitem-main">
+                                  <Icon name="Layers" size={13} />
+                                  {b?.name}
+                                </span>
+                                <span className="dsr-menuitem-count">{(b?.template_ids || [])?.length}</span>
+                              </button>
+                            ) : (
+                              <div key={b?.id} className="dsr-menuitem static">
+                                <span className="dsr-menuitem-main">
+                                  <Icon name="Layers" size={13} />
+                                  {b?.name}
+                                </span>
+                                <span className="dsr-menuitem-count">{(b?.template_ids || [])?.length}</span>
+                              </div>
+                            )
                           ))
                         )}
-                        <div className="dsr-menu-foot">
-                          <span />
-                          <button
-                            className="dsr-menu-done"
-                            disabled={!templates?.length}
-                            onClick={() => { setEditingBundle({}); setShowBundleMenu(false); }}
-                          >
-                            + New bundle
-                          </button>
-                        </div>
+                        {canEdit && (
+                          <div className="dsr-menu-foot">
+                            <span />
+                            <button
+                              className="dsr-menu-done"
+                              disabled={!templates?.length}
+                              onClick={() => { setEditingBundle({}); setShowBundleMenu(false); }}
+                            >
+                              + New bundle
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -746,14 +778,18 @@ const DutySetsRotationManagement = () => {
                         </>
                       ) : (
                         <>
-                          <button
-                            className="dsr-cat-name"
-                            onClick={() => handleStartRenameCategory(category)}
-                            title="Rename category"
-                          >
-                            {category}
-                            <Icon name="Pencil" size={13} />
-                          </button>
+                          {canEdit ? (
+                            <button
+                              className="dsr-cat-name"
+                              onClick={() => handleStartRenameCategory(category)}
+                              title="Rename category"
+                            >
+                              {category}
+                              <Icon name="Pencil" size={13} />
+                            </button>
+                          ) : (
+                            <span className="dsr-cat-name static">{category}</span>
+                          )}
                           <span className="dsr-cat-count">
                             {categoryTemplates?.length} {categoryTemplates?.length === 1 ? 'template' : 'templates'}
                           </span>
@@ -771,6 +807,7 @@ const DutySetsRotationManagement = () => {
                           onEdit={setEditingTemplate}
                           lastDoneById={lastDoneById}
                           bundleNames={bundleNamesByTemplate[template?.id] || []}
+                          canEdit={canEdit}
                         />
                       ))}
                     </div>
@@ -788,7 +825,9 @@ const DutySetsRotationManagement = () => {
                     <p className="dsr-empty-s">
                       {searchQuery || filterBoard !== 'all'
                         ? 'Try adjusting your search or filter.'
-                        : 'Create your first one with the “New duty” button above.'}
+                        : canEdit
+                          ? 'Create your first one with the “New duty” button above.'
+                          : 'This department has no duties set up yet.'}
                     </p>
                   </div>
                 )}
@@ -866,6 +905,7 @@ const DutySetsRotationManagement = () => {
                   currentUserId={actingUserId}
                   memberFilter={schedSearch}
                   memberSort={schedSort}
+                  canEdit={canEdit}
                 />
               </div>
             </div>

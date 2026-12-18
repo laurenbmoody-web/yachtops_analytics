@@ -79,7 +79,7 @@ const deleteJobForAssignment = async (linkedJobId) => {
   }
 };
 
-const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentUserId, memberFilter = '', memberSort = 'default' }) => {
+const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentUserId, memberFilter = '', memberSort = 'default', canEdit = true }) => {
   const [selectedWeek, setSelectedWeek] = useState(0);
   const [members, setMembers] = useState([]);
   const [includedMemberIds, setIncludedMemberIds] = useState([]);
@@ -259,6 +259,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
 
   // ── Handle day cell click ──
   const handleDayClick = (memberId, date) => {
+    if (!canEdit) return; // view-only (e.g. a chief looking at another department)
     setAssignModal({ memberId, date });
   };
 
@@ -393,12 +394,14 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
     setDragging(true);
   };
   const handleCellDragOver = (memberId, date) => (e) => {
+    if (!canEdit) return;
     e.preventDefault();
     if (e?.dataTransfer) e.dataTransfer.dropEffect = 'copy';
     const key = `${memberId}__${formatDateKey(date)}`;
     if (dragOverKey !== key) setDragOverKey(key);
   };
   const handleCellDrop = (memberId, date) => async (e) => {
+    if (!canEdit) return;
     e.preventDefault();
     setDragOverKey(null);
     setDragging(false);
@@ -738,7 +741,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
   return (
     <div className="rc">
       {/* Duty palette — drag a duty (or a whole bundle) onto any day cell */}
-      {templates?.length > 0 && (
+      {canEdit && templates?.length > 0 && (
         <div className="rc-palette">
           <span className="rc-palette-label">
             <Icon name="Hand" size={13} />
@@ -787,6 +790,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
               <Icon name="ChevronRight" size={16} />
             </button>
           </div>
+          {canEdit && (
           <div className="rc-gridbar-actions">
             <button
               onClick={handleClearWeek}
@@ -807,6 +811,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
               <span>{autoRotating ? 'Filling…' : 'Auto-fill'}</span>
             </button>
           </div>
+          )}
         </div>
 
         {/* Header row */}
@@ -937,10 +942,12 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
                   onDragOver={handleCellDragOver(member?.id, date)}
                   onDragLeave={() => { if (dragOverKey === cellKey) setDragOverKey(null); }}
                   onDrop={handleCellDrop(member?.id, date)}
-                  className={`rc-cell rc-daycell${entries?.length ? ' filled' : ''}${isOver ? ' dragover' : ''}`}
-                  title={entries?.length
-                    ? `${entries?.map(e => e?.name)?.join(' + ')} — click to change`
-                    : `Assign duty to ${member?.name} on ${date?.toLocaleDateString(dateLocale())}`}
+                  className={`rc-cell rc-daycell${entries?.length ? ' filled' : ''}${isOver ? ' dragover' : ''}${canEdit ? '' : ' ro'}`}
+                  title={canEdit
+                    ? (entries?.length
+                      ? `${entries?.map(e => e?.name)?.join(' + ')} — click to change`
+                      : `Assign duty to ${member?.name} on ${date?.toLocaleDateString(dateLocale())}`)
+                    : entries?.map(e => e?.name)?.join(' + ')}
                 >
                   {entries?.length > 0 ? (
                     <span className="rc-dutystack">
@@ -952,7 +959,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
                       ))}
                     </span>
                   ) : (
-                    <span className="rc-addhint"><Icon name="Plus" size={13} /></span>
+                    canEdit ? <span className="rc-addhint"><Icon name="Plus" size={13} /></span> : null
                   )}
                 </div>
               );
