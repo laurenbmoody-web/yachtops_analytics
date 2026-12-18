@@ -4,7 +4,7 @@ import '../duty-sets.css';
 import { groupTemplateTasks } from '../../team-jobs-management/utils/dutyTasks';
 import { isoToUK } from '../../../utils/dateFormat';
 
-const DutySetTemplateCard = ({ template, onDuplicate, onDelete, onEdit, lastDoneById = {}, bundleNames = [] }) => {
+const DutySetTemplateCard = ({ template, onDuplicate, onDelete, onEdit, lastDoneById = {}, bundleNames = [], canEdit = true }) => {
   const [showMenu, setShowMenu] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const menuRef = useRef(null);
@@ -27,6 +27,7 @@ const DutySetTemplateCard = ({ template, onDuplicate, onDelete, onEdit, lastDone
     <div className="dsr-card">
       <div className="dsr-card-head">
         <h3 className="dsr-card-title">{template?.name}</h3>
+        {canEdit && (
         <div className="dsr-menuwrap" ref={menuRef}>
           <button
             onClick={() => setShowMenu(!showMenu)}
@@ -58,6 +59,7 @@ const DutySetTemplateCard = ({ template, onDuplicate, onDelete, onEdit, lastDone
             </div>
           )}
         </div>
+        )}
       </div>
 
       <div className="dsr-card-meta">
