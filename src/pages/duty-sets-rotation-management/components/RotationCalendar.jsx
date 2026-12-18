@@ -87,6 +87,8 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
   const [assignments, setAssignments] = useState({});
   const [loadingMembers, setLoadingMembers] = useState(false);
   const [assignModal, setAssignModal] = useState(null); // { memberId, date }
+  const [movePrompt, setMovePrompt] = useState(null); // confirm moving a duty off another crew member
+  const [moving, setMoving] = useState(false);
   const [savingAssignment, setSavingAssignment] = useState(false);
   const [autoRotating, setAutoRotating] = useState(false);
   const [clearingWeek, setClearingWeek] = useState(false);
@@ -425,6 +427,19 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
     const key = `${memberId}__${formatDateKey(date)}`;
     if (dragOverKey !== key) setDragOverKey(key);
   };
+  // Is this duty already on a DIFFERENT crew member that day? A duty is one
+  // person's job per day, so dropping it elsewhere should move it, not clone it.
+  const findDutyElsewhere = (templateId, date, exceptMemberId) => {
+    const dateKey = formatDateKey(date);
+    for (const m of (members || [])) {
+      if (m?.id === exceptMemberId) continue;
+      const hit = (assignments?.[`${m?.id}__${dateKey}`] || [])
+        ?.find(a => String(a?.duty_set_template_id) === String(templateId));
+      if (hit) return { member: m, assignment: hit };
+    }
+    return null;
+  };
+
   const handleCellDrop = (memberId, date) => async (e) => {
     if (!canEdit) return;
     e.preventDefault();
@@ -432,6 +447,27 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
     setDragging(false);
     const templateId = e?.dataTransfer?.getData('text/plain');
     if (!templateId) return;
+
+    // Already on this same person that day → nothing to do.
+    const dateKey = formatDateKey(date);
+    const here = assignments?.[`${memberId}__${dateKey}`] || [];
+    if (here?.some(a => String(a?.duty_set_template_id) === String(templateId))) return;
+
+    // Already on someone else that day → confirm a move rather than duplicating.
+    const elsewhere = findDutyElsewhere(templateId, date, memberId);
+    if (elsewhere) {
+      setMovePrompt({
+        templateId,
+        templateName: getTemplateName(templateId),
+        fromMember: elsewhere.member,
+        assignment: elsewhere.assignment,
+        toMemberId: memberId,
+        toMember: members?.find(m => m?.id === memberId),
+        date,
+      });
+      return;
+    }
+
     setSavingAssignment(true);
     try {
       await addDutyToCell(templateId, memberId, date);
@@ -439,6 +475,30 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
       console.warn('[RotationCalendar] drop error:', err);
     } finally {
       setSavingAssignment(false);
+    }
+  };
+
+  // Confirmed move: take the duty off the other crew member (and its linked job)
+  // then place it on the target, so it stays one-person-per-day.
+  const performMove = async () => {
+    if (!movePrompt) return;
+    const { assignment, toMemberId, templateId, date } = movePrompt;
+    const dateKey = formatDateKey(date);
+    const fromKey = `${assignment?.member_id}__${dateKey}`;
+    setMoving(true);
+    try {
+      await deleteJobForAssignment(assignment?.linked_job_id);
+      await supabase?.from('rotation_assignments')?.delete()?.eq('id', assignment?.id);
+      setAssignments(prev => ({
+        ...prev,
+        [fromKey]: (prev?.[fromKey] || [])?.filter(a => a?.id !== assignment?.id),
+      }));
+      await addDutyToCell(templateId, toMemberId, date);
+      setMovePrompt(null);
+    } catch (err) {
+      console.warn('[RotationCalendar] move error:', err);
+    } finally {
+      setMoving(false);
     }
   };
 
@@ -1021,6 +1081,38 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
           onClose={() => setAssignModal(null)}
           onToggle={handleToggleAssignment}
         />
+      )}
+
+      {/* Move-duty confirm — a duty is one person's job per day */}
+      {movePrompt && (
+        <ModalShell onClose={() => !moving && setMovePrompt(null)} isBusy={moving} panelClassName="jm-panel sm">
+          <div className="jm-head">
+            <div>
+              <p className="jm-eyebrow">Move duty</p>
+              <h3 className="jm-title">Already assigned</h3>
+              <p className="jm-sub">
+                {movePrompt?.date?.toLocaleDateString(dateLocale(), { weekday: 'long', month: 'long', day: 'numeric' })}
+              </p>
+            </div>
+          </div>
+          <div className="rc-moveprompt">
+            <p>
+              <strong>{movePrompt?.templateName}</strong> is already on{' '}
+              <strong>{movePrompt?.fromMember?.name}</strong> that day. Move it to{' '}
+              <strong>{movePrompt?.toMember?.name}</strong>?
+            </p>
+          </div>
+          <div className="jm-foot">
+            <span className="spacer" />
+            <button className="dsr-btn ghost" onClick={() => setMovePrompt(null)} disabled={moving}>
+              Cancel
+            </button>
+            <button className="dsr-btn primary" onClick={performMove} disabled={moving}>
+              {moving ? <LogoSpinner size={15} /> : <Icon name="ArrowRightLeft" size={15} />}
+              <span>{moving ? 'Moving…' : `Move to ${movePrompt?.toMember?.name?.split(' ')?.[0] || 'crew'}`}</span>
+            </button>
+          </div>
+        </ModalShell>
       )}
     </div>
   );

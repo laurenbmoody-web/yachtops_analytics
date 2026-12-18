@@ -68,6 +68,14 @@
 }
 .dsr-viewonly svg { color: #8B8478; }
 
+/* move-duty confirm body */
+.rc-moveprompt { padding: 4px 24px 8px; }
+.rc-moveprompt p {
+  margin: 0; font: 400 13.5px 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: #1C1B3A; line-height: 1.5;
+}
+.rc-moveprompt strong { font-weight: 600; }
+
 /* ── view toggle (sits inline on the controls row) ──────────── */
 .dsr-tabs {
   display: inline-flex; gap: 3px; padding: 3px; flex-shrink: 0;
