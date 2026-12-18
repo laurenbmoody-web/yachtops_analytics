@@ -61,7 +61,12 @@ const DutySetsRotationManagement = () => {
   const [schedSearch, setSchedSearch] = useState('');
   const [schedSort, setSchedSort] = useState('default');
   const [showSchedSort, setShowSchedSort] = useState(false);
-  const schedSortLabel = { 'name-asc': 'Name (A → Z)', 'name-desc': 'Name (Z → A)' }[schedSort];
+  const SCHED_SORT_OPTIONS = [
+    { value: 'position', label: 'Position (senior first)' },
+    { value: 'name-asc', label: 'Name (A → Z)' },
+    { value: 'name-desc', label: 'Name (Z → A)' },
+  ];
+  const schedSortLabel = SCHED_SORT_OPTIONS.find(o => o.value === schedSort)?.label;
 
   // ── Derive user department info ──
   const normalizedTenantRole = tenantRole?.toUpperCase()?.trim();
@@ -872,7 +877,7 @@ const DutySetsRotationManagement = () => {
                   </button>
                   {showSchedSort && (
                     <div className="dsr-menu">
-                      {[{ value: 'name-asc', label: 'Name (A → Z)' }, { value: 'name-desc', label: 'Name (Z → A)' }]?.map(o => (
+                      {SCHED_SORT_OPTIONS?.map(o => (
                         <button
                           key={o?.value}
                           className={`dsr-menuitem${schedSort === o?.value ? ' on' : ''}`}

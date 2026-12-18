@@ -152,7 +152,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
     try {
       const { data: tmData, error: tmError } = await supabase
         ?.from('tenant_members')
-        ?.select('id, user_id, department_id')
+        ?.select('id, user_id, department_id, role_id, custom_role_id, org_row, org_order')
         ?.eq('tenant_id', tenantId)
         ?.eq('department_id', departmentId)
         ?.eq('active', true);
@@ -177,7 +177,17 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
         const name = profile?.full_name ||
           [profile?.first_name, profile?.last_name]?.filter(Boolean)?.join(' ') ||
           'Unknown';
-        return { id: tm?.id, user_id: tm?.user_id, name };
+        // org_row / org_order come from the Crew-management org chart: row 1 is
+        // the most senior rank, and org_order places people within a row. Used
+        // for the "Position (senior first)" sort so the schedule can mirror the
+        // crew hierarchy. Nulls sort last.
+        return {
+          id: tm?.id,
+          user_id: tm?.user_id,
+          name,
+          orgRow: tm?.org_row ?? null,
+          orgOrder: tm?.org_order ?? null,
+        };
       })?.filter(m => m?.name !== 'Unknown' || true);
 
       setMembers(memberList);
@@ -254,6 +264,21 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
     if (hideEmpty) list = list.filter(m => memberHasWeek(m?.id));
     if (memberSort === 'name-asc') list = [...list].sort((a, b) => String(a?.name || '').localeCompare(String(b?.name || '')));
     else if (memberSort === 'name-desc') list = [...list].sort((a, b) => String(b?.name || '').localeCompare(String(a?.name || '')));
+    else if (memberSort === 'position') {
+      // Senior first, following the Crew-management org chart: org_row (rank)
+      // then org_order (position within the row), name as a final tiebreak.
+      // Anyone without an org position sorts to the bottom.
+      const rank = (m) => ({
+        row: m?.orgRow ?? Number.POSITIVE_INFINITY,
+        ord: m?.orgOrder ?? Number.POSITIVE_INFINITY,
+      });
+      list = [...list].sort((a, b) => {
+        const ra = rank(a), rb = rank(b);
+        if (ra.row !== rb.row) return ra.row - rb.row;
+        if (ra.ord !== rb.ord) return ra.ord - rb.ord;
+        return String(a?.name || '').localeCompare(String(b?.name || ''));
+      });
+    }
     return list;
   })();
 
