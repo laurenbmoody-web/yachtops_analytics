@@ -56,51 +56,42 @@ export async function exportSchedulePdf({
   // Logo is loaded once and placed small in the footer (bottom-right).
   const logo = await loadImage('/cargo-wordmark.png');
 
-  // ── Header: title left, vessel + context right ──
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.setTextColor(...NAVY);
-  doc.text('Duty schedule', M, 16);
+  // ── Editorial header — mirrors the app's meta strip + serif headline ──
+  // Eyebrow: a terracotta dot, then tracked small-caps context.
+  doc.setFillColor(...TERRA); doc.circle(M + 0.6, 11.3, 0.9, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...MUTED);
+  doc.setCharSpace(0.6);
+  doc.text(['DUTIES', (departmentName || '').toUpperCase(), (range || '').toUpperCase()].filter(Boolean).join('   ·   '), M + 3.2, 12);
+  doc.setCharSpace(0);
 
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5); doc.setTextColor(...NAVY);
-  if (vesselName) doc.text(vesselName, pageW - M, 12, { align: 'right' });
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...MUTED);
-  const ctx = [departmentName, range].filter(Boolean).join('   ·   ');
-  if (ctx) doc.text(ctx, pageW - M, 17.5, { align: 'right' });
+  // Serif headline: "Duty schedule." with a terracotta period, editorial-style.
+  doc.setFont('times', 'bold'); doc.setFontSize(23); doc.setTextColor(...NAVY);
+  doc.text('Duty schedule', M, 22);
+  const tw = doc.getTextWidth('Duty schedule');
+  doc.setTextColor(...TERRA); doc.text('.', M + tw + 0.4, 22);
 
-  // Terracotta rule
-  const ruleY = 20.5;
-  doc.setDrawColor(...TERRA); doc.setLineWidth(0.6);
+  // Vessel, right-aligned in the same serif.
+  if (vesselName) {
+    doc.setFont('times', 'bold'); doc.setFontSize(15); doc.setTextColor(...NAVY);
+    doc.text(vesselName, pageW - M, 21, { align: 'right' });
+  }
+
+  // Terracotta rule under the header.
+  const ruleY = 27;
+  doc.setDrawColor(...TERRA); doc.setLineWidth(0.5);
   doc.line(M, ruleY, pageW - M, ruleY);
 
-  // ── Legend: every duty that appears this week, with its colour ──
+  // Duty colours still carry through the grid; no separate legend (the names
+  // are on the rota). Build the per-cell duty cache for the pills.
   const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const cellCache = {}; // "mi_di" -> [{name,color}]
-  const legend = new Map();
   members.forEach((m, mi) => {
     weekDates.forEach((d, di) => {
-      const list = (dutiesForCell?.(m?.id, d) || []).filter(x => x?.name);
-      cellCache[`${mi}_${di}`] = list;
-      list.forEach(x => { if (!legend.has(x.name)) legend.set(x.name, x.color); });
+      cellCache[`${mi}_${di}`] = (dutiesForCell?.(m?.id, d) || []).filter(x => x?.name);
     });
   });
 
-  let tableTop = ruleY + 6;
-  if (legend.size) {
-    doc.setFontSize(7); doc.setFont('helvetica', 'bold');
-    let lx = M, ly = ruleY + 6;
-    doc.setTextColor(...MUTED); doc.text('DUTIES', lx, ly + 1.6); lx += 16;
-    doc.setFont('helvetica', 'normal');
-    legend.forEach((color, name) => {
-      const tw = doc.getTextWidth(name);
-      const chipW = 5 + tw + 6;
-      if (lx + chipW > pageW - M) { lx = M + 16; ly += 6; }
-      doc.setFillColor(...hexToRgb(color));
-      doc.circle(lx + 1.4, ly, 1.4, 'F');
-      doc.setTextColor(...NAVY);
-      doc.text(name, lx + 4.5, ly + 1.6);
-      lx += chipW;
-    });
-    tableTop = ly + 6;
-  }
+  const tableTop = ruleY + 5;
 
   // ── Grid ──
   const crewW = 42;
@@ -108,7 +99,8 @@ export async function exportSchedulePdf({
   const head = [['Crew', ...weekDates.map((d, i) => `${dayNames[i] || ''}\n${d?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`)]];
   const body = members.map((m) => [m?.name || '', ...weekDates.map(() => '')]);
 
-  const colStyles = { 0: { cellWidth: crewW, fontStyle: 'bold', valign: 'middle', textColor: NAVY } };
+  // Crew names in the serif for an editorial feel; days in the sans.
+  const colStyles = { 0: { cellWidth: crewW, font: 'times', fontStyle: 'bold', valign: 'middle', textColor: NAVY } };
   for (let i = 1; i <= 7; i++) colStyles[i] = { cellWidth: dayW };
 
   autoTable(doc, {
@@ -116,8 +108,11 @@ export async function exportSchedulePdf({
     head,
     body,
     margin: { left: M, right: M },
-    styles: { fontSize: 8.5, cellPadding: 2, valign: 'top', lineColor: [229, 231, 235], lineWidth: 0.1, textColor: NAVY },
-    headStyles: { fillColor: NAVY, textColor: 255, halign: 'center', valign: 'middle', fontSize: 8.5, cellPadding: 2.4 },
+    // Editorial grid: no heavy fills, hairline rules, generous padding.
+    theme: 'grid',
+    styles: { fontSize: 8.5, cellPadding: 2.4, valign: 'top', lineColor: [238, 240, 244], lineWidth: 0.1, textColor: NAVY },
+    headStyles: { fillColor: [248, 250, 252], textColor: NAVY, halign: 'center', valign: 'middle', fontSize: 8, fontStyle: 'bold', cellPadding: 2.6, lineColor: [229, 231, 235], lineWidth: 0.1 },
+    alternateRowStyles: { fillColor: [252, 252, 253] },
     columnStyles: colStyles,
     didParseCell: (data) => {
       if (data.section === 'body' && data.column.index >= 1) {
