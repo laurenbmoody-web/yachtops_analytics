@@ -92,7 +92,10 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
           if (c?.photo_url) bits.push('· photo');
           timeline.push({ at: c?.done_at, icon: 'ListChecks', text: bits.filter(Boolean).join(' '), who: c?.done_by_name, flag: c?.out_of_range });
         });
-        timeline.sort((a, b) => new Date(a?.at || 0) - new Date(b?.at || 0));
+        // Drop any entry that has no readable text (e.g. a checklist item with
+        // no label), which would otherwise render as an empty gap.
+        const cleanTimeline = timeline.filter(e => e?.text && String(e.text).trim());
+        cleanTimeline.sort((a, b) => new Date(a?.at || 0) - new Date(b?.at || 0));
 
         const hasComment = notes.length > 0 || acts.some(a => a.kind === 'comment_added');
         const hasStep = acts.some(a => a.kind === 'step' || a.field === 'steps');
@@ -113,10 +116,10 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
           forOther,
           completedAt: j.completed_at,
           date: j.completion_date || j.due_date || (j.completed_at ? j.completed_at.slice(0, 10) : null),
-          timeline,
+          timeline: cleanTimeline,
           checkCount: doneChecks.length,
           hasComment, hasStep, hasPhoto, outOfRange,
-          hasDetail: timeline.length > 0,
+          hasDetail: cleanTimeline.length > 0,
         };
       });
 

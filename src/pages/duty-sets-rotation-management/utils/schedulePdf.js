@@ -53,35 +53,21 @@ export async function exportSchedulePdf({
   const fmt = (d) => d?.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
   const range = first && last ? `${fmt(first)} – ${fmt(last)} ${last.getFullYear()}` : '';
 
-  // ── Branded header ──
+  // Logo is loaded once and placed small in the footer (bottom-right).
   const logo = await loadImage('/cargo-wordmark.png');
-  let logoBottom = 12;
-  if (logo) {
-    try {
-      const props = doc.getImageProperties(logo);
-      const h = 8;
-      const w = props.width && props.height ? (props.width / props.height) * h : 34;
-      doc.addImage(logo, 'PNG', M, 9, w, h);
-      logoBottom = 9 + h;
-    } catch { /* ignore */ }
-  }
-  if (!logo) {
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(...NAVY);
-    doc.text('cargo', M, 16);
-    logoBottom = 18;
-  }
 
-  // Vessel + context, right-aligned
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(...NAVY);
-  if (vesselName) doc.text(vesselName, pageW - M, 13, { align: 'right' });
+  // ── Header: title left, vessel + context right ──
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.setTextColor(...NAVY);
+  doc.text('Duty schedule', M, 16);
+
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5); doc.setTextColor(...NAVY);
+  if (vesselName) doc.text(vesselName, pageW - M, 12, { align: 'right' });
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...MUTED);
   const ctx = [departmentName, range].filter(Boolean).join('   ·   ');
-  if (ctx) doc.text(ctx, pageW - M, 18.5, { align: 'right' });
+  if (ctx) doc.text(ctx, pageW - M, 17.5, { align: 'right' });
 
-  // Title + terracotta rule
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(...NAVY);
-  doc.text('Duty schedule', M, logoBottom + 7);
-  const ruleY = logoBottom + 10.5;
+  // Terracotta rule
+  const ruleY = 20.5;
   doc.setDrawColor(...TERRA); doc.setLineWidth(0.6);
   doc.line(M, ruleY, pageW - M, ruleY);
 
@@ -172,13 +158,24 @@ export async function exportSchedulePdf({
     },
   });
 
-  // ── Footer ──
+  // ── Footer: generated timestamp left, small Cargo logo bottom-right ──
   doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(150, 150, 150);
   doc.text(
     `Generated ${now.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`,
     M, pageH - 7
   );
-  doc.text('Cargo', pageW - M, pageH - 7, { align: 'right' });
+  if (logo) {
+    try {
+      const props = doc.getImageProperties(logo);
+      const h = 4.5;
+      const w = props.width && props.height ? (props.width / props.height) * h : 19;
+      doc.addImage(logo, 'PNG', pageW - M - w, pageH - 9.5, w, h);
+    } catch {
+      doc.setTextColor(150, 150, 150); doc.text('Cargo', pageW - M, pageH - 7, { align: 'right' });
+    }
+  } else {
+    doc.setTextColor(150, 150, 150); doc.text('Cargo', pageW - M, pageH - 7, { align: 'right' });
+  }
 
   const stamp = first ? first.toISOString().slice(0, 10) : now.toISOString().slice(0, 10);
   const deptSlug = (departmentName || 'schedule').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
