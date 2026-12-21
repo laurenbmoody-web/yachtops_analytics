@@ -435,7 +435,7 @@
   display: flex; align-items: center; justify-content: space-between;
   gap: 12px 16px; flex-wrap: wrap; padding: 13px 16px;
   background: #FFFFFF; border-bottom: 1px solid #E5E7EB;
-  border-radius: 14px 14px 0 0; min-width: 892px;
+  border-radius: 14px 14px 0 0;
 }
 .rc-stepper { display: inline-flex; align-items: center; gap: 4px; }
 .rc-stepbtn {
@@ -451,6 +451,13 @@
   font-weight: 400; font-size: 21px; color: #1C1B3A;
 }
 .rc-gridbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* on phones the week bar stacks: nav row full width, actions beneath */
+@media (max-width: 640px) {
+  .rc-gridbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .rc-stepper { justify-content: space-between; }
+  .rc-stepwk { font-size: 16px; white-space: normal; text-align: center; padding: 0 6px; }
+  .rc-gridbar-actions { justify-content: flex-start; }
+}
 
 /* duty palette — draggable chips above the grid */
 .rc-palette {
@@ -482,8 +489,10 @@
 /* grid */
 .rc-grid {
   background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px;
-  overflow-x: auto; overflow-y: visible;
+  overflow: hidden;
 }
+/* the week bar sits above this; only the rows scroll sideways on narrow screens */
+.rc-scroll { overflow-x: auto; overflow-y: visible; }
 .rc-row {
   display: grid; grid-template-columns: 220px repeat(7, minmax(96px, 1fr));
   border-bottom: 1px solid #F0F1F5; min-width: 892px;
@@ -496,7 +505,13 @@
 }
 .rc-cell:last-child { border-right: none; }
 .rc-headcell { padding: 13px 14px; }
-.rc-namecell { gap: 10px; padding: 12px 14px; position: relative; min-width: 0; }
+/* crew column stays put while the days scroll sideways */
+.rc-namecell {
+  gap: 10px; padding: 12px 14px; min-width: 0;
+  position: sticky; left: 0; z-index: 2; background: #FFFFFF;
+}
+.rc-row-head .rc-namecell { background: #F8FAFC; }
+.rc-row--norot .rc-namecell { background: #FCFCFD; }
 .rc-headlabel {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
