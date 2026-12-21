@@ -605,10 +605,6 @@ const DutySetsRotationManagement = () => {
           </div>
           <div className="dsr-actions">
             {renderViewOnlyTag()}
-            <button className="dsr-btn ghost" title="Export the schedule">
-              <Icon name="Download" size={15} />
-              <span className="hidden sm:inline">Export schedule</span>
-            </button>
             {canEdit && (
               <button className="dsr-btn primary" onClick={() => setShowCreateTemplate(true)}>
                 <Icon name="Plus" size={15} />
@@ -911,6 +907,7 @@ const DutySetsRotationManagement = () => {
                   memberFilter={schedSearch}
                   memberSort={schedSort}
                   canEdit={canEdit}
+                  departmentName={activeDeptName}
                 />
               </div>
             </div>

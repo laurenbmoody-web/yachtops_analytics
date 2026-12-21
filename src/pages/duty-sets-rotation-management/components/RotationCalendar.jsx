@@ -8,6 +8,7 @@ import '../../team-jobs-management/job-modals.css';
 import '../duty-sets.css';
 import { supabase } from '../../../lib/supabaseClient';
 import { dutyOccursOn } from '../utils/dutyRecurrence';
+import { exportSchedulePdf } from '../utils/schedulePdf';
 import { buildStatusPeriods, getStatusForDay } from '../../../utils/crewStatus';
 
 // ── One consistent colour per duty ──
@@ -79,7 +80,7 @@ const deleteJobForAssignment = async (linkedJobId) => {
   }
 };
 
-const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentUserId, memberFilter = '', memberSort = 'default', canEdit = true }) => {
+const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentUserId, memberFilter = '', memberSort = 'default', canEdit = true, departmentName = '' }) => {
   const [selectedWeek, setSelectedWeek] = useState(0);
   const [members, setMembers] = useState([]);
   const [includedMemberIds, setIncludedMemberIds] = useState([]);
@@ -511,6 +512,19 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
     return templates?.find(t => t?.id === templateId)?.name || null;
   };
 
+  // Export the week on screen (current sort / filters) to a PDF.
+  const handleExportPdf = () => {
+    exportSchedulePdf({
+      departmentName,
+      weekDates,
+      members: visibleMembers,
+      dutiesForCell: (memberId, date) =>
+        getAssignmentsForCell(memberId, date)
+          ?.map(a => getTemplateName(a?.duty_set_template_id))
+          ?.filter(Boolean),
+    });
+  };
+
   // ── Auto Rotate ──
   const handleAutoRotate = async () => {
     if (!templates?.length || !rotationMembers?.length || !weekDates?.length) return;
@@ -875,28 +889,40 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
               <Icon name="ChevronRight" size={16} />
             </button>
           </div>
-          {canEdit && (
           <div className="rc-gridbar-actions">
+            {/* Export is read-only — available even when viewing another dept */}
             <button
-              onClick={handleClearWeek}
-              disabled={clearingWeek || autoRotating}
+              onClick={handleExportPdf}
+              disabled={!visibleMembers?.length}
               className="dsr-btn ghost"
-              title="Remove all duty assignments for this week"
+              title="Export this week's schedule to PDF"
             >
-              {clearingWeek ? <LogoSpinner size={15} /> : <Icon name="Trash2" size={15} />}
-              <span className="hidden sm:inline">{clearingWeek ? 'Clearing…' : 'Clear week'}</span>
+              <Icon name="Download" size={15} />
+              <span className="hidden sm:inline">Export PDF</span>
             </button>
-            <button
-              onClick={handleAutoRotate}
-              disabled={autoRotating || clearingWeek || !templates?.length || !rotationMembers?.length}
-              className="dsr-btn primary"
-              title="Auto-fill empty slots for this week, cycling duties through the crew"
-            >
-              {autoRotating ? <LogoSpinner size={15} /> : <Icon name="RefreshCw" size={15} />}
-              <span>{autoRotating ? 'Filling…' : 'Auto-fill'}</span>
-            </button>
+            {canEdit && (
+              <>
+                <button
+                  onClick={handleClearWeek}
+                  disabled={clearingWeek || autoRotating}
+                  className="dsr-btn ghost"
+                  title="Remove all duty assignments for this week"
+                >
+                  {clearingWeek ? <LogoSpinner size={15} /> : <Icon name="Trash2" size={15} />}
+                  <span className="hidden sm:inline">{clearingWeek ? 'Clearing…' : 'Clear week'}</span>
+                </button>
+                <button
+                  onClick={handleAutoRotate}
+                  disabled={autoRotating || clearingWeek || !templates?.length || !rotationMembers?.length}
+                  className="dsr-btn primary"
+                  title="Auto-fill empty slots for this week, cycling duties through the crew"
+                >
+                  {autoRotating ? <LogoSpinner size={15} /> : <Icon name="RefreshCw" size={15} />}
+                  <span>{autoRotating ? 'Filling…' : 'Auto-fill'}</span>
+                </button>
+              </>
+            )}
           </div>
-          )}
         </div>
 
         {/* Header row */}
