@@ -9,6 +9,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { hasCommandAccess, hasChiefAccess } from '../../utils/authStorage';
 import DutySetTemplateCard from './components/DutySetTemplateCard';
 import RotationCalendar from './components/RotationCalendar';
+import DutyHistory from './components/DutyHistory';
 import CreateTemplateModal from './components/CreateTemplateModal';
 import EditTemplateModal from './components/EditTemplateModal';
 import BundleModal from './components/BundleModal';
@@ -59,6 +60,7 @@ const DutySetsRotationManagement = () => {
   // Schedule view — search/sort the crew rows (fills the controls bar so it
   // reads the same as the Duties view rather than sitting empty)
   const [schedSearch, setSchedSearch] = useState('');
+  const [histSearch, setHistSearch] = useState('');
   const [schedSort, setSchedSort] = useState('default');
   const [showSchedSort, setShowSchedSort] = useState(false);
   const SCHED_SORT_OPTIONS = [
@@ -489,6 +491,10 @@ const DutySetsRotationManagement = () => {
         <Icon name="CalendarDays" size={15} />
         Schedule
       </button>
+      <button onClick={() => setView('history')} className={`dsr-tab${view === 'history' ? ' on' : ''}`}>
+        <Icon name="History" size={15} />
+        History
+      </button>
     </div>
   );
 
@@ -908,6 +914,44 @@ const DutySetsRotationManagement = () => {
                   memberSort={schedSort}
                   canEdit={canEdit}
                   departmentName={activeDeptName}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* History View */}
+        {view === 'history' && (
+          <div>
+            <div className="dsr-toolbar">
+              <div className="dsr-search">
+                <Icon name="Search" size={15} />
+                <input
+                  type="text"
+                  placeholder="Search by crew or duty…"
+                  value={histSearch}
+                  onChange={(e) => setHistSearch(e?.target?.value)}
+                />
+                {histSearch && (
+                  <button className="dsr-search-clear" onClick={() => setHistSearch('')} title="Clear search">
+                    <Icon name="X" size={14} />
+                  </button>
+                )}
+              </div>
+              <div className="dsr-toolrow">
+                {renderDeptPicker()}
+              </div>
+            </div>
+
+            <div className="dsr-viewcard">
+              <div className="dsr-viewcard-bar">
+                {renderTabs()}
+              </div>
+              <div className="dsr-viewcard-body">
+                <DutyHistory
+                  tenantId={activeTenantId}
+                  departmentId={effectiveDepartmentId}
+                  memberFilter={histSearch}
                 />
               </div>
             </div>
