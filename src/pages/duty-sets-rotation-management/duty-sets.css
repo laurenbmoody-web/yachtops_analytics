@@ -68,6 +68,48 @@
 }
 .dsr-viewonly svg { color: #8B8478; }
 
+/* ── duties history ─────────────────────────────────────────── */
+.dh { display: flex; flex-direction: column; gap: 22px; }
+.dh-group { display: flex; flex-direction: column; }
+.dh-dayhead {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  color: #8B8478; margin: 0 0 8px; padding-bottom: 7px; border-bottom: 1px solid #F0F1F5;
+}
+.dh-row { border-bottom: 1px solid #F0F1F5; }
+.dh-row:last-child { border-bottom: none; }
+.dh-main {
+  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+  background: none; border: none; padding: 11px 4px; color: inherit;
+}
+.dh-check {
+  width: 22px; height: 22px; border-radius: 999px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #E9F5EE; color: #2E7D48;
+}
+.dh-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.dh-title { font: 600 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; }
+.dh-sub { font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+.dh-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.dh-badge {
+  display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 999px;
+  font: 700 10px 'Inter', system-ui, sans-serif;
+  background: #EEF2F7; color: #6B7280;
+}
+.dh-badge.note { background: #FEF3C7; color: #92700E; }
+.dh-badge.photo { background: #EEF2F7; color: #4F46E5; }
+.dh-badge.step { background: #F1F5F9; color: #0891B2; }
+.dh-badge.comment { background: #F1F5F9; color: #C65A1A; }
+.dh-caret { color: #AEB4C2; margin-left: 2px; }
+.dh-detail {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 4px 4px 14px 46px;
+}
+.dh-dev { display: flex; align-items: flex-start; gap: 9px; }
+.dh-dev svg { color: #AEB4C2; flex-shrink: 0; margin-top: 2px; }
+.dh-dev .t { margin: 0; font: 400 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; line-height: 1.45; }
+.dh-dev .f { margin: 2px 0 0; font: 500 10.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+
 /* move-duty confirm body */
 .rc-moveprompt { padding: 4px 24px 8px; }
 .rc-moveprompt p {
