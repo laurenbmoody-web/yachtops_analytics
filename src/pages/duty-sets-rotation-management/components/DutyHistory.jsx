@@ -1,33 +1,39 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Icon from '../../../components/AppIcon';
 import LogoSpinner from '../../../components/LogoSpinner';
 import { supabase } from '../../../lib/supabaseClient';
 import { isoToUK } from '../../../utils/dateFormat';
 import '../duty-sets.css';
 
-// Duties history — a log of completed everyday (rotation) duties for the
-// department: who did what and when, with the full timeline of what happened on
-// each duty (steps ticked/added, checklist items done with their readings and
-// photos, comments and notes) so a chief can see where a duty shifted from the
-// standard.
+// Duties history — a compact, scalable log of completed everyday (rotation)
+// duties: collapsible day groups, one tight line per duty (time · duty · who),
+// small icons flag where it shifted from the standard (note, photo, step,
+// out-of-range), and a row expands to the full timeline. A period filter keeps
+// it from becoming one endless list.
 const hhmm = (d) => { try { return new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
 
-// Map a job_activity row to a timeline entry.
 const activityEntry = (e) => {
   const kind = e?.kind;
   let icon = 'Activity';
   if (kind === 'completed') icon = 'CheckCircle2';
   else if (kind === 'step') icon = 'ListChecks';
-  else if (kind === 'comment_added') icon = 'MessageSquare';
-  else if (kind === 'comment_deleted') icon = 'MessageSquare';
+  else if (kind === 'comment_added' || kind === 'comment_deleted') icon = 'MessageSquare';
   else if (kind === 'field') icon = 'PenLine';
   return { at: e?.created_at, icon, text: e?.summary || kind, who: e?.actor_name };
 };
 
+const PERIODS = [
+  { value: '7', label: '7 days', days: 7 },
+  { value: '30', label: '30 days', days: 30 },
+  { value: 'all', label: 'All', days: null },
+];
+
 const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState([]);
-  const [expanded, setExpanded] = useState({});
+  const [period, setPeriod] = useState('30');
+  const [openDays, setOpenDays] = useState({});   // dateKey -> bool (undefined = default)
+  const [openRows, setOpenRows] = useState({});   // jobId -> bool
 
   const load = useCallback(async () => {
     if (!tenantId || !departmentId) return;
@@ -41,7 +47,7 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
         ?.eq('source', 'rotation')
         ?.eq('status', 'completed')
         ?.order('completed_at', { ascending: false })
-        ?.limit(300);
+        ?.limit(500);
       if (error) throw error;
 
       const jobIds = (jobs || [])?.map(j => j?.id);
@@ -56,9 +62,6 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
         });
       }
 
-      // Everything that happened on each duty, from the sources the Jobs board
-      // writes: the activity log, free-text notes/comments, and the per-task
-      // checklist (with readings, notes and photos).
       let actByJob = {}, notesByJob = {}, checksByJob = {};
       if (jobIds?.length) {
         const [{ data: acts }, { data: notes }, { data: checks }] = await Promise.all([
@@ -80,7 +83,6 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
         const doneChecks = checks.filter(c => c?.done_at || c?.status === 'done');
         const photos = Array.isArray(j?.photos) ? j.photos : [];
 
-        // Build one chronological timeline from all three sources.
         const timeline = [];
         acts.forEach(a => timeline.push(activityEntry(a)));
         notes.forEach(n => timeline.push({ at: n.created_at, icon: 'MessageSquare', text: `“${n.note}”`, who: n.author_name }));
@@ -92,22 +94,13 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
           if (c?.photo_url) bits.push('· photo');
           timeline.push({ at: c?.done_at, icon: 'ListChecks', text: bits.filter(Boolean).join(' '), who: c?.done_by_name, flag: c?.out_of_range });
         });
-        // Drop any entry that has no readable text (e.g. a checklist item with
-        // no label), which would otherwise render as an empty gap.
-        const cleanTimeline = timeline.filter(e => e?.text && String(e.text).trim());
-        cleanTimeline.sort((a, b) => new Date(a?.at || 0) - new Date(b?.at || 0));
+        const cleanTimeline = timeline
+          .filter(e => e?.text && String(e.text).trim())
+          .sort((a, b) => new Date(a?.at || 0) - new Date(b?.at || 0));
 
-        const hasComment = notes.length > 0 || acts.some(a => a.kind === 'comment_added');
-        const hasStep = acts.some(a => a.kind === 'step' || a.field === 'steps');
-        const hasPhoto = photos.length > 0 || doneChecks.some(c => c?.photo_url);
-        const outOfRange = doneChecks.some(c => c?.out_of_range);
-
-        // Helping hands: show when the person who ticked it off isn't the one it
-        // was assigned to (e.g. "Lauren · for Natalija").
         const completerName = nameById[j.completed_by];
         const assigneeName = nameById[j.assigned_to];
-        const forOther = (j.completed_by && j.assigned_to && j.completed_by !== j.assigned_to)
-          ? (assigneeName || null) : null;
+        const forOther = (j.completed_by && j.assigned_to && j.completed_by !== j.assigned_to) ? (assigneeName || null) : null;
 
         return {
           id: j.id,
@@ -118,7 +111,10 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
           date: j.completion_date || j.due_date || (j.completed_at ? j.completed_at.slice(0, 10) : null),
           timeline: cleanTimeline,
           checkCount: doneChecks.length,
-          hasComment, hasStep, hasPhoto, outOfRange,
+          hasComment: notes.length > 0 || acts.some(a => a.kind === 'comment_added'),
+          hasStep: acts.some(a => a.kind === 'step' || a.field === 'steps'),
+          hasPhoto: photos.length > 0 || doneChecks.some(c => c?.photo_url),
+          outOfRange: doneChecks.some(c => c?.out_of_range),
           hasDetail: cleanTimeline.length > 0,
         };
       });
@@ -134,22 +130,32 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
 
   useEffect(() => { load(); }, [load]);
 
-  const q = memberFilter?.toLowerCase()?.trim();
-  const filtered = q
-    ? rows.filter(r => r?.crew?.toLowerCase()?.includes(q) || r?.title?.toLowerCase()?.includes(q))
-    : rows;
+  // Filter by search + period, then group by day (already sorted newest first).
+  const groups = useMemo(() => {
+    const q = memberFilter?.toLowerCase()?.trim();
+    const days = PERIODS.find(p => p.value === period)?.days;
+    let cutoff = null;
+    if (days) { const d = new Date(); d.setDate(d.getDate() - days); cutoff = d.toISOString().slice(0, 10); }
 
-  const groups = [];
-  const seen = {};
-  filtered.forEach(r => {
-    const key = r?.date || '—';
-    if (!seen[key]) { seen[key] = { date: key, items: [] }; groups.push(seen[key]); }
-    seen[key].items.push(r);
-  });
+    const out = [];
+    const seen = {};
+    rows.forEach(r => {
+      if (q && !(r?.crew?.toLowerCase()?.includes(q) || r?.title?.toLowerCase()?.includes(q))) return;
+      if (cutoff && r?.date && r.date < cutoff) return;
+      const key = r?.date || '—';
+      if (!seen[key]) { seen[key] = { date: key, items: [] }; out.push(seen[key]); }
+      seen[key].items.push(r);
+    });
+    return out;
+  }, [rows, memberFilter, period]);
+
+  const total = useMemo(() => groups.reduce((n, g) => n + g.items.length, 0), [groups]);
+
+  const dayOpen = (g, i) => (openDays[g.date] !== undefined ? openDays[g.date] : i === 0); // newest day open by default
 
   const dateLabel = (d) => {
     if (!d || d === '—') return 'Undated';
-    try { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+    try { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
     catch { return isoToUK(d); }
   };
 
@@ -162,69 +168,86 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
     );
   }
 
-  if (!filtered?.length) {
-    return (
-      <div className="dsr-empty">
-        <div className="dsr-empty-ico"><Icon name="History" size={22} /></div>
-        <h3 className="dsr-empty-t">No completed duties yet</h3>
-        <p className="dsr-empty-s">
-          {q ? 'No history matches your search.' : 'Once crew tick off their duties, they’ll show here — who did what, and when.'}
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="dh">
-      {groups.map(g => (
-        <div key={g.date} className="dh-group">
-          <p className="dh-dayhead">{dateLabel(g.date)}</p>
-          {g.items.map(r => {
-            const open = !!expanded[r.id];
-            return (
-              <div key={r.id} className={`dh-row${r.hasDetail ? ' has-dev' : ''}`}>
-                <button
-                  className="dh-main"
-                  onClick={() => r.hasDetail && setExpanded(prev => ({ ...prev, [r.id]: !prev[r.id] }))}
-                  style={{ cursor: r.hasDetail ? 'pointer' : 'default' }}
-                >
-                  <span className="dh-check"><Icon name="Check" size={13} /></span>
-                  <span className="dh-body">
-                    <span className="dh-title">{r.title}</span>
-                    <span className="dh-sub">
-                      {r.crew}
-                      {r.forOther && <span className="dh-for"> · for {r.forOther}</span>}
-                      {r.completedAt ? ` · ${hhmm(r.completedAt)}` : ''}
-                    </span>
-                  </span>
-                  <span className="dh-badges">
-                    {r.checkCount > 0 && <span className="dh-badge step" title="Checklist items done"><Icon name="ListChecks" size={12} />{r.checkCount}</span>}
-                    {r.hasStep && <span className="dh-badge step" title="Step changed"><Icon name="ListChecks" size={12} /></span>}
-                    {r.hasComment && <span className="dh-badge comment" title="Comment / note"><Icon name="MessageSquare" size={12} /></span>}
-                    {r.hasPhoto && <span className="dh-badge photo" title="Photo added"><Icon name="Image" size={12} /></span>}
-                    {r.outOfRange && <span className="dh-badge warn" title="A reading was out of range"><Icon name="AlertTriangle" size={12} /></span>}
-                    {r.hasDetail && <Icon name={open ? 'ChevronUp' : 'ChevronDown'} size={14} className="dh-caret" />}
-                  </span>
-                </button>
-
-                {open && r.hasDetail && (
-                  <div className="dh-detail">
-                    {r.timeline.map((t, i) => (
-                      <div key={i} className={`dh-dev${t.flag ? ' warn' : ''}`}>
-                        <Icon name={t.icon} size={13} />
-                        <div>
-                          <p className="t">{t.text}</p>
-                          <p className="f">{t.who || 'Crew'}{t.at ? ` · ${hhmm(t.at)}` : ''}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+      {/* Period filter + count */}
+      <div className="dh-bar">
+        <div className="dh-seg">
+          {PERIODS.map(p => (
+            <button key={p.value} className={`dh-seg-btn${period === p.value ? ' on' : ''}`} onClick={() => setPeriod(p.value)}>
+              {p.label}
+            </button>
+          ))}
         </div>
-      ))}
+        <span className="dh-total">{total} completed</span>
+      </div>
+
+      {total === 0 ? (
+        <div className="dsr-empty">
+          <div className="dsr-empty-ico"><Icon name="History" size={22} /></div>
+          <h3 className="dsr-empty-t">Nothing here yet</h3>
+          <p className="dsr-empty-s">
+            {memberFilter?.trim() ? 'No history matches your search.' : 'No duties were completed in this period.'}
+          </p>
+        </div>
+      ) : (
+        groups.map((g, gi) => {
+          const open = dayOpen(g, gi);
+          return (
+            <div key={g.date} className="dh-day">
+              <button className="dh-dayhead2" onClick={() => setOpenDays(prev => ({ ...prev, [g.date]: !(open) }))}>
+                <Icon name={open ? 'ChevronDown' : 'ChevronRight'} size={15} className="dh-daychev" />
+                <span className="d">{dateLabel(g.date)}</span>
+                <span className="n">{g.items.length}</span>
+              </button>
+
+              {open && (
+                <div className="dh-items">
+                  {g.items.map(r => {
+                    const ro = !!openRows[r.id];
+                    return (
+                      <div key={r.id} className="dh-item">
+                        <button
+                          className="dh-line"
+                          onClick={() => r.hasDetail && setOpenRows(prev => ({ ...prev, [r.id]: !prev[r.id] }))}
+                          style={{ cursor: r.hasDetail ? 'pointer' : 'default' }}
+                        >
+                          <span className="dh-dot"><Icon name="Check" size={11} /></span>
+                          <span className="dh-time">{hhmm(r.completedAt)}</span>
+                          <span className="dh-name">{r.title}</span>
+                          <span className="dh-crew">
+                            {r.crew}{r.forOther && <span className="dh-for"> · for {r.forOther}</span>}
+                          </span>
+                          <span className="dh-flags">
+                            {r.checkCount > 0 && <span className="dh-f step" title="Checklist items done"><Icon name="ListChecks" size={12} /></span>}
+                            {r.hasStep && <span className="dh-f step" title="Step changed"><Icon name="ListChecks" size={12} /></span>}
+                            {r.hasComment && <span className="dh-f comment" title="Comment / note"><Icon name="MessageSquare" size={12} /></span>}
+                            {r.hasPhoto && <span className="dh-f photo" title="Photo added"><Icon name="Image" size={12} /></span>}
+                            {r.outOfRange && <span className="dh-f warn" title="Reading out of range"><Icon name="AlertTriangle" size={12} /></span>}
+                            {r.hasDetail && <Icon name={ro ? 'ChevronUp' : 'ChevronDown'} size={13} className="dh-rowchev" />}
+                          </span>
+                        </button>
+
+                        {ro && r.hasDetail && (
+                          <div className="dh-timeline">
+                            {r.timeline.map((t, i) => (
+                              <div key={i} className={`dh-tl${t.flag ? ' warn' : ''}`}>
+                                <Icon name={t.icon} size={12} />
+                                <span className="tl-t">{t.text}</span>
+                                <span className="tl-f">{t.who || 'Crew'}{t.at ? ` · ${hhmm(t.at)}` : ''}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })
+      )}
     </div>
   );
 };
