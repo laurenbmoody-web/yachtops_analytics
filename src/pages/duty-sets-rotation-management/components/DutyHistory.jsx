@@ -2,15 +2,17 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Icon from '../../../components/AppIcon';
 import LogoSpinner from '../../../components/LogoSpinner';
 import { supabase } from '../../../lib/supabaseClient';
-import { isoToUK } from '../../../utils/dateFormat';
+import '../../team-jobs-management/job-modals.css';
 import '../duty-sets.css';
 
-// Duties history — a compact, scalable log of completed everyday (rotation)
-// duties: collapsible day groups, one tight line per duty (time · duty · who),
-// small icons flag where it shifted from the standard (note, photo, step,
-// out-of-range), and a row expands to the full timeline. A period filter keeps
-// it from becoming one endless list.
+// Duties history — a month calendar of completed everyday (rotation) duties,
+// mirroring the Jobs board's history archive for continuity: pick a day to see
+// what was done, who did it, and (expand a duty) the full timeline — steps,
+// checklist readings, comments, photos, with helping-hands and out-of-range
+// flagged.
 const hhmm = (d) => { try { return new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+const pad2 = (n) => String(n).padStart(2, '0');
+const keyOf = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
 
 const activityEntry = (e) => {
   const kind = e?.kind;
@@ -22,18 +24,13 @@ const activityEntry = (e) => {
   return { at: e?.created_at, icon, text: e?.summary || kind, who: e?.actor_name };
 };
 
-const PERIODS = [
-  { value: '7', label: '7 days', days: 7 },
-  { value: '30', label: '30 days', days: 30 },
-  { value: 'all', label: 'All', days: null },
-];
-
 const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState([]);
-  const [period, setPeriod] = useState('30');
-  const [openDays, setOpenDays] = useState({});   // dateKey -> bool (undefined = default)
-  const [openRows, setOpenRows] = useState({});   // jobId -> bool
+  const [month, setMonth] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; });
+  const [selectedKey, setSelectedKey] = useState(null);
+  const [openRows, setOpenRows] = useState({});
+  const [monthInit, setMonthInit] = useState(false);
 
   const load = useCallback(async () => {
     if (!tenantId || !departmentId) return;
@@ -47,7 +44,7 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
         ?.eq('source', 'rotation')
         ?.eq('status', 'completed')
         ?.order('completed_at', { ascending: false })
-        ?.limit(500);
+        ?.limit(1000);
       if (error) throw error;
 
       const jobIds = (jobs || [])?.map(j => j?.id);
@@ -130,34 +127,48 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
 
   useEffect(() => { load(); }, [load]);
 
-  // Filter by search + period, then group by day (already sorted newest first).
-  const groups = useMemo(() => {
+  // Search-filtered rows, grouped by day.
+  const byDate = useMemo(() => {
     const q = memberFilter?.toLowerCase()?.trim();
-    const days = PERIODS.find(p => p.value === period)?.days;
-    let cutoff = null;
-    if (days) { const d = new Date(); d.setDate(d.getDate() - days); cutoff = d.toISOString().slice(0, 10); }
-
-    const out = [];
-    const seen = {};
+    const map = {};
     rows.forEach(r => {
       if (q && !(r?.crew?.toLowerCase()?.includes(q) || r?.title?.toLowerCase()?.includes(q))) return;
-      if (cutoff && r?.date && r.date < cutoff) return;
-      const key = r?.date || '—';
-      if (!seen[key]) { seen[key] = { date: key, items: [] }; out.push(seen[key]); }
-      seen[key].items.push(r);
+      if (!r?.date) return;
+      (map[r.date] = map[r.date] || []).push(r);
     });
-    return out;
-  }, [rows, memberFilter, period]);
+    return map;
+  }, [rows, memberFilter]);
 
-  const total = useMemo(() => groups.reduce((n, g) => n + g.items.length, 0), [groups]);
+  // Open on the month of the most recent completed duty, and pre-select its day.
+  useEffect(() => {
+    if (monthInit || !rows.length) return;
+    const latest = rows.map(r => r?.date).filter(Boolean).sort().pop();
+    if (latest) {
+      const [y, m, d] = latest.split('-').map(Number);
+      setMonth({ y, m: m - 1 });
+      setSelectedKey(keyOf(y, m - 1, d));
+    }
+    setMonthInit(true);
+  }, [rows, monthInit]);
 
-  const dayOpen = (g, i) => (openDays[g.date] !== undefined ? openDays[g.date] : i === 0); // newest day open by default
+  const monthLabel = new Date(month.y, month.m, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const firstDow = new Date(month.y, month.m, 1).getDay(); // 0 = Sun
+  const daysInMonth = new Date(month.y, month.m + 1, 0).getDate();
+  const monthTotal = useMemo(() => {
+    let n = 0;
+    for (let d = 1; d <= daysInMonth; d++) n += (byDate[keyOf(month.y, month.m, d)] || []).length;
+    return n;
+  }, [byDate, month, daysInMonth]);
 
-  const dateLabel = (d) => {
-    if (!d || d === '—') return 'Undated';
-    try { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
-    catch { return isoToUK(d); }
+  const step = (delta) => {
+    const d = new Date(month.y, month.m + delta, 1);
+    setMonth({ y: d.getFullYear(), m: d.getMonth() });
   };
+
+  const selDuties = (selectedKey && byDate[selectedKey]) || [];
+  const selLabel = selectedKey
+    ? (() => { const [y, m, d] = selectedKey.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); })()
+    : null;
 
   if (loading) {
     return (
@@ -169,85 +180,94 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
   }
 
   return (
-    <div className="dh">
-      {/* Period filter + count */}
-      <div className="dh-bar">
-        <div className="dh-seg">
-          {PERIODS.map(p => (
-            <button key={p.value} className={`dh-seg-btn${period === p.value ? ' on' : ''}`} onClick={() => setPeriod(p.value)}>
-              {p.label}
-            </button>
-          ))}
+    <div className="dhc">
+      {/* Month calendar — mirrors the Jobs board history archive */}
+      <div className="dhc-cal">
+        <div className="jm-cal-head">
+          <button onClick={() => step(-1)} className="jm-cal-nav" title="Previous month"><Icon name="ChevronLeft" size={16} /></button>
+          <h3 className="jm-cal-month">
+            {monthLabel}
+            {monthTotal > 0 && <span className="jm-cal-count"> · {monthTotal} completed</span>}
+          </h3>
+          <button onClick={() => step(1)} className="jm-cal-nav" title="Next month"><Icon name="ChevronRight" size={16} /></button>
         </div>
-        <span className="dh-total">{total} completed</span>
+
+        <div className="jm-cal-grid" style={{ marginBottom: 4 }}>
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <div key={d} className="jm-cal-dow">{d}</div>)}
+        </div>
+        <div className="jm-cal-grid">
+          {Array.from({ length: firstDow }).map((_, i) => <div key={`p${i}`} className="jm-cal-day blank" />)}
+          {Array.from({ length: daysInMonth }).map((_, i) => {
+            const day = i + 1;
+            const k = keyOf(month.y, month.m, day);
+            const count = (byDate[k] || []).length;
+            const isSel = selectedKey === k;
+            const today = k === keyOf(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+            return (
+              <button
+                key={k}
+                onClick={() => { setSelectedKey(k); setOpenRows({}); }}
+                className={`jm-cal-day${isSel ? ' on' : ''}${today && !isSel ? ' today' : ''}`}
+                title={count ? `${count} completed` : 'No completed duties'}
+              >
+                {day}
+                {count > 0 && <span className="pip">{count > 1 ? count : ''}</span>}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {total === 0 ? (
-        <div className="dsr-empty">
-          <div className="dsr-empty-ico"><Icon name="History" size={22} /></div>
-          <h3 className="dsr-empty-t">Nothing here yet</h3>
-          <p className="dsr-empty-s">
-            {memberFilter?.trim() ? 'No history matches your search.' : 'No duties were completed in this period.'}
-          </p>
-        </div>
-      ) : (
-        groups.map((g, gi) => {
-          const open = dayOpen(g, gi);
-          return (
-            <div key={g.date} className="dh-day">
-              <button className="dh-dayhead2" onClick={() => setOpenDays(prev => ({ ...prev, [g.date]: !(open) }))}>
-                <Icon name={open ? 'ChevronDown' : 'ChevronRight'} size={15} className="dh-daychev" />
-                <span className="d">{dateLabel(g.date)}</span>
-                <span className="n">{g.items.length}</span>
-              </button>
-
-              {open && (
-                <div className="dh-items">
-                  {g.items.map(r => {
-                    const ro = !!openRows[r.id];
-                    return (
-                      <div key={r.id} className="dh-item">
-                        <button
-                          className="dh-line"
-                          onClick={() => r.hasDetail && setOpenRows(prev => ({ ...prev, [r.id]: !prev[r.id] }))}
-                          style={{ cursor: r.hasDetail ? 'pointer' : 'default' }}
-                        >
-                          <span className="dh-dot"><Icon name="Check" size={11} /></span>
-                          <span className="dh-time">{hhmm(r.completedAt)}</span>
-                          <span className="dh-name">{r.title}</span>
-                          <span className="dh-crew">
-                            {r.crew}{r.forOther && <span className="dh-for"> · for {r.forOther}</span>}
-                          </span>
-                          <span className="dh-flags">
-                            {r.checkCount > 0 && <span className="dh-f step" title="Checklist items done"><Icon name="ListChecks" size={12} /></span>}
-                            {r.hasStep && <span className="dh-f step" title="Step changed"><Icon name="ListChecks" size={12} /></span>}
-                            {r.hasComment && <span className="dh-f comment" title="Comment / note"><Icon name="MessageSquare" size={12} /></span>}
-                            {r.hasPhoto && <span className="dh-f photo" title="Photo added"><Icon name="Image" size={12} /></span>}
-                            {r.outOfRange && <span className="dh-f warn" title="Reading out of range"><Icon name="AlertTriangle" size={12} /></span>}
-                            {r.hasDetail && <Icon name={ro ? 'ChevronUp' : 'ChevronDown'} size={13} className="dh-rowchev" />}
-                          </span>
-                        </button>
-
-                        {ro && r.hasDetail && (
-                          <div className="dh-timeline">
-                            {r.timeline.map((t, i) => (
-                              <div key={i} className={`dh-tl${t.flag ? ' warn' : ''}`}>
-                                <Icon name={t.icon} size={12} />
-                                <span className="tl-t">{t.text}</span>
-                                <span className="tl-f">{t.who || 'Crew'}{t.at ? ` · ${hhmm(t.at)}` : ''}</span>
-                              </div>
-                            ))}
+      {/* Selected day's duties */}
+      <div className="dhc-day">
+        {!selectedKey ? (
+          <div className="dhc-hint"><Icon name="CalendarDays" size={18} /><p>Pick a day to see the duties completed.</p></div>
+        ) : selDuties.length === 0 ? (
+          <div className="dhc-hint"><Icon name="CalendarCheck" size={18} /><p>No duties completed on {selLabel}.</p></div>
+        ) : (
+          <>
+            <p className="dhc-dayhead">{selLabel}<span className="n">{selDuties.length}</span></p>
+            <div className="dh-items">
+              {selDuties.map(r => {
+                const ro = !!openRows[r.id];
+                return (
+                  <div key={r.id} className="dh-item">
+                    <button
+                      className="dh-line"
+                      onClick={() => r.hasDetail && setOpenRows(prev => ({ ...prev, [r.id]: !prev[r.id] }))}
+                      style={{ cursor: r.hasDetail ? 'pointer' : 'default' }}
+                    >
+                      <span className="dh-dot"><Icon name="Check" size={11} /></span>
+                      <span className="dh-time">{hhmm(r.completedAt)}</span>
+                      <span className="dh-name">{r.title}</span>
+                      <span className="dh-crew">{r.crew}{r.forOther && <span className="dh-for"> · for {r.forOther}</span>}</span>
+                      <span className="dh-flags">
+                        {r.checkCount > 0 && <span className="dh-f step" title="Checklist items done"><Icon name="ListChecks" size={12} /></span>}
+                        {r.hasStep && <span className="dh-f step" title="Step changed"><Icon name="ListChecks" size={12} /></span>}
+                        {r.hasComment && <span className="dh-f comment" title="Comment / note"><Icon name="MessageSquare" size={12} /></span>}
+                        {r.hasPhoto && <span className="dh-f photo" title="Photo added"><Icon name="Image" size={12} /></span>}
+                        {r.outOfRange && <span className="dh-f warn" title="Reading out of range"><Icon name="AlertTriangle" size={12} /></span>}
+                        {r.hasDetail && <Icon name={ro ? 'ChevronUp' : 'ChevronDown'} size={13} className="dh-rowchev" />}
+                      </span>
+                    </button>
+                    {ro && r.hasDetail && (
+                      <div className="dh-timeline">
+                        {r.timeline.map((t, i) => (
+                          <div key={i} className={`dh-tl${t.flag ? ' warn' : ''}`}>
+                            <Icon name={t.icon} size={12} />
+                            <span className="tl-t">{t.text}</span>
+                            <span className="tl-f">{t.who || 'Crew'}{t.at ? ` · ${hhmm(t.at)}` : ''}</span>
                           </div>
-                        )}
+                        ))}
                       </div>
-                    );
-                  })}
-                </div>
-              )}
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          );
-        })
-      )}
+          </>
+        )}
+      </div>
     </div>
   );
 };
