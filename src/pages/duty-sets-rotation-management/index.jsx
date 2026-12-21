@@ -31,7 +31,7 @@ const TEMPLATE_SORT_OPTIONS = [
 const DutySetsRotationManagement = () => {
   const navigate = useNavigate();
   const { currentUser, tenantRole, session, bootstrapComplete } = useAuth();
-  const { activeTenantId, loadingTenant, currentTenantMember } = useTenant();
+  const { activeTenantId, loadingTenant, currentTenantMember, memberships } = useTenant();
   const [view, setView] = useState('templates'); // 'templates' or 'rotation'
   const [showCreateTemplate, setShowCreateTemplate] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -469,6 +469,8 @@ const DutySetsRotationManagement = () => {
   const categoryCount = Object.keys(groupedTemplates || {})?.length || 0;
   const activeDeptName =
     departments?.find(d => d?.id === (effectiveDepartmentId || userDepartmentId))?.name || 'All departments';
+  const vesselName =
+    memberships?.find(m => m?.tenant_id === activeTenantId)?.tenants?.name || '';
 
   // Which bundle(s) each duty belongs to — shown as a tag on its duty card
   const bundleNamesByTemplate = (() => {
@@ -914,6 +916,7 @@ const DutySetsRotationManagement = () => {
                   memberSort={schedSort}
                   canEdit={canEdit}
                   departmentName={activeDeptName}
+                  vesselName={vesselName}
                 />
               </div>
             </div>
