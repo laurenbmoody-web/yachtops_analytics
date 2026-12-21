@@ -882,8 +882,15 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
               <Icon name="ChevronLeft" size={16} />
             </button>
             <span className="rc-stepwk">
-              {weekDates?.[0]?.toLocaleDateString(dateLocale(), { month: 'long', day: 'numeric' })} –{' '}
-              {weekDates?.[6]?.toLocaleDateString(dateLocale(), { month: 'long', day: 'numeric', year: 'numeric' })}
+              {(() => {
+                const d0 = weekDates?.[0], d6 = weekDates?.[6];
+                if (!d0 || !d6) return '';
+                const mon = (d) => d.toLocaleDateString(dateLocale(), { month: 'short' });
+                const y = d6.getFullYear();
+                return d0.getMonth() === d6.getMonth()
+                  ? `${d0.getDate()}–${d6.getDate()} ${mon(d6)} ${y}`
+                  : `${d0.getDate()} ${mon(d0)} – ${d6.getDate()} ${mon(d6)} ${y}`;
+              })()}
             </span>
             <button
               className="rc-stepbtn"
@@ -929,6 +936,8 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
           </div>
         </div>
 
+        {/* Scrollable week grid — the week bar above stays put on mobile */}
+        <div className="rc-scroll">
         {/* Header row */}
         <div className="rc-row rc-row-head">
           <div className="rc-cell rc-namecell rc-headcell">
@@ -1097,6 +1106,7 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
             </p>
           </div>
         )}
+        </div>
       </div>
 
       {/* Duty Set Assignment Modal */}
