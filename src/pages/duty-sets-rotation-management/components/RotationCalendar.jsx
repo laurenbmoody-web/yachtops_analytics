@@ -80,7 +80,7 @@ const deleteJobForAssignment = async (linkedJobId) => {
   }
 };
 
-const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentUserId, memberFilter = '', memberSort = 'default', canEdit = true, departmentName = '' }) => {
+const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentUserId, memberFilter = '', memberSort = 'default', canEdit = true, departmentName = '', vesselName = '' }) => {
   const [selectedWeek, setSelectedWeek] = useState(0);
   const [members, setMembers] = useState([]);
   const [includedMemberIds, setIncludedMemberIds] = useState([]);
@@ -513,15 +513,19 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
   };
 
   // Export the week on screen (current sort / filters) to a PDF.
-  const handleExportPdf = () => {
-    exportSchedulePdf({
+  const handleExportPdf = async () => {
+    await exportSchedulePdf({
+      vesselName,
       departmentName,
       weekDates,
       members: visibleMembers,
       dutiesForCell: (memberId, date) =>
         getAssignmentsForCell(memberId, date)
-          ?.map(a => getTemplateName(a?.duty_set_template_id))
-          ?.filter(Boolean),
+          ?.map(a => ({
+            name: getTemplateName(a?.duty_set_template_id),
+            color: getDutyColor(a?.duty_set_template_id, templates),
+          }))
+          ?.filter(x => x?.name),
     });
   };
 
