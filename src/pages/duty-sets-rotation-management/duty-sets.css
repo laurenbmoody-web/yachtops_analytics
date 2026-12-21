@@ -90,6 +90,7 @@
 .dh-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .dh-title { font: 600 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; }
 .dh-sub { font: 400 11.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+.dh-for { color: #C65A1A; font-weight: 600; }
 .dh-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .dh-badge {
   display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 999px;
@@ -100,6 +101,7 @@
 .dh-badge.photo { background: #EEF2F7; color: #4F46E5; }
 .dh-badge.step { background: #F1F5F9; color: #0891B2; }
 .dh-badge.comment { background: #F1F5F9; color: #C65A1A; }
+.dh-badge.warn { background: #FEF3C7; color: #92700E; }
 .dh-caret { color: #AEB4C2; margin-left: 2px; }
 .dh-detail {
   display: flex; flex-direction: column; gap: 10px;
@@ -109,6 +111,8 @@
 .dh-dev svg { color: #AEB4C2; flex-shrink: 0; margin-top: 2px; }
 .dh-dev .t { margin: 0; font: 400 12.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A; line-height: 1.45; }
 .dh-dev .f { margin: 2px 0 0; font: 500 10.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+.dh-dev.warn svg { color: #D08700; }
+.dh-dev.warn .t { color: #92700E; }
 
 /* move-duty confirm body */
 .rc-moveprompt { padding: 4px 24px 8px; }

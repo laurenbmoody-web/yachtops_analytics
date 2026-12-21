@@ -6,19 +6,33 @@ import { isoToUK } from '../../../utils/dateFormat';
 import '../duty-sets.css';
 
 // Duties history — a log of completed everyday (rotation) duties for the
-// department: who did what, and when. It also flags where a duty "shifted from
-// the standard" — a crew member left a note, added a photo/comment, or changed a
-// step — so the chief can see at a glance where something was different.
+// department: who did what and when, with the full timeline of what happened on
+// each duty (steps ticked/added, checklist items done with their readings and
+// photos, comments and notes) so a chief can see where a duty shifted from the
+// standard.
+const hhmm = (d) => { try { return new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+
+// Map a job_activity row to a timeline entry.
+const activityEntry = (e) => {
+  const kind = e?.kind;
+  let icon = 'Activity';
+  if (kind === 'completed') icon = 'CheckCircle2';
+  else if (kind === 'step') icon = 'ListChecks';
+  else if (kind === 'comment_added') icon = 'MessageSquare';
+  else if (kind === 'comment_deleted') icon = 'MessageSquare';
+  else if (kind === 'field') icon = 'PenLine';
+  return { at: e?.created_at, icon, text: e?.summary || kind, who: e?.actor_name };
+};
+
 const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState([]);
-  const [expanded, setExpanded] = useState({}); // job_id -> bool
+  const [expanded, setExpanded] = useState({});
 
   const load = useCallback(async () => {
     if (!tenantId || !departmentId) return;
     setLoading(true);
     try {
-      // Completed rotation jobs = the everyday duties that were done.
       const { data: jobs, error } = await supabase
         ?.from('team_jobs')
         ?.select('id, title, completed_at, completion_date, due_date, completed_by, assigned_to, photos')
@@ -31,65 +45,78 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
       if (error) throw error;
 
       const jobIds = (jobs || [])?.map(j => j?.id);
-      const userIds = Array.from(new Set(
-        (jobs || [])?.flatMap(j => [j?.completed_by, j?.assigned_to])?.filter(Boolean)
-      ));
+      const userIds = Array.from(new Set((jobs || [])?.flatMap(j => [j?.completed_by, j?.assigned_to])?.filter(Boolean)));
 
-      // Names for the crew who did / were assigned the duty.
       let nameById = {};
       if (userIds?.length) {
         const { data: profiles } = await supabase
-          ?.from('profiles')
-          ?.select('id, full_name, first_name, last_name')
-          ?.in('id', userIds);
+          ?.from('profiles')?.select('id, full_name, first_name, last_name')?.in('id', userIds);
         (profiles || [])?.forEach(p => {
-          nameById[p?.id] = p?.full_name ||
-            [p?.first_name, p?.last_name]?.filter(Boolean)?.join(' ') || null;
+          nameById[p?.id] = p?.full_name || [p?.first_name, p?.last_name]?.filter(Boolean)?.join(' ') || null;
         });
       }
 
-      // Deviations from the standard: notes, and step / comment changes.
-      let notesByJob = {};
-      let eventsByJob = {};
+      // Everything that happened on each duty, from the sources the Jobs board
+      // writes: the activity log, free-text notes/comments, and the per-task
+      // checklist (with readings, notes and photos).
+      let actByJob = {}, notesByJob = {}, checksByJob = {};
       if (jobIds?.length) {
-        const { data: notes } = await supabase
-          ?.from('job_notes')
-          ?.select('job_id, note, author_name, created_at')
-          ?.in('job_id', jobIds)
-          ?.order('created_at', { ascending: true });
-        (notes || [])?.forEach(n => {
-          (notesByJob[n?.job_id] = notesByJob[n?.job_id] || [])?.push(n);
-        });
-
-        const { data: events } = await supabase
-          ?.from('job_activity')
-          ?.select('job_id, kind, field, summary, actor_name, created_at')
-          ?.in('job_id', jobIds)
-          ?.in('kind', ['step', 'comment_added', 'field'])
-          ?.order('created_at', { ascending: true });
-        (events || [])?.forEach(e => {
-          // Only treat genuine "shifts from the standard" as deviations — a step
-          // change, a comment, or an edit to the duty's description/steps.
-          const isShift = e?.kind === 'step' || e?.kind === 'comment_added' ||
-            (e?.kind === 'field' && ['steps', 'description'].includes(e?.field));
-          if (isShift) (eventsByJob[e?.job_id] = eventsByJob[e?.job_id] || [])?.push(e);
-        });
+        const [{ data: acts }, { data: notes }, { data: checks }] = await Promise.all([
+          supabase?.from('job_activity')?.select('job_id, kind, field, summary, actor_name, created_at')?.in('job_id', jobIds),
+          supabase?.from('job_notes')?.select('job_id, note, author_name, created_at')?.in('job_id', jobIds),
+          supabase?.from('job_checklist_items')
+            ?.select('job_id, text, status, item_type, unit, value_numeric, value_text, note, photo_url, out_of_range, done_by_name, done_at')
+            ?.in('job_id', jobIds),
+        ]);
+        (acts || [])?.forEach(a => (actByJob[a.job_id] = actByJob[a.job_id] || []).push(a));
+        (notes || [])?.forEach(n => (notesByJob[n.job_id] = notesByJob[n.job_id] || []).push(n));
+        (checks || [])?.forEach(c => (checksByJob[c.job_id] = checksByJob[c.job_id] || []).push(c));
       }
 
       const built = (jobs || [])?.map(j => {
-        const notes = notesByJob[j?.id] || [];
-        const events = eventsByJob[j?.id] || [];
+        const acts = actByJob[j.id] || [];
+        const notes = notesByJob[j.id] || [];
+        const checks = checksByJob[j.id] || [];
+        const doneChecks = checks.filter(c => c?.done_at || c?.status === 'done');
         const photos = Array.isArray(j?.photos) ? j.photos : [];
+
+        // Build one chronological timeline from all three sources.
+        const timeline = [];
+        acts.forEach(a => timeline.push(activityEntry(a)));
+        notes.forEach(n => timeline.push({ at: n.created_at, icon: 'MessageSquare', text: `“${n.note}”`, who: n.author_name }));
+        doneChecks.forEach(c => {
+          const reading = c?.value_text || (c?.value_numeric != null ? `${c.value_numeric}${c.unit ? ' ' + c.unit : ''}` : null);
+          const bits = [c?.text];
+          if (reading) bits.push(`— ${reading}${c?.out_of_range ? ' (out of range)' : ''}`);
+          if (c?.note) bits.push(`· ${c.note}`);
+          if (c?.photo_url) bits.push('· photo');
+          timeline.push({ at: c?.done_at, icon: 'ListChecks', text: bits.filter(Boolean).join(' '), who: c?.done_by_name, flag: c?.out_of_range });
+        });
+        timeline.sort((a, b) => new Date(a?.at || 0) - new Date(b?.at || 0));
+
+        const hasComment = notes.length > 0 || acts.some(a => a.kind === 'comment_added');
+        const hasStep = acts.some(a => a.kind === 'step' || a.field === 'steps');
+        const hasPhoto = photos.length > 0 || doneChecks.some(c => c?.photo_url);
+        const outOfRange = doneChecks.some(c => c?.out_of_range);
+
+        // Helping hands: show when the person who ticked it off isn't the one it
+        // was assigned to (e.g. "Lauren · for Natalija").
+        const completerName = nameById[j.completed_by];
+        const assigneeName = nameById[j.assigned_to];
+        const forOther = (j.completed_by && j.assigned_to && j.completed_by !== j.assigned_to)
+          ? (assigneeName || null) : null;
+
         return {
-          id: j?.id,
-          title: j?.title,
-          crew: nameById[j?.completed_by] || nameById[j?.assigned_to] || 'Unknown',
-          completedAt: j?.completed_at,
-          date: j?.completion_date || j?.due_date || (j?.completed_at ? j.completed_at.slice(0, 10) : null),
-          notes,
-          events,
-          photoCount: photos.length,
-          hasDeviation: notes.length > 0 || events.length > 0 || photos.length > 0,
+          id: j.id,
+          title: j.title,
+          crew: completerName || assigneeName || 'Unknown',
+          forOther,
+          completedAt: j.completed_at,
+          date: j.completion_date || j.due_date || (j.completed_at ? j.completed_at.slice(0, 10) : null),
+          timeline,
+          checkCount: doneChecks.length,
+          hasComment, hasStep, hasPhoto, outOfRange,
+          hasDetail: timeline.length > 0,
         };
       });
 
@@ -109,7 +136,6 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
     ? rows.filter(r => r?.crew?.toLowerCase()?.includes(q) || r?.title?.toLowerCase()?.includes(q))
     : rows;
 
-  // Group by date (already sorted most-recent first).
   const groups = [];
   const seen = {};
   filtered.forEach(r => {
@@ -118,12 +144,10 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
     seen[key].items.push(r);
   });
 
-  const hhmm = (d) => { try { return new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
   const dateLabel = (d) => {
     if (!d || d === '—') return 'Undated';
-    try {
-      return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    } catch { return isoToUK(d); }
+    try { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch { return isoToUK(d); }
   };
 
   if (loading) {
@@ -155,49 +179,39 @@ const DutyHistory = ({ tenantId, departmentId, memberFilter = '' }) => {
           {g.items.map(r => {
             const open = !!expanded[r.id];
             return (
-              <div key={r.id} className={`dh-row${r.hasDeviation ? ' has-dev' : ''}`}>
+              <div key={r.id} className={`dh-row${r.hasDetail ? ' has-dev' : ''}`}>
                 <button
                   className="dh-main"
-                  onClick={() => r.hasDeviation && setExpanded(prev => ({ ...prev, [r.id]: !prev[r.id] }))}
-                  style={{ cursor: r.hasDeviation ? 'pointer' : 'default' }}
+                  onClick={() => r.hasDetail && setExpanded(prev => ({ ...prev, [r.id]: !prev[r.id] }))}
+                  style={{ cursor: r.hasDetail ? 'pointer' : 'default' }}
                 >
                   <span className="dh-check"><Icon name="Check" size={13} /></span>
                   <span className="dh-body">
                     <span className="dh-title">{r.title}</span>
-                    <span className="dh-sub">{r.crew}{r.completedAt ? ` · ${hhmm(r.completedAt)}` : ''}</span>
+                    <span className="dh-sub">
+                      {r.crew}
+                      {r.forOther && <span className="dh-for"> · for {r.forOther}</span>}
+                      {r.completedAt ? ` · ${hhmm(r.completedAt)}` : ''}
+                    </span>
                   </span>
                   <span className="dh-badges">
-                    {r.notes.length > 0 && <span className="dh-badge note" title="Note left"><Icon name="StickyNote" size={12} />{r.notes.length}</span>}
-                    {r.photoCount > 0 && <span className="dh-badge photo" title="Photo added"><Icon name="Image" size={12} />{r.photoCount}</span>}
-                    {r.events.some(e => e.kind === 'step' || e.field === 'steps') && <span className="dh-badge step" title="Step changed"><Icon name="ListChecks" size={12} /></span>}
-                    {r.events.some(e => e.kind === 'comment_added') && <span className="dh-badge comment" title="Comment added"><Icon name="MessageSquare" size={12} /></span>}
-                    {r.hasDeviation && <Icon name={open ? 'ChevronUp' : 'ChevronDown'} size={14} className="dh-caret" />}
+                    {r.checkCount > 0 && <span className="dh-badge step" title="Checklist items done"><Icon name="ListChecks" size={12} />{r.checkCount}</span>}
+                    {r.hasStep && <span className="dh-badge step" title="Step changed"><Icon name="ListChecks" size={12} /></span>}
+                    {r.hasComment && <span className="dh-badge comment" title="Comment / note"><Icon name="MessageSquare" size={12} /></span>}
+                    {r.hasPhoto && <span className="dh-badge photo" title="Photo added"><Icon name="Image" size={12} /></span>}
+                    {r.outOfRange && <span className="dh-badge warn" title="A reading was out of range"><Icon name="AlertTriangle" size={12} /></span>}
+                    {r.hasDetail && <Icon name={open ? 'ChevronUp' : 'ChevronDown'} size={14} className="dh-caret" />}
                   </span>
                 </button>
 
-                {open && r.hasDeviation && (
+                {open && r.hasDetail && (
                   <div className="dh-detail">
-                    {r.notes.map((n, i) => (
-                      <div key={`n${i}`} className="dh-dev">
-                        <Icon name="StickyNote" size={13} />
+                    {r.timeline.map((t, i) => (
+                      <div key={i} className={`dh-dev${t.flag ? ' warn' : ''}`}>
+                        <Icon name={t.icon} size={13} />
                         <div>
-                          <p className="t">{n.note}</p>
-                          <p className="f">{n.author_name || 'Crew'}{n.created_at ? ` · ${hhmm(n.created_at)}` : ''}</p>
-                        </div>
-                      </div>
-                    ))}
-                    {r.photoCount > 0 && (
-                      <div className="dh-dev">
-                        <Icon name="Image" size={13} />
-                        <div><p className="t">{r.photoCount} photo{r.photoCount === 1 ? '' : 's'} added</p></div>
-                      </div>
-                    )}
-                    {r.events.map((e, i) => (
-                      <div key={`e${i}`} className="dh-dev">
-                        <Icon name={e.kind === 'comment_added' ? 'MessageSquare' : 'ListChecks'} size={13} />
-                        <div>
-                          <p className="t">{e.summary || (e.kind === 'comment_added' ? 'Comment added' : 'Step changed')}</p>
-                          <p className="f">{e.actor_name || 'Crew'}{e.created_at ? ` · ${hhmm(e.created_at)}` : ''}</p>
+                          <p className="t">{t.text}</p>
+                          <p className="f">{t.who || 'Crew'}{t.at ? ` · ${hhmm(t.at)}` : ''}</p>
                         </div>
                       </div>
                     ))}
