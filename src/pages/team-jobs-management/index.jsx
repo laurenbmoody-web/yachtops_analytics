@@ -3772,8 +3772,8 @@ const TeamJobsManagement = () => {
                     </div>
                   );
                 })}
-              {/* New Board Card — only when canCreateBoard */}
-              {_canCreateBoard && (
+              {/* New Board Card — only in the all-boards view, not a focused board */}
+              {_canCreateBoard && !focusKey && (
                 <button onClick={() => setShowCreateBoard(true)} className="tj-newboard">
                   <span className="tj-newboard-ico"><Icon name="Plus" size={21} /></span>
                   <span className="tj-newboard-t">New board</span>
