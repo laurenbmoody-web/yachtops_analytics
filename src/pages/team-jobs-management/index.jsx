@@ -3120,6 +3120,7 @@ const TeamJobsManagement = () => {
                 title="Job history archive"
               >
                 <Icon name="Archive" size={16} />
+                <span className="tj-actionlabel">History</span>
               </button>
             )}
 
@@ -3132,6 +3133,7 @@ const TeamJobsManagement = () => {
                 title="Refresh jobs and archive completed"
               >
                 <Icon name="RefreshCw" size={16} className={isRefreshing ? 'animate-spin' : ''} />
+                <span className="tj-actionlabel">Refresh</span>
               </button>
             )}
 
@@ -3142,7 +3144,7 @@ const TeamJobsManagement = () => {
                 title="Manage recurring duties"
               >
                 <Icon name="CalendarDays" size={15} />
-                <span className="hidden sm:inline">Manage duties</span>
+                <span>Manage duties</span>
               </button>
             )}
 

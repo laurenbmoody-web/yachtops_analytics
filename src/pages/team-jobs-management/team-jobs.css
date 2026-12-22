@@ -58,6 +58,8 @@
 .tj-btn.primary svg { color: #FFFFFF; }
 .tj-btn:disabled { opacity: 0.55; cursor: default; }
 .tj-btn.icon { padding: 10px; }
+/* label shown only on mobile, where icon-only buttons have no hover tooltip */
+.tj-actionlabel { display: none; }
 /* count bubble inside an accent button (Pending Acceptance) */
 .tj-btn-count {
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
@@ -520,6 +522,9 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   .tj-headline { font-size: 30px; line-height: 1.03; letter-spacing: -0.5px; }
   .tj-header { align-items: flex-start; gap: 12px; margin-bottom: 16px; }
   .tj-actions { gap: 8px; width: 100%; }
+  /* icon-only header buttons get a text label on mobile (no hover to explain) */
+  .tj-actionlabel { display: inline; }
+  .tj-actions .tj-btn.icon { padding: 10px 14px; }
   .tj-subtitle { margin-top: 5px; }
   /* Stack the boards down the page instead of a sideways swipe of wide cards —
      a phone scrolls down through My jobs, then each team board in turn. The
@@ -611,6 +616,8 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   border: 0; background: none; cursor: pointer; color: #AEB4C2;
   border-radius: 7px; opacity: 0;
   transition: opacity 0.14s, color 0.14s, background 0.14s;
+  /* sits at the far-right corner, after the count, not between title and count */
+  order: 4; margin-left: 2px;
 }
 .tj-col:hover .tj-col-focus,
 .tj-col-focus:focus-visible { opacity: 1; }
