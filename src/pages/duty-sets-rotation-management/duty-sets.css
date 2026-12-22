@@ -797,3 +797,13 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .dsr-bundlepick-meta { flex-shrink: 0; font: 400 11px 'Plus Jakarta Sans', system-ui, sans-serif; color: #8B8478; }
+
+/* ── mobile: collapse the schedule crew column to just the avatar ──
+   Placed at the end so it overrides the base .rc-row / .rc-namecell rules
+   defined earlier in the file. */
+@media (max-width: 640px) {
+  .rc-row { grid-template-columns: 52px repeat(7, minmax(84px, 1fr)); min-width: 640px; }
+  .rc-namecell { justify-content: center; padding: 10px 6px; }
+  .rc-namecell .rc-namewrap { display: none; }
+  .rc-headcell.rc-namecell .rc-headlabel { display: none; }
+}
