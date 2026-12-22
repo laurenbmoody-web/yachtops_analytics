@@ -525,6 +525,8 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   /* icon-only header buttons get a text label on mobile (no hover to explain) */
   .tj-actionlabel { display: inline; }
   .tj-actions .tj-btn.icon { padding: 10px 14px; }
+  /* search takes the whole first row; dept / filter / sort sit together beneath */
+  .tj-search { flex: 1 1 100%; min-width: 0; }
   .tj-subtitle { margin-top: 5px; }
   /* Stack the boards down the page instead of a sideways swipe of wide cards —
      a phone scrolls down through My jobs, then each team board in turn. The
