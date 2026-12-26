@@ -631,17 +631,17 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 /* Focused: the one column left takes the width, and the horizontal scroll
    the strip normally needs goes away. */
 .tj-boards.focused { overflow-x: visible; }
-/* Full width, and no card chrome — the expanded board reads as the page, not a
-   boxed column. The page headline already names the board, so its own header is
+/* Full width, but keep the white card surface so the rows read as crisply as
+   they do in the all-boards view instead of washing out against the grey
+   canvas. The page headline already names the board, so its own header is
    hidden. While browsing it holds the day lanes; with a job open the agenda
    inside caps its own width and the detail docks on the right. */
 .tj-boards.focused .tj-col {
   width: 100%; max-width: none;
-  background: transparent; border: none; border-radius: 0;
+  background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px;
 }
 .tj-boards.focused .tj-col-head { display: none; }
-.tj-boards.focused .tj-col-body { padding: 0; }
-.tj-boards.focused .tj-col-foot { padding-left: 0; padding-right: 0; }
+/* body/foot keep the normal card padding (base rules) */
 .tj-col.is-hidden { display: none; }
 
 /* ── Expanded board: day lanes ─────────────────────────────────── */
