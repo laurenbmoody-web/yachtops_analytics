@@ -3026,6 +3026,34 @@ const TeamJobsManagement = () => {
     return 'Board';
   })();
 
+  // Live quick stats for the meta strip inside an expanded board — the counts
+  // of the column you're actually looking at, so the strip carries real info
+  // rather than just echoing the title.
+  const focusMeta = (() => {
+    if (!focusKey) return null;
+    const idPart = focusKey.slice(focusKey.indexOf(':') + 1);
+    const selKey = _effectiveDeptId || 'all';
+    let list = [];
+    if (focusKey.startsWith('board:')) {
+      list = (allItems || [])?.filter(i => !i?.archived && (i?.board_id === idPart || i?.boardId === idPart));
+    } else if (focusKey.startsWith('mine:')) {
+      list = idPart === selKey ? myJobsItems : getMyJobsForDept(idPart);
+    } else if (focusKey.startsWith('open:')) {
+      list = idPart === selKey ? openJobsForSelectedDept : getOpenJobsForDept(idPart);
+    }
+    list = list || [];
+    const openList = list?.filter(i => i?.status !== 'completed') || [];
+    const dueOf = (i) => {
+      const r = i?.due_date ?? i?.dueDate ?? i?.due_date_str ?? null;
+      return r ? String(r)?.split('T')?.[0] : null;
+    };
+    return {
+      open: openList.length,
+      overdue: openList.filter(i => { const d = dueOf(i); return !!d && d < todayLocal; }).length,
+      done: list.filter(i => i?.status === 'completed').length,
+    };
+  })();
+
   return (
     <div
       className={`tj-page${detailDocked && selectedCard ? ' tj-docked' : ''}${focusKey ? ' tj-focused' : ''}`}
@@ -3081,9 +3109,13 @@ const TeamJobsManagement = () => {
         {focusKey ? (
           <p className="editorial-meta tj-metastrip">
             <span className="dot">●</span>
-            <span>Board</span>
-            <span className="bar" />
             <span className="muted">{scopeLabel}</span>
+            <span className="bar" />
+            <span>{focusMeta?.open} Open</span>
+            <span className="bar" />
+            <span className={focusMeta?.overdue > 0 ? 'alert' : 'muted'}>{focusMeta?.overdue} Overdue</span>
+            <span className="bar" />
+            <span className="muted">{focusMeta?.done} Done today</span>
           </p>
         ) : (
           <p className="editorial-meta tj-metastrip">
@@ -3241,7 +3273,7 @@ const TeamJobsManagement = () => {
             <div className="tj-menuwrap" ref={filterPanelRef} onClick={e => e?.stopPropagation()}>
               <button
                 onClick={() => { setShowFilterPanel(prev => !prev); setShowSortMenu(false); }}
-                className={`tj-tool${hasActiveFilters ? ' on' : ''}`}
+                className={`tj-tool tj-icontool${hasActiveFilters ? ' on' : ''}`}
               >
                 <Icon name="SlidersHorizontal" size={15} />
                 <span className="hidden sm:inline">Filter</span>
@@ -3283,7 +3315,7 @@ const TeamJobsManagement = () => {
             <div className="tj-menuwrap" ref={sortMenuRef} onClick={e => e?.stopPropagation()}>
               <button
                 onClick={() => { setShowSortMenu(prev => !prev); setShowFilterPanel(false); }}
-                className="tj-tool"
+                className="tj-tool tj-icontool"
               >
                 <Icon name="ArrowUpDown" size={15} />
                 <span className="hidden sm:inline">Sort</span>

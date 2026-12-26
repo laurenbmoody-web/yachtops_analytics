@@ -537,7 +537,7 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   /* Search, dept, filter, sort (and, in an expanded board, refresh) all share
      ONE row. The search rests as a 44px magnifier and expands to the full line
      on tap — the row's `searching` class then hides the other controls. */
-  .tj-toolbar-row { flex-wrap: nowrap; gap: 8px; }
+  .tj-toolbar-row { flex-wrap: nowrap; gap: 8px; justify-content: space-between; }
   .tj-search {
     flex: 0 0 44px; width: 44px; height: 44px; min-width: 0;
     display: flex; align-items: center; justify-content: center;
@@ -571,6 +571,12 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   .tj-toolbar-row .tj-tool { padding: 10px 12px; gap: 6px; }
   .tj-toolbar-row .tj-chev,
   .tj-toolbar-row .tj-tool-cur { display: none; }
+  /* Every icon-only control is the same 44px circle as the search + refresh,
+     so none reads larger than the others. */
+  .tj-toolbar-row .tj-icontool,
+  .tj-toolbar-row .tj-toolrefresh {
+    flex: 0 0 44px; width: 44px; height: 44px; padding: 0; justify-content: center;
+  }
   .tj-subtitle { margin-top: 5px; }
   /* Stack the boards down the page instead of a sideways swipe of wide cards —
      a phone scrolls down through My jobs, then each team board in turn. The
