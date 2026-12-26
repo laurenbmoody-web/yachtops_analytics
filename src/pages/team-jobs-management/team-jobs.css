@@ -580,9 +580,9 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   .tj-toolbar-row.searching .tj-menuwrap,
   .tj-toolbar-row.searching .tj-toolrefresh { display: none; }
 
-  /* Expanded board: refresh rides the row as a compact icon, and its header
-     twin is hidden so it isn't stranded above the search on its own line. */
-  .tj-focused .tj-refresh-header { display: none; }
+  /* Refresh rides the controls row as a compact icon on every view, so its
+     header twin is hidden on mobile and it always sits in the same place. */
+  .tj-refresh-header { display: none; }
   .tj-toolrefresh {
     display: inline-flex; align-items: center; justify-content: center;
     flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border-radius: 999px;

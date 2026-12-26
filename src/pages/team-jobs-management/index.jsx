@@ -3353,10 +3353,10 @@ const TeamJobsManagement = () => {
               )}
             </div>
 
-            {/* Refresh rides the controls row inside an expanded board (mobile
-                only — see CSS), as a compact icon so it isn't stranded on its
-                own line. */}
-            {canShowArchive && focusKey && (
+            {/* Refresh rides the end of the controls row on mobile (every view
+                — see CSS), as a compact icon so it always sits in the same
+                place; the header button is hidden on mobile. */}
+            {canShowArchive && (
               <button
                 onClick={handleManualRefresh}
                 disabled={isRefreshing}
