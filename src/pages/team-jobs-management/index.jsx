@@ -3300,9 +3300,12 @@ const TeamJobsManagement = () => {
                               key={opt?.value}
                               onClick={() => toggleFilter(group?.key, opt?.value)}
                               className={`tj-fp-opt${on ? ' on' : ''}`}
+                              role="checkbox"
+                              aria-checked={on}
                             >
-                              {opt?.swatch && <span className="swatch" style={{ background: on ? '#FFFFFF' : opt?.swatch }} />}
-                              {opt?.label}
+                              <span className="tj-fp-check">{on && <Icon name="Check" size={12} />}</span>
+                              {opt?.swatch && <span className="swatch" style={{ background: opt?.swatch }} />}
+                              <span className="tj-fp-optlabel">{opt?.label}</span>
                             </button>
                           );
                         })}
