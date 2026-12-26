@@ -94,6 +94,15 @@
   display: flex; align-items: center;
 }
 .tj-search-clear:hover { color: #6B7280; }
+/* Collapse button + the controls-row refresh exist only in the mobile layout;
+   hidden on desktop and revealed in the mobile block below. */
+.tj-search-collapse {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: #8B8478;
+  display: none; align-items: center; justify-content: center;
+}
+.tj-search-collapse:hover { color: #C65A1A; }
+.tj-toolrefresh { display: none; }
 
 .tj-tool {
   display: inline-flex; align-items: center; gap: 7px;
@@ -525,8 +534,43 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   /* icon-only header buttons get a text label on mobile (no hover to explain) */
   .tj-actionlabel { display: inline; }
   .tj-actions .tj-btn.icon { padding: 10px 14px; }
-  /* search takes the whole first row; dept / filter / sort sit together beneath */
-  .tj-search { flex: 1 1 100%; min-width: 0; }
+  /* Search, dept, filter, sort (and, in an expanded board, refresh) all share
+     ONE row. The search rests as a 44px magnifier and expands to the full line
+     on tap — the row's `searching` class then hides the other controls. */
+  .tj-toolbar-row { flex-wrap: nowrap; gap: 8px; }
+  .tj-search {
+    flex: 0 0 44px; width: 44px; height: 44px; min-width: 0;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #E5E7EB; border-radius: 999px; background: #FFFFFF; cursor: pointer;
+  }
+  .tj-search > svg { position: static; left: auto; top: auto; transform: none; color: #6B7280; }
+  .tj-search input { display: none; }
+  .tj-search .tj-search-clear { display: none; }
+  .tj-search.open {
+    flex: 1 1 100%; width: auto; height: auto; cursor: text;
+    border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14);
+  }
+  .tj-search.open { position: relative; }
+  .tj-search.open > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #AEB4C2; }
+  .tj-search.open input { display: block; border: none; background: none; box-shadow: none; padding: 11px 40px; }
+  .tj-search.open input:focus { box-shadow: none; }
+  .tj-search.open .tj-search-collapse { display: flex; }
+  .tj-toolbar-row.searching .tj-menuwrap,
+  .tj-toolbar-row.searching .tj-toolrefresh { display: none; }
+
+  /* Expanded board: refresh rides the row as a compact icon, and its header
+     twin is hidden so it isn't stranded above the search on its own line. */
+  .tj-focused .tj-refresh-header { display: none; }
+  .tj-toolrefresh {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border-radius: 999px;
+  }
+  /* Keep the five controls on one line: tighten the tools and drop the
+     dropdown chevrons + active-sort label so dept / filter / sort read as
+     compact chips (dept keeps its name). */
+  .tj-toolbar-row .tj-tool { padding: 10px 12px; gap: 6px; }
+  .tj-toolbar-row .tj-chev,
+  .tj-toolbar-row .tj-tool-cur { display: none; }
   .tj-subtitle { margin-top: 5px; }
   /* Stack the boards down the page instead of a sideways swipe of wide cards —
      a phone scrolls down through My jobs, then each team board in turn. The

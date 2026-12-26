@@ -1321,6 +1321,10 @@ const TeamJobsManagement = () => {
 
   // ── Toolbar: search / filter / sort (editorial toolbar, mirrors Inventory) ──
   const [searchQuery, setSearchQuery] = useState('');
+  // Mobile: the search rests as a magnifier on the controls row and expands to
+  // the typing line on tap (desktop always shows the full field).
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef(null);
   const [activeFilters, setActiveFilters] = useState({ priority: [], state: [], assignment: [], source: [] });
   const [sortBy, setSortBy] = useState(DEFAULT_SORT);
   const [showFilterPanel, setShowFilterPanel] = useState(false);
@@ -3024,7 +3028,7 @@ const TeamJobsManagement = () => {
 
   return (
     <div
-      className={`tj-page${detailDocked && selectedCard ? ' tj-docked' : ''}`}
+      className={`tj-page${detailDocked && selectedCard ? ' tj-docked' : ''}${focusKey ? ' tj-focused' : ''}`}
       onClick={() => {
         setShowBoardMenu(null);
         setShowDeptDropdown(false);
@@ -3126,12 +3130,15 @@ const TeamJobsManagement = () => {
               </button>
             )}
 
-            {/* Refresh — COMMAND and CHIEF only */}
+            {/* Refresh — COMMAND and CHIEF only. In an expanded board on mobile
+                this header button is hidden (CSS) and a compact icon version
+                rides the controls row instead, so it isn't stranded on its own
+                line; desktop keeps it here. */}
             {canShowArchive && (
               <button
                 onClick={handleManualRefresh}
                 disabled={isRefreshing}
-                className="tj-btn ghost icon"
+                className="tj-btn ghost icon tj-refresh-header"
                 title="Refresh jobs and archive completed"
               >
                 <Icon name="RefreshCw" size={16} className={isRefreshing ? 'animate-spin' : ''} />
@@ -3161,18 +3168,31 @@ const TeamJobsManagement = () => {
 
         {/* Toolbar — search / filter / sort / department */}
         <div className="tj-toolbar">
-          <div className="tj-toolbar-row">
-            <div className="tj-search">
+          <div className={`tj-toolbar-row${(searchOpen || searchQuery) ? ' searching' : ''}`}>
+            <div
+              className={`tj-search${(searchOpen || searchQuery) ? ' open' : ''}`}
+              onClick={() => { if (!(searchOpen || searchQuery)) { setSearchOpen(true); requestAnimationFrame(() => searchInputRef?.current?.focus()); } }}
+            >
               <Icon name="Search" size={15} />
               <input
+                ref={searchInputRef}
                 type="text"
                 placeholder="Search all jobs — title, description, priority…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e?.target?.value)}
               />
               {searchQuery && (
-                <button onClick={() => setSearchQuery('')} className="tj-search-clear" title="Clear search">
+                <button onClick={(e) => { e?.stopPropagation(); setSearchQuery(''); }} className="tj-search-clear" title="Clear search">
                   <Icon name="X" size={14} />
+                </button>
+              )}
+              {(searchOpen || searchQuery) && (
+                <button
+                  onClick={(e) => { e?.stopPropagation(); setSearchQuery(''); setSearchOpen(false); }}
+                  className="tj-search-collapse"
+                  title="Close search"
+                >
+                  <Icon name="X" size={16} />
                 </button>
               )}
             </div>
@@ -3195,7 +3215,7 @@ const TeamJobsManagement = () => {
                         : (departmentFilter?.label || 'All')}
                   </span>
                   {canToggleDept && departments?.length > 0 && (
-                    <Icon name="ChevronDown" size={13} className={showDeptDropdown ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                    <Icon name="ChevronDown" size={13} className={`tj-chev ${showDeptDropdown ? 'rotate-180 transition-transform' : 'transition-transform'}`} />
                   )}
                 </button>
                 {showDeptDropdown && deptDropdownOptions?.length > 0 && (
@@ -3268,7 +3288,7 @@ const TeamJobsManagement = () => {
                 <Icon name="ArrowUpDown" size={15} />
                 <span className="hidden sm:inline">Sort</span>
                 {sortBy !== 'default' && <span className="tj-tool-cur">· {currentSortLabel}</span>}
-                <Icon name="ChevronDown" size={13} className={showSortMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                <Icon name="ChevronDown" size={13} className={`tj-chev ${showSortMenu ? 'rotate-180 transition-transform' : 'transition-transform'}`} />
               </button>
               {showSortMenu && (
                 <div className="tj-menu">
@@ -3295,6 +3315,21 @@ const TeamJobsManagement = () => {
                 </div>
               )}
             </div>
+
+            {/* Refresh rides the controls row inside an expanded board (mobile
+                only — see CSS), as a compact icon so it isn't stranded on its
+                own line. */}
+            {canShowArchive && focusKey && (
+              <button
+                onClick={handleManualRefresh}
+                disabled={isRefreshing}
+                className="tj-tool tj-toolrefresh"
+                title="Refresh jobs and archive completed"
+                aria-label="Refresh"
+              >
+                <Icon name="RefreshCw" size={15} className={isRefreshing ? 'animate-spin' : ''} />
+              </button>
+            )}
           </div>
         </div>
 
