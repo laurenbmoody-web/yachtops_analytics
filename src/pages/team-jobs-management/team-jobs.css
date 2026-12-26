@@ -535,6 +535,11 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   /* leave room so the last content clears the floating action bar */
   .tj-page { padding: 16px 16px 104px; }
 
+  /* Meta strip stays one line — show only dept · Open · Overdue, hide the rest.
+     Doubled class beats the base .editorial-meta wrap rule at this width. */
+  .editorial-meta.tj-metastrip { flex-wrap: nowrap; white-space: nowrap; }
+  .tj-metastrip .tj-meta-opt { display: none; }
+
   /* History + Manage duties leave the header and become a floating bottom bar,
      so the header reads as just meta + headline + controls. */
   .tj-actions { display: none; }

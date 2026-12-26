@@ -3106,6 +3106,9 @@ const TeamJobsManagement = () => {
           <>
         {/* Meta strip — canonical editorial inline data. When a board is open
             it names the board instead of the Jobs index. */}
+        {/* Meta strip. On mobile only the essentials show (dept · Open ·
+            Overdue) so it stays one line — the segments tagged tj-meta-opt are
+            hidden there and return on wider screens. */}
         {focusKey ? (
           <p className="editorial-meta tj-metastrip">
             <span className="dot">●</span>
@@ -3114,23 +3117,23 @@ const TeamJobsManagement = () => {
             <span>{focusMeta?.open} Open</span>
             <span className="bar" />
             <span className={focusMeta?.overdue > 0 ? 'alert' : 'muted'}>{focusMeta?.overdue} Overdue</span>
-            <span className="bar" />
-            <span className="muted">{focusMeta?.done} Done today</span>
+            <span className="bar tj-meta-opt" />
+            <span className="muted tj-meta-opt">{focusMeta?.done} Done today</span>
           </p>
         ) : (
           <p className="editorial-meta tj-metastrip">
             <span className="dot">●</span>
-            <span>Jobs</span>
-            <span className="bar" />
+            <span className="tj-meta-opt">Jobs</span>
+            <span className="bar tj-meta-opt" />
             <span className="muted">{scopeLabel}</span>
             <span className="bar" />
             <span>{pageMeta?.open} Open</span>
-            <span className="bar" />
-            <span className="muted">{pageMeta?.today} Due today</span>
+            <span className="bar tj-meta-opt" />
+            <span className="muted tj-meta-opt">{pageMeta?.today} Due today</span>
             <span className="bar" />
             <span className={pageMeta?.overdue > 0 ? 'alert' : 'muted'}>{pageMeta?.overdue} Overdue</span>
-            <span className="bar" />
-            <span className="muted">{pageMeta?.done} Completed today</span>
+            <span className="bar tj-meta-opt" />
+            <span className="muted tj-meta-opt">{pageMeta?.done} Completed today</span>
           </p>
         )}
 
