@@ -994,7 +994,7 @@ const CardDetailModal = ({
                 }
               }}
             >
-              <span className="cd-rowico"><Icon name="RefreshCw" size={15} /></span>
+              <span className="cd-rowico"><Icon name="Repeat" size={15} /></span>
               <span className="cd-rowlabel">
                 {(card?.recurrence && card?.recurrence !== 'none')
                   ? `Repeats ${recurrenceLabel(card?.recurrence)}`
@@ -1141,7 +1141,7 @@ const CardDetailModal = ({
 
             {isRepeating(card?.recurrence) && (
               <>
-                <p className="jm-secthead"><Icon name="RefreshCw" size={14} />Repeat</p>
+                <p className="jm-secthead"><Icon name="Repeat" size={14} />Repeat</p>
                 <div className="jm-section">
                   <p className="cd-text" style={{ textTransform: 'capitalize' }}>{recurrenceLabel(card?.recurrence)}</p>
                 </div>
