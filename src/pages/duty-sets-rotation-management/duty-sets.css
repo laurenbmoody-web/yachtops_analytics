@@ -348,6 +348,15 @@
   .dsr-actions { gap: 8px; width: 100%; }
   .dsr-grid { grid-template-columns: 1fr; }
   .dsr-cat-name, .dsr-cat-input { font-size: 20px; }
+
+  /* Toolbar: search full width on its own line, department + sort beneath it
+     and LEFT-aligned (drop the margin-left:auto that right-floats them on
+     desktop) — mirrors the Jobs board toolbar on mobile. */
+  .dsr-toolbar { gap: 8px; padding: 8px 0; margin-bottom: 14px; }
+  .dsr-search { flex: 1 1 100%; min-width: 0; }
+  .dsr-toolrow { margin-left: 0; width: 100%; gap: 8px; }
+  .dsr-toolrow .dsr-menuwrap { flex: 1 1 auto; min-width: 0; }
+  .dsr-toolrow .dsr-tool { width: 100%; justify-content: flex-start; }
 }
 
 /* ── template card ──────────────────────────────────────────── */
