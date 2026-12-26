@@ -796,11 +796,12 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
   /* Stack the calendar over the day detail. The desktop layout fixes the
      panel height and lets the two columns scroll independently; on a phone
      that squeezed the calendar into a one-row sliver with its own scrollbar.
-     Instead let the panel grow to its content and scroll the whole modal as
-     one (ModalShell's backdrop scrolls), so the calendar always shows every
-     week and the detail flows underneath it. */
-  .ar-panel { height: auto; max-height: none; }
-  .ar-body { flex-direction: column; overflow: visible; }
+     Keep the panel capped to the viewport (so ModalShell's centering never
+     pushes the header off the top of the screen) and turn the body into a
+     SINGLE scroll region: the header stays pinned, and the full calendar
+     then the day detail scroll together underneath it. */
+  .ar-panel { height: auto; max-height: calc(100vh - 96px); }
+  .ar-body { flex: 1; min-height: 0; flex-direction: column; overflow-y: auto; }
   .ar-cal { flex: none; min-width: 0; overflow: visible; padding: 16px 18px 18px; }
   .ar-side {
     width: auto; flex: none; border-left: none; border-top: 1px solid #F0F1F5;
