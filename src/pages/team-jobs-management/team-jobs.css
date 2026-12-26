@@ -166,17 +166,24 @@
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
   text-transform: uppercase; color: #8B8478; margin: 0 0 8px;
 }
-.tj-fp-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Filter options are a checkbox list — never pill chips (house rule). */
+.tj-fp-opts { display: flex; flex-direction: column; gap: 1px; }
 .tj-fp-opt {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px; border-radius: 999px;
-  font: 600 12px 'Plus Jakarta Sans', system-ui, sans-serif;
-  background: #F6F8FB; color: #1C1B3A; border: 1px solid #E5E7EB;
-  cursor: pointer; transition: background 0.12s, border-color 0.12s, color 0.12s;
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 9px 8px; border-radius: 9px; border: none; background: none; cursor: pointer;
+  font: 500 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
+  transition: background 0.12s;
 }
-.tj-fp-opt:hover { border-color: #C9CED6; }
-.tj-fp-opt.on { background: #C65A1A; border-color: #C65A1A; color: #FFFFFF; }
-.tj-fp-opt .swatch { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+.tj-fp-opt:hover { background: #F6F8FB; }
+.tj-fp-check {
+  width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0;
+  border: 1.5px solid #CfD4Dc; background: #FFFFFF;
+  display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF;
+  transition: background 0.12s, border-color 0.12s;
+}
+.tj-fp-opt.on .tj-fp-check { background: #C65A1A; border-color: #C65A1A; }
+.tj-fp-opt .swatch { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+.tj-fp-optlabel { flex: 1; min-width: 0; }
 .tj-fp-foot {
   display: flex; align-items: center; justify-content: space-between;
   margin-top: 16px; padding-top: 12px; border-top: 1px solid #F0F1F5;

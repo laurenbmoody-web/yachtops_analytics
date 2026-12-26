@@ -163,6 +163,15 @@ a tab that owns the viewport) leads with the same two elements — do NOT invent
   (`0 24px 60px -16px rgba(28,27,58,0.32)`).
 - Pills are fully rounded (`border-radius:999px`) — tags, chips, statuses.
   Selected pill = filled terracotta, white text.
+- **NO PILL CHIPS FOR FILTERS. Absolute, existing and new.** Filter options
+  (priority, status, assignment, source, department, any facet picker) are a
+  **checkbox list** — one option per row: an 18px rounded-square checkbox
+  (`border:1.5px #CfD4Dc`, filled terracotta + white tick when selected), an
+  optional colour swatch, then the label; row hover `#F6F8FB`. Never render a
+  filter option as a rounded pill/chip, selected or not. Reference
+  implementation: `.tj-fp-opt` / `.tj-fp-check` in
+  `src/pages/team-jobs-management/team-jobs.css`. Pills remain fine for tags,
+  statuses and view toggles — this ban is filters only.
 - Inputs: soft field card, focus halo = `border-color:#C65A1A; box-shadow:0 0 0
   3px rgba(198,90,26,0.14)`.
 - Primary button: terracotta fill, radius `10px`. Ghost: white, soft border.
