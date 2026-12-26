@@ -107,6 +107,20 @@ const DutySetsRotationManagement = () => {
       </div>
     );
   };
+
+  // New-duty "+" that leads the controls row on mobile (desktop keeps the
+  // header button; this one is hidden there and the header button is hidden on
+  // mobile, see duty-sets.css). Hidden while the search is expanded.
+  const renderNewDutyBtn = () => (canEdit ? (
+    <button
+      className="dsr-toolnew"
+      onClick={() => setShowCreateTemplate(true)}
+      title="New duty"
+      aria-label="New duty"
+    >
+      <Icon name="Plus" size={18} />
+    </button>
+  ) : null);
   const SCHED_SORT_OPTIONS = [
     { value: 'position', label: 'Position (senior first)' },
     { value: 'name-asc', label: 'Name (A → Z)' },
@@ -658,7 +672,7 @@ const DutySetsRotationManagement = () => {
           <div className="dsr-actions">
             {renderViewOnlyTag()}
             {canEdit && (
-              <button className="dsr-btn primary" onClick={() => setShowCreateTemplate(true)}>
+              <button className="dsr-btn primary dsr-newduty-header" onClick={() => setShowCreateTemplate(true)}>
                 <Icon name="Plus" size={15} />
                 New duty
               </button>
@@ -671,6 +685,7 @@ const DutySetsRotationManagement = () => {
           <div>
             {/* Controls bar — search at the exact Jobs-page position/spacing */}
             <div className={`dsr-toolbar${(searchOpen || searchQuery) ? ' searching' : ''}`}>
+              {renderNewDutyBtn()}
               {renderSearch(searchQuery, setSearchQuery, 'Search duties — name, category…')}
 
               <div className="dsr-toolrow">
@@ -884,6 +899,7 @@ const DutySetsRotationManagement = () => {
             {/* Controls bar — crew search + department + sort, same shape as
                 the Duties view so the bar isn't empty */}
             <div className={`dsr-toolbar${(searchOpen || schedSearch) ? ' searching' : ''}`}>
+              {renderNewDutyBtn()}
               {renderSearch(schedSearch, setSchedSearch, 'Search crew…')}
               <div className="dsr-toolrow">
                 {renderDeptPicker()}
@@ -945,6 +961,7 @@ const DutySetsRotationManagement = () => {
         {view === 'history' && (
           <div>
             <div className={`dsr-toolbar${(searchOpen || histSearch) ? ' searching' : ''}`}>
+              {renderNewDutyBtn()}
               {renderSearch(histSearch, setHistSearch, 'Search by crew or duty…')}
               <div className="dsr-toolrow">
                 {renderDeptPicker()}

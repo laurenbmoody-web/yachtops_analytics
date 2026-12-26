@@ -164,6 +164,9 @@
 .dsr-search { position: relative; flex: 1; min-width: 200px; max-width: none; }
 /* controls (department + sort) sit to the right of the search on every view */
 .dsr-toolrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex-shrink: 0; margin-left: auto; }
+/* The "+" that leads the controls row only exists on mobile; on desktop the
+   header's "New duty" button is used instead. */
+.dsr-toolnew { display: none; }
 
 /* ── content card (Option E): tabs cap the card, content sits inside ── */
 .dsr-viewcard { border: 1px solid #E5E7EB; border-radius: 16px; background: #FFFFFF; overflow: hidden; }
@@ -364,6 +367,20 @@
      toolbar, which expands the field to the full row and hides dept + sort
      until it is closed. */
   .dsr-toolbar { gap: 8px; padding: 8px 0; margin-bottom: 14px; flex-wrap: nowrap; }
+
+  /* New duty leaves the header and leads the controls row as a terracotta
+     "+" circle; the header button is hidden here. It steps aside when the
+     search expands. */
+  .dsr-actions:has(.dsr-newduty-header) { display: none; }
+  .dsr-toolnew {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: 0 0 44px; width: 44px; height: 44px; padding: 0;
+    border-radius: 999px; border: none; cursor: pointer;
+    background: #C65A1A; color: #FFFFFF;
+  }
+  .dsr-toolnew:hover { background: #B14E16; }
+  .dsr-toolnew svg { color: #FFFFFF; }
+  .dsr-toolbar.searching .dsr-toolnew { display: none; }
 
   .dsr-search {
     flex: 0 0 44px; width: 44px; height: 44px; min-width: 0; max-width: none;
