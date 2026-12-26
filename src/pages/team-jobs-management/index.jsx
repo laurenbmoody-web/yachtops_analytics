@@ -3103,7 +3103,7 @@ const TeamJobsManagement = () => {
           <div>
             {focusKey ? (
               <h1 className="tj-headline">
-                {focusedTitle}<span className="punc">.</span>
+                {focusedTitle}<span className="punc">,</span> <em>{headlineQualifier}</em><span className="punc">.</span>
               </h1>
             ) : (
               <h1 className="tj-headline">
@@ -3112,8 +3112,10 @@ const TeamJobsManagement = () => {
             )}
           </div>
           <div className="tj-actions">
-            {/* Archive — COMMAND and CHIEF only */}
-            {canShowArchive && (
+            {/* Archive — COMMAND and CHIEF only, and only on the all-boards
+                view. Inside an expanded board it is redundant: History is
+                reached from the Jobs index. */}
+            {canShowArchive && !focusKey && (
               <button
                 onClick={() => setShowArchiveModal(true)}
                 className="tj-btn ghost icon"
@@ -3137,7 +3139,9 @@ const TeamJobsManagement = () => {
               </button>
             )}
 
-            {canManageDuties && (
+            {/* Manage duties — all-boards view only; reached from the Jobs
+                index rather than from inside an expanded board. */}
+            {canManageDuties && !focusKey && (
               <button
                 onClick={() => navigate('/duty-sets-rotation-management')}
                 className="tj-btn ghost"
