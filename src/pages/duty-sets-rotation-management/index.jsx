@@ -9,7 +9,6 @@ import { supabase } from '../../lib/supabaseClient';
 import { hasCommandAccess, hasChiefAccess } from '../../utils/authStorage';
 import DutySetTemplateCard from './components/DutySetTemplateCard';
 import RotationCalendar from './components/RotationCalendar';
-import DutyHistory from './components/DutyHistory';
 import CreateTemplateModal from './components/CreateTemplateModal';
 import EditTemplateModal from './components/EditTemplateModal';
 import BundleModal from './components/BundleModal';
@@ -64,7 +63,6 @@ const DutySetsRotationManagement = () => {
   // Schedule view — search/sort the crew rows (fills the controls bar so it
   // reads the same as the Duties view rather than sitting empty)
   const [schedSearch, setSchedSearch] = useState('');
-  const [histSearch, setHistSearch] = useState('');
   const [schedSort, setSchedSort] = useState('default');
   const [showSchedSort, setShowSchedSort] = useState(false);
 
@@ -551,10 +549,8 @@ const DutySetsRotationManagement = () => {
         <Icon name="CalendarDays" size={15} />
         Schedule
       </button>
-      <button onClick={() => setView('history')} className={`dsr-tab${view === 'history' ? ' on' : ''}`}>
-        <Icon name="History" size={15} />
-        History
-      </button>
+      {/* Completed duties live in the single Jobs history archive now — a duty,
+          once done, is just a completed job. No separate duty-history tab. */}
     </div>
   );
 
@@ -951,32 +947,6 @@ const DutySetsRotationManagement = () => {
                   canEdit={canEdit}
                   departmentName={activeDeptName}
                   vesselName={vesselName}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* History View */}
-        {view === 'history' && (
-          <div>
-            <div className={`dsr-toolbar${(searchOpen || histSearch) ? ' searching' : ''}`}>
-              {renderNewDutyBtn()}
-              {renderSearch(histSearch, setHistSearch, 'Search by crew or duty…')}
-              <div className="dsr-toolrow">
-                {renderDeptPicker()}
-              </div>
-            </div>
-
-            <div className="dsr-viewcard">
-              <div className="dsr-viewcard-bar">
-                {renderTabs()}
-              </div>
-              <div className="dsr-viewcard-body">
-                <DutyHistory
-                  tenantId={activeTenantId}
-                  departmentId={effectiveDepartmentId}
-                  memberFilter={histSearch}
                 />
               </div>
             </div>
