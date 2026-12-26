@@ -793,8 +793,20 @@ button.jm-optgroup.team svg { margin-left: auto; color: #C65A1A; }
 }
 
 @media (max-width: 820px) {
-  .ar-body { flex-direction: column; }
-  .ar-side { width: auto; border-left: none; border-top: 1px solid #F0F1F5; max-height: 60vh; }
+  /* Stack the calendar over the day detail. The desktop layout fixes the
+     panel height and lets the two columns scroll independently; on a phone
+     that squeezed the calendar into a one-row sliver with its own scrollbar.
+     Instead let the panel grow to its content and scroll the whole modal as
+     one (ModalShell's backdrop scrolls), so the calendar always shows every
+     week and the detail flows underneath it. */
+  .ar-panel { height: auto; max-height: none; }
+  .ar-body { flex-direction: column; overflow: visible; }
+  .ar-cal { flex: none; min-width: 0; overflow: visible; padding: 16px 18px 18px; }
+  .ar-side {
+    width: auto; flex: none; border-left: none; border-top: 1px solid #F0F1F5;
+    max-height: none; min-height: 0;
+  }
+  .ar-side-body, .ar-detail-body { overflow: visible; }
 }
 
 /* multi-select variant of the combo control (type-ahead inside the chips) */
