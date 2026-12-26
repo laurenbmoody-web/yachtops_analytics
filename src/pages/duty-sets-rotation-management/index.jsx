@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/navigation/Header';
 import Icon from '../../components/AppIcon';
@@ -35,6 +35,10 @@ const DutySetsRotationManagement = () => {
   const [view, setView] = useState('templates'); // 'templates' or 'rotation'
   const [showCreateTemplate, setShowCreateTemplate] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  // Mobile only: the search collapses to a magnifier until tapped, then
+  // expands to the typing line (desktop always shows the full field). One
+  // flag is enough since only one view's toolbar is on screen at a time.
+  const [searchOpen, setSearchOpen] = useState(false);
   const [filterBoard, setFilterBoard] = useState('all');
   const [editingTemplate, setEditingTemplate] = useState(null);
   const [showDeptMenu, setShowDeptMenu] = useState(false);
@@ -63,6 +67,46 @@ const DutySetsRotationManagement = () => {
   const [histSearch, setHistSearch] = useState('');
   const [schedSort, setSchedSort] = useState('default');
   const [showSchedSort, setShowSchedSort] = useState(false);
+
+  // Collapse the mobile search whenever the user switches tab, so each view
+  // opens showing its controls (search + dept + sort) on one row.
+  useEffect(() => { setSearchOpen(false); }, [view]);
+  const searchInputRef = useRef(null);
+
+  // Shared search field for all three views. On desktop it is always the full
+  // field; on mobile it sits as a magnifier on the controls row until tapped,
+  // then expands to the typing line (the toolbar's `searching` class hides the
+  // dept + sort controls while it is open). The collapse button clears + closes.
+  const renderSearch = (value, onChange, placeholder) => {
+    // Expanded when the user tapped the magnifier OR there is an active term —
+    // a live filter should never hide behind the collapsed magnifier.
+    const isOpen = searchOpen || !!value;
+    return (
+      <div
+        className={`dsr-search${isOpen ? ' open' : ''}`}
+        onClick={() => { if (!isOpen) { setSearchOpen(true); requestAnimationFrame(() => searchInputRef?.current?.focus()); } }}
+      >
+        <Icon name="Search" size={15} />
+        <input
+          ref={searchInputRef}
+          type="text"
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => onChange(e?.target?.value)}
+        />
+        {value && (
+          <button className="dsr-search-clear" onClick={(e) => { e?.stopPropagation(); onChange(''); }} title="Clear search">
+            <Icon name="X" size={14} />
+          </button>
+        )}
+        {isOpen && (
+          <button className="dsr-search-collapse" onClick={(e) => { e?.stopPropagation(); onChange(''); setSearchOpen(false); }} title="Close search">
+            <Icon name="X" size={16} />
+          </button>
+        )}
+      </div>
+    );
+  };
   const SCHED_SORT_OPTIONS = [
     { value: 'position', label: 'Position (senior first)' },
     { value: 'name-asc', label: 'Name (A → Z)' },
@@ -626,21 +670,8 @@ const DutySetsRotationManagement = () => {
         {view === 'templates' && (
           <div>
             {/* Controls bar — search at the exact Jobs-page position/spacing */}
-            <div className="dsr-toolbar">
-              <div className="dsr-search">
-                <Icon name="Search" size={15} />
-                <input
-                  type="text"
-                  placeholder="Search duties — name, category…"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e?.target?.value)}
-                />
-                {searchQuery && (
-                  <button className="dsr-search-clear" onClick={() => setSearchQuery('')} title="Clear search">
-                    <Icon name="X" size={14} />
-                  </button>
-                )}
-              </div>
+            <div className={`dsr-toolbar${(searchOpen || searchQuery) ? ' searching' : ''}`}>
+              {renderSearch(searchQuery, setSearchQuery, 'Search duties — name, category…')}
 
               <div className="dsr-toolrow">
                 {renderDeptPicker()}
@@ -697,7 +728,7 @@ const DutySetsRotationManagement = () => {
                     >
                       <Icon name="Layers" size={15} />
                       <span>Bundles</span>
-                      {bundles?.length > 0 && <span className="dsr-tool-cur">· {bundles.length}</span>}
+                      {bundles?.length > 0 && <span className="dsr-tool-cur"><span className="dsr-tool-dot">· </span>{bundles.length}</span>}
                       <Icon name="ChevronDown" size={13} className={showBundleMenu ? 'rotate-180 transition-transform' : 'transition-transform'} />
                     </button>
                     {showBundleMenu && (
@@ -852,21 +883,8 @@ const DutySetsRotationManagement = () => {
           <div>
             {/* Controls bar — crew search + department + sort, same shape as
                 the Duties view so the bar isn't empty */}
-            <div className="dsr-toolbar">
-              <div className="dsr-search">
-                <Icon name="Search" size={15} />
-                <input
-                  type="text"
-                  placeholder="Search crew…"
-                  value={schedSearch}
-                  onChange={(e) => setSchedSearch(e?.target?.value)}
-                />
-                {schedSearch && (
-                  <button className="dsr-search-clear" onClick={() => setSchedSearch('')} title="Clear search">
-                    <Icon name="X" size={14} />
-                  </button>
-                )}
-              </div>
+            <div className={`dsr-toolbar${(searchOpen || schedSearch) ? ' searching' : ''}`}>
+              {renderSearch(schedSearch, setSchedSearch, 'Search crew…')}
               <div className="dsr-toolrow">
                 {renderDeptPicker()}
                 <div className="dsr-menuwrap" onClick={e => e?.stopPropagation()}>
@@ -926,21 +944,8 @@ const DutySetsRotationManagement = () => {
         {/* History View */}
         {view === 'history' && (
           <div>
-            <div className="dsr-toolbar">
-              <div className="dsr-search">
-                <Icon name="Search" size={15} />
-                <input
-                  type="text"
-                  placeholder="Search by crew or duty…"
-                  value={histSearch}
-                  onChange={(e) => setHistSearch(e?.target?.value)}
-                />
-                {histSearch && (
-                  <button className="dsr-search-clear" onClick={() => setHistSearch('')} title="Clear search">
-                    <Icon name="X" size={14} />
-                  </button>
-                )}
-              </div>
+            <div className={`dsr-toolbar${(searchOpen || histSearch) ? ' searching' : ''}`}>
+              {renderSearch(histSearch, setHistSearch, 'Search by crew or duty…')}
               <div className="dsr-toolrow">
                 {renderDeptPicker()}
               </div>

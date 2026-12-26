@@ -246,6 +246,15 @@
   background: none; border: none; cursor: pointer; color: #AEB4C2; display: flex;
 }
 .dsr-search-clear:hover { color: #6B7280; }
+/* The collapse button only exists in the mobile expanded-search state; the
+   desktop field never collapses, so it is hidden here and revealed in the
+   mobile block below. */
+.dsr-search-collapse {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: #8B8478; display: none;
+  align-items: center; justify-content: center;
+}
+.dsr-search-collapse:hover { color: #C65A1A; }
 
 .dsr-tool {
   display: inline-flex; align-items: center; gap: 7px;
@@ -349,12 +358,37 @@
   .dsr-grid { grid-template-columns: 1fr; }
   .dsr-cat-name, .dsr-cat-input { font-size: 20px; }
 
-  /* Toolbar: search full width on its own line, department + sort beneath it
-     and LEFT-aligned (drop the margin-left:auto that right-floats them on
-     desktop) — mirrors the Jobs board toolbar on mobile. */
-  .dsr-toolbar { gap: 8px; padding: 8px 0; margin-bottom: 14px; }
-  .dsr-search { flex: 1 1 100%; min-width: 0; }
-  .dsr-toolrow { margin-left: 0; width: 100%; gap: 8px; }
+  /* Toolbar: search, department and sort share ONE row. The search rests as a
+     44px magnifier button; dept + sort take the remaining width beside it.
+     Tapping the magnifier adds .open to the field and .searching to the
+     toolbar, which expands the field to the full row and hides dept + sort
+     until it is closed. */
+  .dsr-toolbar { gap: 8px; padding: 8px 0; margin-bottom: 14px; flex-wrap: nowrap; }
+
+  .dsr-search {
+    flex: 0 0 44px; width: 44px; height: 44px; min-width: 0; max-width: none;
+    padding: 0; border: 1px solid #E5E7EB; border-radius: 999px; background: #FFFFFF;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .dsr-search > svg { position: static; left: auto; top: auto; transform: none; color: #6B7280; }
+  .dsr-search input { display: none; }
+  .dsr-search .dsr-search-clear { display: none; }
+
+  /* Expanded: the field takes the whole row and the controls step aside. */
+  .dsr-search.open {
+    flex: 1 1 100%; width: auto; height: auto; padding: 0;
+    border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14); cursor: text;
+  }
+  .dsr-search.open > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #AEB4C2; }
+  .dsr-search.open input {
+    display: block; width: 100%; box-sizing: border-box;
+    padding: 11px 40px 11px 40px; border: none; background: none; box-shadow: none;
+  }
+  .dsr-search.open input:focus { box-shadow: none; }
+  .dsr-search.open .dsr-search-collapse { display: flex; }
+  .dsr-toolbar.searching .dsr-toolrow { display: none; }
+
+  .dsr-toolrow { margin-left: 0; flex: 1 1 auto; width: auto; gap: 8px; min-width: 0; }
   .dsr-toolrow .dsr-menuwrap { flex: 1 1 auto; min-width: 0; }
   .dsr-toolrow .dsr-tool { width: 100%; justify-content: flex-start; }
 }
@@ -815,4 +849,42 @@
   .rc-namecell { justify-content: center; padding: 10px 6px; }
   .rc-namecell .rc-namewrap { display: none; }
   .rc-headcell.rc-namecell .rc-headlabel { display: none; }
+}
+
+/* ── mobile: editorial underline tabs + compact Bundles chip ───────
+   (Option 2). Placed at the end so it overrides the base .dsr-tabs /
+   .dsr-tab.on pill styling defined earlier in the file. */
+@media (max-width: 640px) {
+  /* The card's header strip becomes a flush tab bar: no grey pill group,
+     tabs fill the width under the bar's hairline, active tab carries a
+     terracotta underline. */
+  .dsr-viewcard-bar { padding: 0; gap: 0; flex-wrap: nowrap; align-items: stretch; }
+
+  .dsr-tabs { flex: 1; min-width: 0; background: none; padding: 0; gap: 0; border-radius: 0; }
+  .dsr-tab {
+    flex: 1; min-width: 0; justify-content: center; gap: 6px;
+    padding: 15px 4px 13px; border-radius: 0; font-size: 12.5px;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .dsr-tab.on {
+    background: none; box-shadow: none;
+    color: #C65A1A; border-bottom-color: #C65A1A;
+  }
+  .dsr-tab.on svg { color: #C65A1A; }
+
+  /* Bundles tucks to the right behind a hairline as a compact terracotta
+     chip — icon + count only (the word and chevron are dropped here). */
+  .dsr-viewcard-barright {
+    margin-left: 0; flex: 0 0 auto; align-items: center;
+    padding: 0 12px; border-left: 1px solid #F0F1F5;
+  }
+  .dsr-viewcard-barright .dsr-tool {
+    padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid rgba(198, 90, 26, 0.3); background: #FFFFFF; color: #C65A1A; font-size: 12px;
+  }
+  .dsr-viewcard-barright .dsr-tool svg { color: #C65A1A; }
+  .dsr-viewcard-barright .dsr-tool > span:not(.dsr-tool-cur) { display: none; }
+  .dsr-viewcard-barright .dsr-tool > svg:last-of-type { display: none; }
+  .dsr-viewcard-barright .dsr-tool-cur { color: #C65A1A; font-weight: 700; }
+  .dsr-viewcard-barright .dsr-tool-dot { display: none; }
 }
