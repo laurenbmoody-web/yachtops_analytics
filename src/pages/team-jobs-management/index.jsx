@@ -3898,6 +3898,33 @@ const TeamJobsManagement = () => {
           )}
         </div>
 
+        {/* Floating action bar (mobile only — see CSS). Keeps History and the
+            scheduler (Manage duties) as an always-visible cue at the bottom,
+            so the header stays clean. All-boards view only; Manage duties is
+            weighted in terracotta as the key action. */}
+        {!focusKey && (canShowArchive || canManageDuties) && (
+          <>
+            <div className="tj-actionbar-fade" aria-hidden="true" />
+            <div className="tj-actionbar">
+              {canShowArchive && (
+                <button className="tj-ab-btn" onClick={() => setShowArchiveModal(true)}>
+                  <Icon name="Archive" size={16} />
+                  <span>History</span>
+                </button>
+              )}
+              {canManageDuties && (
+                <button
+                  className="tj-ab-btn key"
+                  onClick={() => navigate('/duty-sets-rotation-management')}
+                >
+                  <Icon name="CalendarDays" size={16} />
+                  <span>Manage duties</span>
+                </button>
+              )}
+            </div>
+          </>
+        )}
+
         {/* Create Board Modal */}
         {showCreateBoard && (
           <ModalShell

@@ -67,6 +67,11 @@
   display: inline-flex; align-items: center; justify-content: center;
 }
 
+/* Floating action bar — History + Manage duties as a bottom toolbar on mobile.
+   Hidden on desktop (the header buttons are used there); revealed in the mobile
+   block below. */
+.tj-actionbar, .tj-actionbar-fade { display: none; }
+
 /* ── toolbar (search / filter / sort / department) ──────────── */
 .tj-toolbar {
   position: sticky; top: 64px; z-index: 30;
@@ -527,7 +532,33 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
 
 /* ── Mobile (≤640px): trim the oversized editorial top ──────── */
 @media (max-width: 640px) {
-  .tj-page { padding: 16px 16px 64px; }
+  /* leave room so the last content clears the floating action bar */
+  .tj-page { padding: 16px 16px 104px; }
+
+  /* History + Manage duties leave the header and become a floating bottom bar,
+     so the header reads as just meta + headline + controls. */
+  .tj-actions { display: none; }
+  .tj-actionbar-fade {
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 120px;
+    background: linear-gradient(to top, #F8FAFC 40%, rgba(248, 250, 252, 0));
+    pointer-events: none; z-index: 39;
+  }
+  .tj-actionbar {
+    display: inline-flex; position: fixed; z-index: 40;
+    left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 999px;
+    box-shadow: 0 14px 34px -10px rgba(28, 27, 58, 0.34); overflow: hidden;
+  }
+  .tj-ab-btn {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    padding: 13px 22px; border: none; background: none;
+    font: 600 13.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C1B3A;
+  }
+  .tj-ab-btn svg { color: #6B7280; }
+  .tj-ab-btn + .tj-ab-btn { border-left: 1px solid #F0F1F5; }
+  .tj-ab-btn.key { color: #C65A1A; }
+  .tj-ab-btn.key svg { color: #C65A1A; }
   .tj-headline { font-size: 30px; line-height: 1.03; letter-spacing: -0.5px; }
   .tj-header { align-items: flex-start; gap: 12px; margin-bottom: 16px; }
   .tj-actions { gap: 8px; width: 100%; }
