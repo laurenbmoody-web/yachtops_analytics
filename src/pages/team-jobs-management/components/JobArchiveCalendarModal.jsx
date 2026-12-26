@@ -504,24 +504,11 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
   const startPad = startOfMonth(currentMonth)?.getDay();
   const paddingDays = Array(startPad)?.fill(null);
 
-  // Running total of completions shown this month
-  const monthTotal = useMemo(
-    () => Object.values(historyByDate)?.reduce((n, arr) => n + (arr?.length || 0), 0),
-    [historyByDate]
-  );
-
-  // Subtitle describing what the user can see
-  const scopeLabel = tier === 'COMMAND' ? 'All departments'
-    : (tier === 'CHIEF' || tier === 'HOD')
-    ? 'Your department only' : 'Your assigned jobs only';
-
   return (
     <ModalShell onClose={onClose} panelClassName="jm-panel ar-panel">
       <div className="jm-head">
         <div>
-          <p className="jm-eyebrow">Jobs</p>
-          <h2 className="jm-title">Job history</h2>
-          <p className="jm-sub">Completed jobs by day · {scopeLabel}</p>
+          <h2 className="jm-title">Job <em>history</em></h2>
         </div>
         <button onClick={onClose} className="jm-x" title="Close">
           <Icon name="X" size={18} />
@@ -537,9 +524,6 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
             </button>
             <h3 className="jm-cal-month">
               {format(currentMonth, 'MMMM yyyy')}
-              {!loading && monthTotal > 0 && (
-                <span className="jm-cal-count"> · {monthTotal} completed</span>
-              )}
             </h3>
             <button onClick={nextMonth} className="jm-cal-nav" title="Next month">
               <Icon name="ChevronRight" size={16} />
