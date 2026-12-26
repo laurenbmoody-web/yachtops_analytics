@@ -341,14 +341,14 @@ const JobArchiveCalendarModal = ({ onClose, activeTenantId, effectiveTier, userD
       const start = localDateStr(startOfMonth(currentMonth));
       const end = localDateStr(endOfMonth(currentMonth));
 
-      // Apply the same tier scope to BOTH sources.
+      // Apply the same tier scope to BOTH sources. Only COMMAND spans every
+      // department; everyone else — CHIEF, HOD and CREW alike — sees their own
+      // department's completed jobs, so crew get the team's "who did what, when"
+      // history (they already work each other's jobs on the board), just
+      // read-only and without the ability to switch department or manage duties.
       const applyScope = (q) => {
         if (tier === 'COMMAND') return q; // all departments
-        if (tier === 'CHIEF' || tier === 'HOD') {
-          return userDepartmentId ? q?.eq('department_id', userDepartmentId) : q;
-        }
-        // CREW / VIEW_ONLY: only jobs they were assigned to or created
-        return currentUserId ? q?.or(`assigned_to.eq.${currentUserId},created_by.eq.${currentUserId}`) : q;
+        return userDepartmentId ? q?.eq('department_id', userDepartmentId) : q;
       };
 
       // Source 1: archived completions (job_history)
