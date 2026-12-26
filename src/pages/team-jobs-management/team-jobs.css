@@ -540,6 +540,11 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   .editorial-meta.tj-metastrip { flex-wrap: nowrap; white-space: nowrap; }
   .tj-metastrip .tj-meta-opt { display: none; }
 
+  /* Expanded board: the day lanes are side-by-side columns on desktop; on a
+     phone they overflowed (each is min 250px wide). Stack them full-width. */
+  .tj-lanes { flex-direction: column; gap: 18px; overflow-x: visible; }
+  .tj-lane { min-width: 0; }
+
   /* History + Manage duties leave the header and become a floating bottom bar,
      so the header reads as just meta + headline + controls. */
   .tj-actions { display: none; }
