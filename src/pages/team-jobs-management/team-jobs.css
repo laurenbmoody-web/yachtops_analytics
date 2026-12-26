@@ -537,7 +537,29 @@ button.tj-col-title.rename:hover { color: #C65A1A; }
   /* Search, dept, filter, sort (and, in an expanded board, refresh) all share
      ONE row. The search rests as a 44px magnifier and expands to the full line
      on tap — the row's `searching` class then hides the other controls. */
-  .tj-toolbar-row { flex-wrap: nowrap; gap: 8px; justify-content: space-between; }
+  .tj-toolbar-row { flex-wrap: nowrap; gap: 8px; justify-content: flex-start; }
+  /* COMMAND: the department pill flexes to fill the row (Option B). */
+  .tj-toolbar-row .tj-deptwrap { flex: 1 1 auto; min-width: 0; }
+  .tj-toolbar-row .tj-deptwrap .tj-tool { width: 100%; }
+  /* Non-switchers (chief / HOD / crew): no dept button — the search stays a
+     full-length bar that flexes, pushing filter / sort / refresh to the right. */
+  .tj-toolbar-row.tj-nodept .tj-search {
+    flex: 1 1 auto; width: auto; height: auto; min-width: 0; cursor: text;
+    position: relative; justify-content: flex-start; border-color: #E5E7EB; box-shadow: none;
+  }
+  .tj-toolbar-row.tj-nodept .tj-search:focus-within {
+    border-color: #C65A1A; box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14);
+  }
+  .tj-toolbar-row.tj-nodept .tj-search > svg {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #AEB4C2;
+  }
+  .tj-toolbar-row.tj-nodept .tj-search input {
+    display: block; width: 100%; box-sizing: border-box; padding: 11px 40px 11px 40px;
+    border: none; background: none; box-shadow: none;
+  }
+  .tj-toolbar-row.tj-nodept .tj-search input:focus { box-shadow: none; }
+  .tj-toolbar-row.tj-nodept .tj-search .tj-search-clear { display: flex; }
+  .tj-toolbar-row.tj-nodept .tj-search-collapse { display: none; }
   .tj-search {
     flex: 0 0 44px; width: 44px; height: 44px; min-width: 0;
     display: flex; align-items: center; justify-content: center;
