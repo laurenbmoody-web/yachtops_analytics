@@ -3198,12 +3198,17 @@ const TeamJobsManagement = () => {
           </div>
         </div>
 
-        {/* Toolbar — search / filter / sort / department */}
+        {/* Toolbar — search / filter / sort / department. COMMAND gets the
+            department switcher, so on mobile the search collapses to a
+            magnifier to make room and the dept pill fills the row. Everyone
+            else can't switch department, so there is no dept button and the
+            search stays a full-length bar with the tools pushed to the right
+            (the `tj-nodept` modifier). */}
         <div className="tj-toolbar">
-          <div className={`tj-toolbar-row${(searchOpen || searchQuery) ? ' searching' : ''}`}>
+          <div className={`tj-toolbar-row${(isCommand(effectiveTier) && (searchOpen || searchQuery)) ? ' searching' : ''}${isCommand(effectiveTier) ? '' : ' tj-nodept'}`}>
             <div
               className={`tj-search${(searchOpen || searchQuery) ? ' open' : ''}`}
-              onClick={() => { if (!(searchOpen || searchQuery)) { setSearchOpen(true); requestAnimationFrame(() => searchInputRef?.current?.focus()); } }}
+              onClick={() => { if (isCommand(effectiveTier) && !(searchOpen || searchQuery)) { setSearchOpen(true); requestAnimationFrame(() => searchInputRef?.current?.focus()); } }}
             >
               <Icon name="Search" size={15} />
               <input
@@ -3218,7 +3223,7 @@ const TeamJobsManagement = () => {
                   <Icon name="X" size={14} />
                 </button>
               )}
-              {(searchOpen || searchQuery) && (
+              {isCommand(effectiveTier) && (searchOpen || searchQuery) && (
                 <button
                   onClick={(e) => { e?.stopPropagation(); setSearchQuery(''); setSearchOpen(false); }}
                   className="tj-search-collapse"
@@ -3231,7 +3236,7 @@ const TeamJobsManagement = () => {
 
             {/* Department — COMMAND tier only */}
             {isCommand(effectiveTier) && (
-              <div className="tj-menuwrap" onClick={e => e?.stopPropagation()}>
+              <div className="tj-menuwrap tj-deptwrap" onClick={e => e?.stopPropagation()}>
                 <button
                   onClick={() => canToggleDept && departments?.length > 0 && setShowDeptDropdown(!showDeptDropdown)}
                   disabled={!canToggleDept || departments?.length === 0 || deptLoading}
