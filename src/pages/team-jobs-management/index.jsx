@@ -2684,12 +2684,12 @@ const TeamJobsManagement = () => {
                     Rotation jobs already carry their own icon, so skip them. */}
                 {item?.source !== 'rotation' && isRepeating(item?.recurrence) && (
                   <span className="tj-repeat" title={`Repeats ${recurrenceLabel(item?.recurrence)}`} aria-label="Repeats">
-                    <Icon name="RefreshCw" size={11} />
+                    <Icon name="Repeat" size={11} />
                   </span>
                 )}
                 {item?.source === 'rotation' && (
                   <span className="tj-pill rotation icononly" title="Recurring duty" aria-label="Recurring duty">
-                    <Icon name="RefreshCw" size={11} />
+                    <Icon name="Repeat" size={11} />
                   </span>
                 )}
                 {item?.is_private && (

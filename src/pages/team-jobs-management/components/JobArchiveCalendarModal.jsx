@@ -157,7 +157,7 @@ const JobHistoryDetailPanel = ({ job, activeTenantId, onBack }) => {
             {assigneeNames.length > 0 && (
               <span><Icon name="Users" size={13} />{assigneeNames.join(', ')}</span>
             )}
-            {repeatLabel && <span><Icon name="RefreshCw" size={13} />{repeatLabel}</span>}
+            {repeatLabel && <span><Icon name="Repeat" size={13} />{repeatLabel}</span>}
           </div>
         )}
 
