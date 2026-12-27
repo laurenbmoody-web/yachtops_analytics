@@ -208,7 +208,7 @@ const DutySetsRotationManagement = () => {
     try {
       const { data, error } = await supabase
         ?.from('duty_set_templates')
-        ?.select('id, name, category, estimated_duration, task_count, tasks, recurrence, department_id, tenant_id')
+        ?.select('id, name, category, estimated_duration, task_count, tasks, recurrence, description, color, reference_photo, department_id, tenant_id')
         ?.eq('tenant_id', activeTenantId)
         ?.eq('department_id', effectiveDepartmentId)
         ?.order('created_at', { ascending: true });
@@ -220,6 +220,7 @@ const DutySetsRotationManagement = () => {
         ...t,
         taskCount: t?.task_count,
         estimatedDuration: t?.estimated_duration,
+        referencePhoto: t?.reference_photo,
         recurrence: t?.recurrence || { type: 'daily' },
       })) || [];
 
@@ -334,6 +335,9 @@ const DutySetsRotationManagement = () => {
           tasks: templateData?.tasks || [],
           // The modal has always collected this; it used to be dropped here.
           recurrence: templateData?.recurrence || { type: 'daily' },
+          description: templateData?.description?.trim() || null,
+          color: templateData?.color || null,
+          reference_photo: templateData?.referencePhoto || null,
           created_by: actingUserId,
         })
         ?.select()
@@ -346,6 +350,7 @@ const DutySetsRotationManagement = () => {
           ...inserted,
           taskCount: inserted?.task_count,
           estimatedDuration: inserted?.estimated_duration,
+          referencePhoto: inserted?.reference_photo,
           recurrence: inserted?.recurrence || { type: 'daily' },
         };
         setTemplates(prev => [...prev, normalized]);
@@ -372,6 +377,9 @@ const DutySetsRotationManagement = () => {
           task_count: template?.task_count,
           tasks: template?.tasks,
           recurrence: template?.recurrence || { type: 'daily' },
+          description: template?.description || null,
+          color: template?.color || null,
+          reference_photo: template?.reference_photo ?? template?.referencePhoto ?? null,
           created_by: actingUserId,
         })
         ?.select()
@@ -384,6 +392,7 @@ const DutySetsRotationManagement = () => {
           ...inserted,
           taskCount: inserted?.task_count,
           estimatedDuration: inserted?.estimated_duration,
+          referencePhoto: inserted?.reference_photo,
           recurrence: inserted?.recurrence || { type: 'daily' },
         };
         setTemplates(prev => [...prev, normalized]);
@@ -421,6 +430,9 @@ const DutySetsRotationManagement = () => {
           task_count: formData?.tasks?.length || 0,
           tasks: formData?.tasks,
           recurrence: formData?.recurrence || { type: 'daily' },
+          description: formData?.description?.trim() || null,
+          color: formData?.color || null,
+          reference_photo: formData?.referencePhoto || null,
         })
         ?.eq('id', templateId)
         ?.select()
@@ -433,6 +445,7 @@ const DutySetsRotationManagement = () => {
           ...updated,
           taskCount: updated?.task_count,
           estimatedDuration: updated?.estimated_duration,
+          referencePhoto: updated?.reference_photo,
           recurrence: updated?.recurrence || { type: 'daily' },
         };
         setTemplates(prev => prev?.map(t => t?.id === templateId ? normalized : t));

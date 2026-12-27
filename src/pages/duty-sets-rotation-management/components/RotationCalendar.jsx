@@ -20,7 +20,11 @@ const DUTY_COLORS = [
   '#0891B2', '#CA8A04', '#4F46E5', '#DC2626', '#0D9488',
 ];
 const getDutyColor = (templateId, templates) => {
-  const idx = templates?.findIndex(t => t?.id === templateId);
+  // A duty can carry its own chosen colour (set in the New/Edit modal); fall
+  // back to a stable by-order colour so older duties still look right.
+  const t = templates?.find(x => x?.id === templateId);
+  if (t?.color) return t.color;
+  const idx = templates?.findIndex(x => x?.id === templateId);
   return DUTY_COLORS[(idx >= 0 ? idx : 0) % DUTY_COLORS.length];
 };
 // Soft tint of a duty colour for the chip background
