@@ -968,12 +968,12 @@
 .dsr-tpl-name::placeholder { color: #C9CED6; font-weight: 400; }
 .dsr-tpl-name:focus { border-color: #C65A1A; }
 
-/* aligned attribute row: label left, control right */
+/* aligned attribute row: label left, control right. One line per field (the
+   control's own underline) — no extra row divider, so the form isn't stripey. */
 .dsr-tpl-arow {
-  display: flex; gap: 16px; align-items: center;
-  padding: 11px 0; border-bottom: 1px solid #F0F1F5;
+  display: flex; gap: 16px; align-items: center; padding: 7px 0;
 }
-.dsr-tpl-arow.top { align-items: flex-start; }
+.dsr-tpl-arow.top { align-items: flex-start; padding-top: 11px; }
 .dsr-tpl-k {
   width: 86px; flex-shrink: 0; padding-top: 1px;
   display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
@@ -1008,15 +1008,15 @@
   background-color: transparent; border-color: #C65A1A; box-shadow: none; outline: none;
 }
 
-/* full-width sub-block (days / monthly pattern / custom) under a row */
-.dsr-tpl-block { padding: 14px 0 16px; border-bottom: 1px solid #F0F1F5; }
+/* full-width sub-block (monthly pattern / custom) under a row */
+.dsr-tpl-block { padding: 10px 0 12px; }
 .dsr-tpl-blabel {
   display: block; margin-bottom: 11px;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
   text-transform: uppercase; color: #8B8478;
 }
-.dsr-days { display: flex; gap: 6px; }
+.dsr-days { display: flex; gap: 6px; width: 100%; }
 .dsr-dtg {
   flex: 1; height: 38px; border-radius: 10px; cursor: pointer;
   border: 1px solid #E5E7EB; background: #FFFFFF;
@@ -1027,14 +1027,21 @@
 .dsr-dtg.on { background: #C65A1A; border-color: #C65A1A; color: #FFFFFF; }
 
 /* duration: compact number + unit, inline in the row */
-.dsr-dur { display: inline-flex; align-items: baseline; gap: 8px; }
+.dsr-dur { display: inline-flex; align-items: baseline; gap: 7px; }
 .dsr-dur input {
-  width: 66px; border: 0; border-bottom: 1.5px solid #E5E7EB; outline: 0;
-  background: transparent; font: 600 16px 'Inter', system-ui, sans-serif;
-  color: #1C1B3A; padding: 4px 0; transition: border-color 0.14s;
+  width: 52px; border: 0; border-bottom: 1.5px solid #E5E7EB; outline: 0;
+  background: transparent; font: 600 15px 'Inter', system-ui, sans-serif;
+  color: #1C1B3A; padding: 6px 0; transition: border-color 0.14s;
 }
 .dsr-dur input:focus { border-color: #C65A1A; }
 .dsr-dur .u { font-size: 13px; color: #8B8478; }
+/* kill the native number spinner — those up/down arrows read as a junk icon */
+.dsr-dur input::-webkit-outer-spin-button,
+.dsr-dur input::-webkit-inner-spin-button,
+.dsr-tpl-inlinerow input[type="number"]::-webkit-outer-spin-button,
+.dsr-tpl-inlinerow input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.dsr-dur input[type="number"],
+.dsr-tpl-inlinerow input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 /* inline "add new category" */
 .dsr-tpl-newcat { display: flex; align-items: center; gap: 8px; width: 100%; }

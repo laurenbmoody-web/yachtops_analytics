@@ -109,20 +109,20 @@ const CreateTemplateModal = ({ onClose, onCreate, existingTemplates = [] }) => {
       </div>
 
       <form onSubmit={handleSubmit} className="jm-body" id="dsr-create-template-form">
-        {/* Name — the hero */}
-        <div className="dsr-tpl-hero">
-          <label className="jm-label" htmlFor="ctpl-name">
-            Name<span className="req">required</span>
-          </label>
-          <input
-            id="ctpl-name"
-            autoFocus
-            type="text"
-            className="dsr-tpl-name"
-            placeholder="e.g. Crew mess"
-            value={formData?.name}
-            onChange={(e) => setFormData(prev => ({ ...prev, name: e?.target?.value }))}
-          />
+        {/* Name */}
+        <div className="dsr-tpl-arow">
+          <span className="dsr-tpl-k">Name<span className="req">required</span></span>
+          <div className="dsr-tpl-v">
+            <input
+              id="ctpl-name"
+              autoFocus
+              type="text"
+              className="jm-input"
+              placeholder="e.g. Crew mess"
+              value={formData?.name}
+              onChange={(e) => setFormData(prev => ({ ...prev, name: e?.target?.value }))}
+            />
+          </div>
         </div>
 
         {/* Repeats */}
@@ -143,19 +143,21 @@ const CreateTemplateModal = ({ onClose, onCreate, existingTemplates = [] }) => {
 
         {/* Weekly / fortnightly — day picker */}
         {showDays && (
-          <div className="dsr-tpl-block">
-            <span className="dsr-tpl-blabel">On which days</span>
-            <div className="dsr-days">
-              {DAYS?.map(d => (
-                <button
-                  key={d?.key}
-                  type="button"
-                  onClick={() => toggleWeekDay(d?.key)}
-                  className={`dsr-dtg${rec?.weekDays?.includes(d?.key) ? ' on' : ''}`}
-                >
-                  {d?.label?.slice(0, 1)}
-                </button>
-              ))}
+          <div className="dsr-tpl-arow top">
+            <span className="dsr-tpl-k">Days</span>
+            <div className="dsr-tpl-v">
+              <div className="dsr-days">
+                {DAYS?.map(d => (
+                  <button
+                    key={d?.key}
+                    type="button"
+                    onClick={() => toggleWeekDay(d?.key)}
+                    className={`dsr-dtg${rec?.weekDays?.includes(d?.key) ? ' on' : ''}`}
+                  >
+                    {d?.label?.slice(0, 1)}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
