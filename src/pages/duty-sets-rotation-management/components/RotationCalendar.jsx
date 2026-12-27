@@ -1174,8 +1174,7 @@ const DutySetAssignModal = ({ member, date, templates, currentAssignments = [], 
     <ModalShell onClose={onClose} isBusy={saving} panelClassName="jm-panel sm">
       <div className="jm-head">
         <div>
-          <p className="jm-eyebrow">Duties</p>
-          <h3 className="jm-title">Assign duties</h3>
+          <h3 className="jm-title">Add a <em>duty</em></h3>
           <p className="jm-sub">{member?.name} · {dateLabel}</p>
         </div>
         <button onClick={onClose} className="jm-x" title="Close">

@@ -511,12 +511,16 @@
   font-weight: 400; font-size: 21px; color: #1C1B3A;
 }
 .rc-gridbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-/* on phones the week bar stacks: nav row full width, actions beneath */
+/* On phones the schedule is tap-to-assign, not drag: the palette is hidden,
+   the actions (Auto-fill + export/clear) lead, then the week stepper, then the
+   grid. Tapping a cell opens the duty picker. */
 @media (max-width: 640px) {
-  .rc-gridbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .rc-gridbar { flex-direction: column; align-items: stretch; gap: 12px; }
+  /* Auto-fill + export/clear sit above the week stepper. */
+  .rc-gridbar-actions { order: -1; justify-content: flex-start; gap: 8px; }
+  .rc-gridbar-actions .dsr-btn.primary { order: -1; flex: 1; justify-content: center; }
   .rc-stepper { justify-content: space-between; }
-  .rc-stepwk { font-size: 16px; white-space: normal; text-align: center; padding: 0 6px; }
-  .rc-gridbar-actions { justify-content: flex-start; }
+  .rc-stepwk { font-size: 18px; white-space: normal; text-align: center; padding: 0 6px; }
 }
 
 /* duty palette — draggable chips above the grid */
@@ -904,4 +908,14 @@
   .dsr-viewcard-barright .dsr-tool > svg:last-of-type { display: none; }
   .dsr-viewcard-barright .dsr-tool-cur { color: #C65A1A; font-weight: 700; }
   .dsr-viewcard-barright .dsr-tool-dot { display: none; }
+}
+
+/* ── mobile: tap-to-assign schedule ────────────────────────────────
+   Placed at the end so these win over the base .rc-palette / .rc-addhint
+   rules defined earlier in the file. On phones the drag palette is hidden
+   (you tap a cell to pick a duty) and the "+" hint is always visible so
+   empty cells read as tappable. */
+@media (max-width: 640px) {
+  .dsr-viewcard-body.sched .rc-palette { display: none; }
+  .rc-daycell .rc-addhint { opacity: 1; color: #CfD4Dc; }
 }
