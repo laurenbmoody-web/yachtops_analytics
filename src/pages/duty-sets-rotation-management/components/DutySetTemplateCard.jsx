@@ -26,7 +26,15 @@ const DutySetTemplateCard = ({ template, onDuplicate, onDelete, onEdit, lastDone
   return (
     <div className="dsr-card">
       <div className="dsr-card-head">
-        <h3 className="dsr-card-title">{template?.name}</h3>
+        <div className="dsr-card-headleft">
+          {template?.referencePhoto && (
+            <img src={template?.referencePhoto} className="dsr-card-thumb" alt="" />
+          )}
+          <h3 className="dsr-card-title">
+            {template?.color && <span className="dsr-card-dot" style={{ background: template?.color }} />}
+            {template?.name}
+          </h3>
+        </div>
         {canEdit && (
         <div className="dsr-menuwrap" ref={menuRef}>
           <button
@@ -61,6 +69,10 @@ const DutySetTemplateCard = ({ template, onDuplicate, onDelete, onEdit, lastDone
         </div>
         )}
       </div>
+
+      {template?.description && (
+        <p className="dsr-card-desc">{template?.description}</p>
+      )}
 
       <div className="dsr-card-meta">
         <span>

@@ -3,7 +3,8 @@ import Icon from '../../../components/AppIcon';
 import ModalShell from '../../../components/ui/ModalShell';
 import '../../team-jobs-management/job-modals.css';
 import '../duty-sets.css';
-import { DAYS, ORDINALS, WEEKDAYS, REPEATS_OPTIONS, DEFAULT_RECURRENCE } from './recurrenceOptions';
+import { DAYS, ORDINALS, WEEKDAYS, REPEATS_OPTIONS, DEFAULT_RECURRENCE, DUTY_COLORS } from './recurrenceOptions';
+import { uploadDutyReferencePhoto } from '../utils/dutyPhoto';
 
 const DEFAULT_DUTIES = ['Daily Service', 'Weekly Maintenance', 'Guest Turnover', 'Other'];
 
@@ -21,6 +22,9 @@ const EditTemplateModal = ({ template, existingTemplates = [], onClose, onSave }
     name: template?.name || '',
     category: template?.category || duties?.[0] || 'Daily Service',
     estimatedDuration: template?.estimatedDuration ?? template?.estimated_duration ?? 30,
+    description: template?.description || '',
+    color: template?.color || '',
+    referencePhoto: template?.referencePhoto || template?.reference_photo || '',
     tasks: template?.tasks ? template?.tasks?.map(t => ({
       id: t?.id || `task-${Math.random()}`,
       text: t?.text || t?.title || t?.name || '',
@@ -57,6 +61,22 @@ const EditTemplateModal = ({ template, existingTemplates = [], onClose, onSave }
   };
 
   const [newTask, setNewTask] = useState({ text: '' });
+  const [photoBusy, setPhotoBusy] = useState(false);
+
+  const onPickPhoto = async (e) => {
+    const file = e?.target?.files?.[0];
+    if (!file) return;
+    setPhotoBusy(true);
+    try {
+      const url = await uploadDutyReferencePhoto(file);
+      if (url) setFormData(prev => ({ ...prev, referencePhoto: url }));
+    } catch (err) {
+      console.warn('[EditTemplateModal] photo upload failed:', err?.message);
+    } finally {
+      setPhotoBusy(false);
+      if (e?.target) e.target.value = '';
+    }
+  };
 
   const handleAddTask = () => {
     if (!newTask?.text?.trim()) return;
@@ -304,6 +324,64 @@ const EditTemplateModal = ({ template, existingTemplates = [], onClose, onSave }
               <span className="u">minutes</span>
             </span>
           </div>
+        </div>
+
+        {/* Colour — the chip colour on the schedule */}
+        <div className="dsr-tpl-arow top">
+          <span className="dsr-tpl-k">Colour<span className="opt">optional</span></span>
+          <div className="dsr-tpl-v">
+            <div className="dsr-swatches">
+              {DUTY_COLORS?.map(c => (
+                <button
+                  key={c}
+                  type="button"
+                  className={`dsr-sw${formData?.color === c ? ' on' : ''}`}
+                  style={{ background: c }}
+                  onClick={() => setFormData(prev => ({ ...prev, color: prev?.color === c ? '' : c }))}
+                  title={formData?.color === c ? 'Selected — tap to clear' : 'Use this colour'}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Reference photo — "what good looks like" */}
+        <div className="dsr-tpl-arow top">
+          <span className="dsr-tpl-k">Photo<span className="opt">optional</span></span>
+          <div className="dsr-tpl-v">
+            <div className="dsr-tpl-photo">
+              {formData?.referencePhoto ? (
+                <>
+                  <img src={formData?.referencePhoto} className="dsr-tpl-thumb" alt="Reference" />
+                  <label className="dsr-tpl-photobtn">
+                    {photoBusy ? 'Uploading…' : 'Replace'}
+                    <input type="file" accept="image/*" hidden onChange={onPickPhoto} disabled={photoBusy} />
+                  </label>
+                  <button type="button" className="dsr-tpl-photoremove" onClick={() => setFormData(prev => ({ ...prev, referencePhoto: '' }))}>
+                    Remove
+                  </button>
+                </>
+              ) : (
+                <label className="dsr-tpl-photobtn">
+                  <Icon name="ImagePlus" size={16} />
+                  {photoBusy ? 'Uploading…' : 'Add photo'}
+                  <input type="file" accept="image/*" hidden onChange={onPickPhoto} disabled={photoBusy} />
+                </label>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Notes */}
+        <div className="dsr-tpl-notes">
+          <label className="jm-label" htmlFor="etpl-notes">Notes<span className="opt">optional</span></label>
+          <textarea
+            id="etpl-notes"
+            className="dsr-tpl-note"
+            placeholder="How it should be done, standards, anything the crew should know…"
+            value={formData?.description}
+            onChange={(e) => setFormData(prev => ({ ...prev, description: e?.target?.value }))}
+          />
         </div>
 
         {/* Tasks */}

@@ -37,6 +37,14 @@ export const REPEATS_OPTIONS = [
   { value: 'custom', label: 'Custom' },
 ];
 
+// One consistent palette for a duty's colour — shared by the New/Edit modals
+// (colour picker) and the schedule (the chip colour). Deep, readable tones on
+// white; brand terracotta sits in the set.
+export const DUTY_COLORS = [
+  '#2563EB', '#059669', '#C65A1A', '#7C3AED', '#DB2777',
+  '#0891B2', '#CA8A04', '#4F46E5', '#DC2626', '#0D9488',
+];
+
 export const DEFAULT_RECURRENCE = {
   type: 'daily',
   weekDays: [],
