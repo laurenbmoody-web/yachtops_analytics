@@ -948,3 +948,98 @@
   .dsr-viewcard-body.sched .rc-palette { display: none; }
   .rc-daycell .rc-addhint { opacity: 1; color: #CfD4Dc; }
 }
+
+/* ============================================================
+   New / Edit duty template — editorial "spec sheet" form (2a)
+   Name is the hero; Repeats · Days · Category · Duration read as
+   clean aligned rows; Tasks is a tidy checklist. No icons, no
+   boxed grey stack — hairlines + whitespace carry the structure.
+   Prefix: dsr-tpl-*
+   ============================================================ */
+.dsr-tpl-hero { margin-bottom: 2px; }
+.dsr-tpl-name {
+  width: 100%; border: 0; border-bottom: 1.5px solid #E5E7EB; outline: 0;
+  background: transparent; font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600; font-size: 26px; line-height: 1.15; color: #1C1B3A;
+  padding: 4px 0 12px; transition: border-color 0.14s;
+}
+.dsr-tpl-name::placeholder { color: #C9CED6; font-weight: 500; }
+.dsr-tpl-name:focus { border-color: #C65A1A; }
+
+/* aligned attribute row: label left, control right */
+.dsr-tpl-arow {
+  display: flex; gap: 16px; align-items: center;
+  padding: 16px 0; border-bottom: 1px solid #F0F1F5;
+}
+.dsr-tpl-arow.top { align-items: flex-start; }
+.dsr-tpl-k {
+  width: 86px; flex-shrink: 0; padding-top: 1px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 9px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: #8B8478;
+}
+.dsr-tpl-k .req { color: #C65A1A; letter-spacing: 0.5px; }
+.dsr-tpl-k .opt { color: #AEB4C2; letter-spacing: 0.5px; }
+.dsr-tpl-v { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.dsr-tpl-v .jm-select { margin: 0; }
+.dsr-tpl-v .jm-select.flex { flex: 1; min-width: 0; }
+
+/* full-width sub-block (days / monthly pattern / custom) under a row */
+.dsr-tpl-block { padding: 14px 0 16px; border-bottom: 1px solid #F0F1F5; }
+.dsr-tpl-blabel {
+  display: block; margin-bottom: 11px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 9px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: #8B8478;
+}
+.dsr-days { display: flex; gap: 6px; }
+.dsr-dtg {
+  flex: 1; height: 38px; border-radius: 10px; cursor: pointer;
+  border: 1px solid #E5E7EB; background: #FFFFFF;
+  font: 600 12.5px 'Inter', system-ui, sans-serif; color: #1C1B3A;
+  display: grid; place-items: center; transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.dsr-dtg:hover:not(.on) { border-color: #C9CED6; }
+.dsr-dtg.on { background: #C65A1A; border-color: #C65A1A; color: #FFFFFF; }
+
+/* duration: compact number + unit, inline in the row */
+.dsr-dur { display: inline-flex; align-items: baseline; gap: 8px; }
+.dsr-dur input {
+  width: 66px; border: 0; border-bottom: 1.5px solid #E5E7EB; outline: 0;
+  background: transparent; font: 600 16px 'Inter', system-ui, sans-serif;
+  color: #1C1B3A; padding: 4px 0; transition: border-color 0.14s;
+}
+.dsr-dur input:focus { border-color: #C65A1A; }
+.dsr-dur .u { font-size: 13px; color: #8B8478; }
+
+/* inline "add new category" */
+.dsr-tpl-newcat { display: flex; align-items: center; gap: 8px; width: 100%; }
+.dsr-tpl-newcat input { flex: 1; min-width: 0; }
+.dsr-tpl-iconbtn {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; cursor: pointer;
+  display: grid; place-items: center; border: 1px solid #E5E7EB; background: #FFFFFF; color: #6B7280;
+}
+.dsr-tpl-iconbtn.key { background: #C65A1A; border-color: #C65A1A; color: #FFFFFF; }
+.dsr-tpl-iconbtn:disabled { opacity: 0.5; cursor: default; }
+
+/* tasks */
+.dsr-tpl-tasks { padding-top: 18px; }
+.dsr-tpl-taskhead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+.dsr-tpl-taskhead .jm-label { margin: 0; }
+.dsr-tpl-taskhead .cnt {
+  margin-left: auto; font: 600 11px 'Inter', system-ui, sans-serif; color: #8B8478;
+}
+.dsr-trow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #F0F1F5; }
+.dsr-trow .pip { width: 6px; height: 6px; border-radius: 999px; background: #C65A1A; flex-shrink: 0; }
+.dsr-trow .tt { flex: 1; min-width: 0; font: 500 14px 'Inter', system-ui, sans-serif; color: #1C1B3A; }
+.dsr-trow .rx { background: none; border: 0; cursor: pointer; color: #AEB4C2; display: grid; place-items: center; padding: 2px; }
+.dsr-trow .rx:hover { color: #C0453C; }
+.dsr-tpl-addrow { display: flex; align-items: center; gap: 10px; margin-top: 4px; border-bottom: 1.5px solid #E5E7EB; transition: border-color 0.14s; }
+.dsr-tpl-addrow:focus-within { border-color: #C65A1A; }
+.dsr-tpl-addrow input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 14.5px 'Inter', system-ui, sans-serif; color: #1C1B3A; padding: 12px 0; }
+.dsr-tpl-addrow input::placeholder { color: #AEB4C2; }
+.dsr-tpl-addbtn { background: none; border: 0; cursor: pointer; color: #C65A1A; font: 700 13px 'Inter', system-ui, sans-serif; flex-shrink: 0; }
+.dsr-tpl-addbtn:disabled { color: #D7DBE2; cursor: default; }
+.dsr-tpl-inlinerow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dsr-tpl-inlinerow .txt { font-size: 13px; color: #6B7280; }

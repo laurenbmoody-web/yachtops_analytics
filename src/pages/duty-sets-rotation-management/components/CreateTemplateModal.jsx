@@ -38,26 +38,25 @@ const CreateTemplateModal = ({ onClose, onCreate, existingTemplates = [] }) => {
 
   const [newTask, setNewTask] = useState({ text: '' });
 
-  // Inline duty state — seed only from used duties
+  // Inline duty (category) state — seed only from used duties
   const [duties, setDuties] = useState(
     usedDuties?.length > 0 ? usedDuties : DEFAULT_DUTIES
   );
+  const [addingCat, setAddingCat] = useState(false);
   const [newDutyInput, setNewDutyInput] = useState('');
 
   const handleAddDuty = () => {
     const trimmed = newDutyInput?.trim();
-    if (!trimmed || duties?.includes(trimmed)) return;
-    setDuties(prev => [...prev, trimmed]);
+    if (!trimmed) return;
+    if (!duties?.includes(trimmed)) setDuties(prev => [...prev, trimmed]);
     setFormData(prev => ({ ...prev, category: trimmed }));
     setNewDutyInput('');
+    setAddingCat(false);
   };
 
   const handleAddTask = () => {
     if (!newTask?.text?.trim()) return;
-    const task = {
-      id: `task-${Date.now()}`,
-      text: newTask?.text,
-    };
+    const task = { id: `task-${Date.now()}`, text: newTask?.text?.trim() };
     setFormData(prev => ({ ...prev, tasks: [...prev?.tasks, task] }));
     setNewTask({ text: '' });
   };
@@ -91,21 +90,19 @@ const CreateTemplateModal = ({ onClose, onCreate, existingTemplates = [] }) => {
     onCreate({ ...formData });
   };
 
-  const dutyOptions = duties?.map(c => ({ value: c, label: c }));
-
   const rec = formData?.recurrence;
+  const showDays = rec?.type === 'weekly' || rec?.type === 'fortnightly';
 
   return (
     <ModalShell
       onClose={onClose}
       isDirty={!!formData?.name?.trim() || formData?.tasks?.length > 0}
-      panelClassName="jm-panel xl"
+      panelClassName="jm-panel md"
     >
       <div className="jm-head">
         <div>
           <p className="jm-eyebrow">Duties</p>
-          <h2 className="jm-title">New duty</h2>
-          <p className="jm-sub">A reusable duty the schedule assigns for you.</p>
+          <h2 className="jm-title">New <em>duty</em></h2>
         </div>
         <button onClick={onClose} className="jm-x" title="Close">
           <Icon name="X" size={18} />
@@ -113,243 +110,259 @@ const CreateTemplateModal = ({ onClose, onCreate, existingTemplates = [] }) => {
       </div>
 
       <form onSubmit={handleSubmit} className="jm-body" id="dsr-create-template-form">
-        <div className="jm-section">
+        {/* Name — the hero */}
+        <div className="dsr-tpl-hero">
           <label className="jm-label" htmlFor="ctpl-name">
-            Template name<span className="req">required</span>
+            Name<span className="req">required</span>
           </label>
           <input
             id="ctpl-name"
             autoFocus
             type="text"
-            className="jm-titlefield"
+            className="dsr-tpl-name"
             placeholder="e.g. Crew mess, Captain's cabin"
             value={formData?.name}
             onChange={(e) => setFormData(prev => ({ ...prev, name: e?.target?.value }))}
           />
         </div>
 
-        <div className="jm-section jm-grid">
-          <div>
-            <label className="jm-label" htmlFor="ctpl-duty">Duty</label>
+        {/* Repeats */}
+        <div className="dsr-tpl-arow">
+          <span className="dsr-tpl-k">Repeats</span>
+          <div className="dsr-tpl-v">
             <select
-              id="ctpl-duty"
-              className="jm-select"
-              value={formData?.category || ''}
-              onChange={(e) => setFormData(prev => ({ ...prev, category: e?.target?.value }))}
+              className="jm-select flex"
+              value={rec?.type || ''}
+              onChange={(e) => updateRecurrence('type', e?.target?.value)}
             >
-              {dutyOptions?.map(o => (
+              {REPEATS_OPTIONS?.map(o => (
                 <option key={o?.value} value={o?.value}>{o?.label}</option>
               ))}
             </select>
-            <div className="dsr-inlineadd">
-              <input
-                type="text"
-                className="jm-input"
-                value={newDutyInput}
-                onChange={(e) => setNewDutyInput(e?.target?.value)}
-                onKeyDown={(e) => { if (e?.key === 'Enter') { e?.preventDefault(); handleAddDuty(); } }}
-                placeholder="Add a new duty…"
-              />
-              <button
-                type="button"
-                className="jm-btn ghost sm"
-                onClick={handleAddDuty}
-                disabled={!newDutyInput?.trim()}
-              >
-                Add
-              </button>
-            </div>
-          </div>
-          <div>
-            <label className="jm-label" htmlFor="ctpl-dur">Estimated duration</label>
-            <div className="dsr-suffixfield">
-              <input
-                id="ctpl-dur"
-                type="number"
-                min={5}
-                className="jm-input"
-                value={formData?.estimatedDuration}
-                onChange={(e) => setFormData(prev => ({ ...prev, estimatedDuration: parseInt(e?.target?.value) }))}
-              />
-              <span className="suffix">minutes</span>
-            </div>
           </div>
         </div>
 
-        {/* Recurrence */}
-        <div className="jm-section">
-          <label className="jm-label" htmlFor="ctpl-repeats">Repeats</label>
-          <select
-            id="ctpl-repeats"
-            className="jm-select"
-            value={rec?.type || ''}
-            onChange={(e) => updateRecurrence('type', e?.target?.value)}
-          >
-            {REPEATS_OPTIONS?.map(o => (
-              <option key={o?.value} value={o?.value}>{o?.label}</option>
-            ))}
-          </select>
-
-          {/* Weekly / fortnightly: day-of-week picker */}
-          {(rec?.type === 'weekly' || rec?.type === 'fortnightly') && (
-            <div style={{ marginTop: 16 }}>
-              <p className="jm-label">Days</p>
-              <div className="jm-pills">
-                {DAYS?.map(d => (
-                  <button
-                    key={d?.key}
-                    type="button"
-                    onClick={() => toggleWeekDay(d?.key)}
-                    className={`jm-pill${rec?.weekDays?.includes(d?.key) ? ' on' : ''}`}
-                  >
-                    {d?.label}
-                  </button>
-                ))}
-              </div>
+        {/* Weekly / fortnightly — day picker */}
+        {showDays && (
+          <div className="dsr-tpl-block">
+            <span className="dsr-tpl-blabel">On which days</span>
+            <div className="dsr-days">
+              {DAYS?.map(d => (
+                <button
+                  key={d?.key}
+                  type="button"
+                  onClick={() => toggleWeekDay(d?.key)}
+                  className={`dsr-dtg${rec?.weekDays?.includes(d?.key) ? ' on' : ''}`}
+                >
+                  {d?.label?.slice(0, 1)}
+                </button>
+              ))}
             </div>
-          )}
+          </div>
+        )}
 
-          {rec?.type === 'fortnightly' && (
-            <div style={{ marginTop: 16 }}>
-              <p className="jm-label">Which week</p>
-              <div className="jm-pills">
+        {/* Fortnightly — which week */}
+        {rec?.type === 'fortnightly' && (
+          <div className="dsr-tpl-arow">
+            <span className="dsr-tpl-k">Week</span>
+            <div className="dsr-tpl-v">
+              <div className="dsr-days" style={{ maxWidth: 200 }}>
                 {['A', 'B']?.map(w => (
                   <button
                     key={w}
                     type="button"
                     onClick={() => updateRecurrence('fortnightWeek', w)}
-                    className={`jm-pill${rec?.fortnightWeek === w ? ' on' : ''}`}
+                    className={`dsr-dtg${rec?.fortnightWeek === w ? ' on' : ''}`}
                   >
                     Week {w}
                   </button>
                 ))}
               </div>
             </div>
-          )}
+          </div>
+        )}
 
-          {rec?.type === 'monthly' && (
-            <div style={{ marginTop: 16 }}>
-              <p className="jm-label">Monthly pattern</p>
-              <div className="jm-pills">
-                <button
-                  type="button"
-                  onClick={() => updateRecurrence('monthlyMode', 'day')}
-                  className={`jm-pill${rec?.monthlyMode === 'day' ? ' on' : ''}`}
-                >
-                  Day of month
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateRecurrence('monthlyMode', 'nth')}
-                  className={`jm-pill${rec?.monthlyMode === 'nth' ? ' on' : ''}`}
-                >
-                  Nth weekday
-                </button>
-              </div>
-
-              {rec?.monthlyMode === 'day' && (
-                <div className="dsr-inlinerow">
-                  <span>Day</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={31}
-                    className="jm-input narrow"
-                    value={rec?.monthDay}
-                    onChange={(e) => updateRecurrence('monthDay', parseInt(e?.target?.value) || 1)}
-                  />
-                  <span>of the month</span>
-                </div>
-              )}
-
-              {rec?.monthlyMode === 'nth' && (
-                <div className="dsr-inlinerow">
-                  <span>The</span>
-                  <select
-                    className="jm-select auto"
-                    value={rec?.nthOrdinal}
-                    onChange={(e) => updateRecurrence('nthOrdinal', e?.target?.value)}
-                  >
-                    {ORDINALS?.map(o => (
-                      <option key={o?.value} value={o?.value}>{o?.label}</option>
-                    ))}
-                  </select>
-                  <select
-                    className="jm-select auto"
-                    value={rec?.nthWeekday}
-                    onChange={(e) => updateRecurrence('nthWeekday', e?.target?.value)}
-                  >
-                    {WEEKDAYS?.map(w => (
-                      <option key={w?.value} value={w?.value}>{w?.label}</option>
-                    ))}
-                  </select>
-                  <span>of the month</span>
-                </div>
-              )}
+        {/* Monthly pattern */}
+        {rec?.type === 'monthly' && (
+          <div className="dsr-tpl-block">
+            <span className="dsr-tpl-blabel">Monthly pattern</span>
+            <div className="dsr-days" style={{ maxWidth: 320, marginBottom: rec?.monthlyMode ? 14 : 0 }}>
+              <button
+                type="button"
+                onClick={() => updateRecurrence('monthlyMode', 'day')}
+                className={`dsr-dtg${rec?.monthlyMode === 'day' ? ' on' : ''}`}
+              >
+                Day of month
+              </button>
+              <button
+                type="button"
+                onClick={() => updateRecurrence('monthlyMode', 'nth')}
+                className={`dsr-dtg${rec?.monthlyMode === 'nth' ? ' on' : ''}`}
+              >
+                Nth weekday
+              </button>
             </div>
-          )}
 
-          {rec?.type === 'custom' && (
-            <div className="dsr-inlinerow">
-              <span>Every</span>
+            {rec?.monthlyMode === 'day' && (
+              <div className="dsr-tpl-inlinerow">
+                <span className="txt">Day</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={31}
+                  className="jm-input narrow"
+                  style={{ width: 78 }}
+                  value={rec?.monthDay}
+                  onChange={(e) => updateRecurrence('monthDay', parseInt(e?.target?.value) || 1)}
+                />
+                <span className="txt">of the month</span>
+              </div>
+            )}
+
+            {rec?.monthlyMode === 'nth' && (
+              <div className="dsr-tpl-inlinerow">
+                <span className="txt">The</span>
+                <select
+                  className="jm-select auto"
+                  style={{ width: 'auto' }}
+                  value={rec?.nthOrdinal}
+                  onChange={(e) => updateRecurrence('nthOrdinal', e?.target?.value)}
+                >
+                  {ORDINALS?.map(o => (
+                    <option key={o?.value} value={o?.value}>{o?.label}</option>
+                  ))}
+                </select>
+                <select
+                  className="jm-select auto"
+                  style={{ width: 'auto' }}
+                  value={rec?.nthWeekday}
+                  onChange={(e) => updateRecurrence('nthWeekday', e?.target?.value)}
+                >
+                  {WEEKDAYS?.map(w => (
+                    <option key={w?.value} value={w?.value}>{w?.label}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Custom — every X days */}
+        {rec?.type === 'custom' && (
+          <div className="dsr-tpl-arow">
+            <span className="dsr-tpl-k">Every</span>
+            <div className="dsr-tpl-v dsr-tpl-inlinerow">
               <input
                 type="number"
                 min={1}
-                className="jm-input narrow"
+                className="jm-input"
+                style={{ width: 78 }}
                 value={rec?.everyXDays}
                 onChange={(e) => updateRecurrence('everyXDays', parseInt(e?.target?.value) || 1)}
               />
-              <span>days</span>
+              <span className="txt">days</span>
             </div>
-          )}
+          </div>
+        )}
+
+        {/* Category */}
+        <div className="dsr-tpl-arow">
+          <span className="dsr-tpl-k">Category</span>
+          <div className="dsr-tpl-v">
+            {addingCat ? (
+              <div className="dsr-tpl-newcat">
+                <input
+                  autoFocus
+                  type="text"
+                  className="jm-input"
+                  value={newDutyInput}
+                  onChange={(e) => setNewDutyInput(e?.target?.value)}
+                  onKeyDown={(e) => {
+                    if (e?.key === 'Enter') { e?.preventDefault(); handleAddDuty(); }
+                    if (e?.key === 'Escape') { setAddingCat(false); setNewDutyInput(''); }
+                  }}
+                  placeholder="New category name…"
+                />
+                <button type="button" className="dsr-tpl-iconbtn key" onClick={handleAddDuty} disabled={!newDutyInput?.trim()} title="Add category">
+                  <Icon name="Check" size={16} />
+                </button>
+                <button type="button" className="dsr-tpl-iconbtn" onClick={() => { setAddingCat(false); setNewDutyInput(''); }} title="Cancel">
+                  <Icon name="X" size={16} />
+                </button>
+              </div>
+            ) : (
+              <select
+                className="jm-select flex"
+                value={formData?.category || ''}
+                onChange={(e) => {
+                  if (e?.target?.value === '__new__') { setAddingCat(true); return; }
+                  setFormData(prev => ({ ...prev, category: e?.target?.value }));
+                }}
+              >
+                {duties?.map(c => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+                <option value="__new__">+ New category…</option>
+              </select>
+            )}
+          </div>
         </div>
 
-        <hr className="jm-rule" />
+        {/* Estimated duration */}
+        <div className="dsr-tpl-arow">
+          <span className="dsr-tpl-k">Duration<span className="opt">optional</span></span>
+          <div className="dsr-tpl-v">
+            <span className="dsr-dur">
+              <input
+                type="number"
+                min={5}
+                value={formData?.estimatedDuration}
+                onChange={(e) => setFormData(prev => ({ ...prev, estimatedDuration: parseInt(e?.target?.value) }))}
+              />
+              <span className="u">minutes</span>
+            </span>
+          </div>
+        </div>
 
         {/* Tasks */}
-        <div className="jm-section">
-          <p className="jm-label">
-            Tasks<span className="req">at least one</span>
-          </p>
-          {formData?.tasks?.length === 0 ? (
-            <p className="jm-hint" style={{ marginBottom: 12 }}>
-              No tasks yet — add the steps this duty set runs through.
-            </p>
-          ) : (
-            <div className="jm-list" style={{ marginBottom: 12 }}>
-              {formData?.tasks?.map(task => (
-                <div key={task?.id} className="jm-row">
-                  <span className="dsr-task-pip" />
-                  <div className="jm-row-main">
-                    <p className="jm-row-title">{task?.text}</p>
-                  </div>
-                  <div className="jm-row-actions">
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTask(task?.id)}
-                      className="jm-file-x"
-                      title="Remove task"
-                    >
-                      <Icon name="X" size={14} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+        <div className="dsr-tpl-tasks">
+          <div className="dsr-tpl-taskhead">
+            <span className="jm-label">Tasks<span className="req">at least one</span></span>
+            {formData?.tasks?.length > 0 && (
+              <span className="cnt">{formData?.tasks?.length} added</span>
+            )}
+          </div>
 
-          <div className="dsr-inlineadd">
+          {formData?.tasks?.map(task => (
+            <div key={task?.id} className="dsr-trow">
+              <span className="pip" />
+              <span className="tt">{task?.text}</span>
+              <button
+                type="button"
+                onClick={() => handleRemoveTask(task?.id)}
+                className="rx"
+                title="Remove task"
+              >
+                <Icon name="X" size={15} />
+              </button>
+            </div>
+          ))}
+
+          <div className="dsr-tpl-addrow">
             <input
               type="text"
-              className="jm-input"
-              placeholder="Task description"
+              placeholder="Add a task…"
               value={newTask?.text}
-              onChange={(e) => setNewTask(prev => ({ ...prev, text: e?.target?.value }))}
+              onChange={(e) => setNewTask({ text: e?.target?.value })}
               onKeyDown={(e) => { if (e?.key === 'Enter') { e?.preventDefault(); handleAddTask(); } }}
             />
-            <button type="button" className="jm-btn accent sm" onClick={handleAddTask}>
-              <Icon name="Plus" size={14} />
-              Add task
+            <button
+              type="button"
+              className="dsr-tpl-addbtn"
+              onClick={handleAddTask}
+              disabled={!newTask?.text?.trim()}
+            >
+              Add
             </button>
           </div>
         </div>
@@ -364,7 +377,6 @@ const CreateTemplateModal = ({ onClose, onCreate, existingTemplates = [] }) => {
           className="jm-btn primary"
           disabled={!formData?.name?.trim() || formData?.tasks?.length === 0}
         >
-          <Icon name="Plus" size={15} />
           Create duty
         </button>
       </div>
