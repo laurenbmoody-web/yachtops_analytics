@@ -1127,6 +1127,45 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
         </div>
       </div>
 
+      {/* Mobile floating action bar — Export / Clear / Auto-fill ride a single
+          pill at the bottom, so the week bar above is just the ‹ date › stepper
+          and the actions read as one unit instead of a split row. Hidden on
+          desktop, where they live in the grid bar. */}
+      <div className="rc-actionbar-fade" aria-hidden="true" />
+      <div className="rc-actionbar">
+        <button
+          onClick={handleExportPdf}
+          disabled={!visibleMembers?.length}
+          className="rc-ab-btn"
+          title="Export this week's schedule to PDF"
+        >
+          <Icon name="Download" size={16} />
+          <span>Export</span>
+        </button>
+        {canEdit && (
+          <>
+            <button
+              onClick={handleClearWeek}
+              disabled={clearingWeek || autoRotating}
+              className="rc-ab-btn"
+              title="Remove all duty assignments for this week"
+            >
+              {clearingWeek ? <LogoSpinner size={16} /> : <Icon name="Trash2" size={16} />}
+              <span>{clearingWeek ? 'Clearing…' : 'Clear'}</span>
+            </button>
+            <button
+              onClick={handleAutoRotate}
+              disabled={autoRotating || clearingWeek || !templates?.length || !rotationMembers?.length}
+              className="rc-ab-btn key"
+              title="Auto-fill empty slots for this week, cycling duties through the crew"
+            >
+              {autoRotating ? <LogoSpinner size={16} /> : <Icon name="RefreshCw" size={16} />}
+              <span>{autoRotating ? 'Filling…' : 'Auto-fill'}</span>
+            </button>
+          </>
+        )}
+      </div>
+
       {/* Duty Set Assignment Modal */}
       {assignModal && (
         <DutySetAssignModal

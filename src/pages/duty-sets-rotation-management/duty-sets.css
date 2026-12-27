@@ -511,17 +511,45 @@
   font-weight: 400; font-size: 21px; color: #1C1B3A;
 }
 .rc-gridbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-/* On phones the schedule is tap-to-assign, not drag: the palette is hidden,
-   the actions (Auto-fill + export/clear) lead, then the week stepper, then the
-   grid. Tapping a cell opens the duty picker. */
+/* Floating action bar is desktop-hidden — the week actions live in the grid bar
+   there. On phones they move onto the floating pill (block below). */
+.rc-actionbar, .rc-actionbar-fade { display: none; }
+/* On phones the schedule is tap-to-assign, not drag: the palette is hidden, the
+   week bar is just the ‹ date › stepper, and Export / Clear / Auto-fill ride a
+   floating pill at the bottom. Tapping a cell opens the duty picker. */
 @media (max-width: 640px) {
-  .rc-gridbar { flex-direction: column; align-items: stretch; gap: 12px; }
-  /* Actions sit above the week stepper: export + clear on the left, Auto-fill
-     a modest primary on the right (not a full-width orange bar). */
-  .rc-gridbar-actions { order: -1; justify-content: flex-start; gap: 8px; }
-  .rc-gridbar-actions .dsr-btn.primary { margin-left: auto; }
-  .rc-stepper { justify-content: space-between; }
+  .rc-gridbar { justify-content: center; padding: 13px 16px; }
+  /* Week actions leave the grid bar for the floating pill below. */
+  .rc-gridbar-actions { display: none; }
+  .rc-stepper { justify-content: space-between; width: 100%; }
   .rc-stepwk { font-size: 18px; white-space: normal; text-align: center; padding: 0 6px; }
+
+  /* Soft fade so grid content scrolling under the pill doesn't collide with it. */
+  .rc-actionbar-fade {
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 120px;
+    background: linear-gradient(to top, #F8FAFC 40%, rgba(248, 250, 252, 0));
+    pointer-events: none; z-index: 39;
+  }
+  .rc-actionbar {
+    display: inline-flex; position: fixed; z-index: 40;
+    left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 999px;
+    box-shadow: 0 14px 34px -10px rgba(28, 27, 58, 0.34); overflow: hidden;
+  }
+  .rc-ab-btn {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    padding: 13px 20px; border: none; background: none;
+    font-family: 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 13.5px;
+    color: #1C1B3A; white-space: nowrap;
+  }
+  .rc-ab-btn svg { color: #6B7280; }
+  .rc-ab-btn + .rc-ab-btn { border-left: 1px solid #F0F1F5; }
+  .rc-ab-btn.key { color: #C65A1A; }
+  .rc-ab-btn.key svg { color: #C65A1A; }
+  .rc-ab-btn:disabled { opacity: 0.45; cursor: default; }
+  /* Room below the grid so the last row + add-row control clear the pill. */
+  .dsr-viewcard-body.sched { padding-bottom: 92px; }
 }
 
 /* duty palette — draggable chips above the grid */
