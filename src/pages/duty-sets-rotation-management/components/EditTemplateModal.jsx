@@ -80,9 +80,8 @@ const EditTemplateModal = ({ template, existingTemplates = [], onClose, onSave }
 
   return (
     <ModalShell onClose={onClose} panelClassName="jm-panel md">
-      <div className="jm-head">
+      <div className="jm-head dsr-tpl-head">
         <div>
-          <p className="jm-eyebrow">Duties</p>
           <h2 className="jm-title">Edit <em>duty</em></h2>
         </div>
         <button onClick={onClose} className="jm-x" title="Close">
