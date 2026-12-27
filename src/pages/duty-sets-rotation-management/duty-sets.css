@@ -516,9 +516,10 @@
    grid. Tapping a cell opens the duty picker. */
 @media (max-width: 640px) {
   .rc-gridbar { flex-direction: column; align-items: stretch; gap: 12px; }
-  /* Auto-fill + export/clear sit above the week stepper. */
+  /* Actions sit above the week stepper: export + clear on the left, Auto-fill
+     a modest primary on the right (not a full-width orange bar). */
   .rc-gridbar-actions { order: -1; justify-content: flex-start; gap: 8px; }
-  .rc-gridbar-actions .dsr-btn.primary { order: -1; flex: 1; justify-content: center; }
+  .rc-gridbar-actions .dsr-btn.primary { margin-left: auto; }
   .rc-stepper { justify-content: space-between; }
   .rc-stepwk { font-size: 18px; white-space: normal; text-align: center; padding: 0 6px; }
 }
