@@ -956,6 +956,8 @@
    boxed grey stack — hairlines + whitespace carry the structure.
    Prefix: dsr-tpl-*
    ============================================================ */
+/* header flows straight into the form — no eyebrow, no hairline */
+.dsr-tpl-head { border-bottom: none; padding-bottom: 4px; }
 .dsr-tpl-hero { margin-bottom: 2px; }
 .dsr-tpl-name {
   width: 100%; border: 0; border-bottom: 1.5px solid #E5E7EB; outline: 0;

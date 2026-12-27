@@ -99,9 +99,8 @@ const CreateTemplateModal = ({ onClose, onCreate, existingTemplates = [] }) => {
       isDirty={!!formData?.name?.trim() || formData?.tasks?.length > 0}
       panelClassName="jm-panel md"
     >
-      <div className="jm-head">
+      <div className="jm-head dsr-tpl-head">
         <div>
-          <p className="jm-eyebrow">Duties</p>
           <h2 className="jm-title">New <em>duty</em></h2>
         </div>
         <button onClick={onClose} className="jm-x" title="Close">
