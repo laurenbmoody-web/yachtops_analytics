@@ -100,7 +100,7 @@ const EditTemplateModal = ({ template, existingTemplates = [], onClose, onSave }
             autoFocus
             type="text"
             className="dsr-tpl-name"
-            placeholder="e.g. Crew mess, Captain's cabin"
+            placeholder="e.g. Crew mess"
             value={formData?.name}
             onChange={(e) => setFormData(prev => ({ ...prev, name: e?.target?.value }))}
           />
@@ -111,7 +111,7 @@ const EditTemplateModal = ({ template, existingTemplates = [], onClose, onSave }
           <span className="dsr-tpl-k">Repeats</span>
           <div className="dsr-tpl-v">
             <select
-              className="jm-select flex"
+              className="jm-select"
               value={rec?.type || 'daily'}
               onChange={(e) => updateRecurrence('type', e?.target?.value)}
             >
@@ -272,7 +272,7 @@ const EditTemplateModal = ({ template, existingTemplates = [], onClose, onSave }
               </div>
             ) : (
               <select
-                className="jm-select flex"
+                className="jm-select"
                 value={formData?.category || ''}
                 onChange={(e) => {
                   if (e?.target?.value === '__new__') { setAddingCat(true); return; }

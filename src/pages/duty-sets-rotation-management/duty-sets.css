@@ -962,16 +962,16 @@
 .dsr-tpl-name {
   width: 100%; border: 0; border-bottom: 1.5px solid #E5E7EB; outline: 0;
   background: transparent; font-family: 'Inter', system-ui, sans-serif;
-  font-weight: 600; font-size: 26px; line-height: 1.15; color: #1C1B3A;
-  padding: 4px 0 12px; transition: border-color 0.14s;
+  font-weight: 600; font-size: 19px; line-height: 1.2; color: #1C1B3A;
+  padding: 4px 0 11px; transition: border-color 0.14s;
 }
-.dsr-tpl-name::placeholder { color: #C9CED6; font-weight: 500; }
+.dsr-tpl-name::placeholder { color: #C9CED6; font-weight: 400; }
 .dsr-tpl-name:focus { border-color: #C65A1A; }
 
 /* aligned attribute row: label left, control right */
 .dsr-tpl-arow {
   display: flex; gap: 16px; align-items: center;
-  padding: 16px 0; border-bottom: 1px solid #F0F1F5;
+  padding: 11px 0; border-bottom: 1px solid #F0F1F5;
 }
 .dsr-tpl-arow.top { align-items: flex-start; }
 .dsr-tpl-k {
@@ -984,8 +984,29 @@
 .dsr-tpl-k .req { color: #C65A1A; letter-spacing: 0.5px; }
 .dsr-tpl-k .opt { color: #AEB4C2; letter-spacing: 0.5px; }
 .dsr-tpl-v { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
-.dsr-tpl-v .jm-select { margin: 0; }
-.dsr-tpl-v .jm-select.flex { flex: 1; min-width: 0; }
+/* Every control matches the name / duration / tasks underlines — no heavy grey
+   boxes, all Inter — so the whole form reads as one airy system. */
+.dsr-tpl-v .jm-select,
+.dsr-tpl-inlinerow .jm-select,
+.dsr-tpl-v .jm-input,
+.dsr-tpl-inlinerow .jm-input,
+.dsr-tpl-newcat .jm-input {
+  font-family: 'Inter', system-ui, sans-serif; font-size: 15px; color: #1C1B3A;
+  background-color: transparent; border: 0; border-bottom: 1.5px solid #E5E7EB;
+  border-radius: 0; box-shadow: none; padding: 7px 0; margin: 0;
+  transition: border-color 0.14s;
+}
+.dsr-tpl-v .jm-select,
+.dsr-tpl-inlinerow .jm-select {
+  width: 100%; padding-right: 24px; background-position: right 1px center; cursor: pointer;
+}
+.dsr-tpl-v .jm-select:focus,
+.dsr-tpl-inlinerow .jm-select:focus,
+.dsr-tpl-v .jm-input:focus,
+.dsr-tpl-inlinerow .jm-input:focus,
+.dsr-tpl-newcat .jm-input:focus {
+  background-color: transparent; border-color: #C65A1A; box-shadow: none; outline: none;
+}
 
 /* full-width sub-block (days / monthly pattern / custom) under a row */
 .dsr-tpl-block { padding: 14px 0 16px; border-bottom: 1px solid #F0F1F5; }
