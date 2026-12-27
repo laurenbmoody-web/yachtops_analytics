@@ -329,6 +329,24 @@ const RotationCalendar = ({ templates, bundles, departmentId, tenantId, currentU
         return;
       }
 
+      // Already on someone else that day → confirm a move rather than
+      // duplicating (a duty is one person's job per day), same as the drag
+      // path. Close the picker and hand over to the move confirm.
+      const elsewhere = findDutyElsewhere(templateId, assignModal?.date, assignModal?.memberId);
+      if (elsewhere) {
+        setMovePrompt({
+          templateId,
+          templateName: getTemplateName(templateId),
+          fromMember: elsewhere.member,
+          assignment: elsewhere.assignment,
+          toMemberId: assignModal?.memberId,
+          toMember: memberRecord,
+          date: assignModal?.date,
+        });
+        setAssignModal(null);
+        return;
+      }
+
       // Add it alongside whatever is already there
       const { data: inserted } = await supabase
         ?.from('rotation_assignments')
