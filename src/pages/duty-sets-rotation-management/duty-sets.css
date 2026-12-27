@@ -992,7 +992,9 @@
 .dsr-tpl-v .jm-input,
 .dsr-tpl-inlinerow .jm-input,
 .dsr-tpl-newcat .jm-input {
-  font-family: 'Inter', system-ui, sans-serif; font-size: 15px; color: #1C1B3A;
+  /* 16px min: anything smaller makes iOS Safari zoom the page on focus, and the
+     name field is autofocused — so the modal would open zoomed. */
+  font-family: 'Inter', system-ui, sans-serif; font-size: 16px; color: #1C1B3A;
   background-color: transparent; border: 0; border-bottom: 1.5px solid #E5E7EB;
   border-radius: 0; box-shadow: none; padding: 7px 0; margin: 0;
   transition: border-color 0.14s;
@@ -1031,7 +1033,7 @@
 .dsr-dur { display: inline-flex; align-items: baseline; gap: 7px; }
 .dsr-dur input {
   width: 52px; border: 0; border-bottom: 1.5px solid #E5E7EB; outline: 0;
-  background: transparent; font: 600 15px 'Inter', system-ui, sans-serif;
+  background: transparent; font: 600 16px 'Inter', system-ui, sans-serif;
   color: #1C1B3A; padding: 6px 0; transition: border-color 0.14s;
 }
 .dsr-dur input:focus { border-color: #C65A1A; }
@@ -1068,7 +1070,7 @@
 .dsr-trow .rx:hover { color: #C0453C; }
 .dsr-tpl-addrow { display: flex; align-items: center; gap: 10px; margin-top: 4px; border-bottom: 1.5px solid #E5E7EB; transition: border-color 0.14s; }
 .dsr-tpl-addrow:focus-within { border-color: #C65A1A; }
-.dsr-tpl-addrow input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 14.5px 'Inter', system-ui, sans-serif; color: #1C1B3A; padding: 12px 0; }
+.dsr-tpl-addrow input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 16px 'Inter', system-ui, sans-serif; color: #1C1B3A; padding: 12px 0; }
 .dsr-tpl-addrow input::placeholder { color: #AEB4C2; }
 .dsr-tpl-addbtn { background: none; border: 0; cursor: pointer; color: #C65A1A; font: 700 13px 'Inter', system-ui, sans-serif; flex-shrink: 0; }
 .dsr-tpl-addbtn:disabled { color: #D7DBE2; cursor: default; }
@@ -1105,7 +1107,7 @@
 .dsr-tpl-notes .jm-label { margin-bottom: 8px; }
 .dsr-tpl-note {
   width: 100%; border: 0; border-bottom: 1.5px solid #E5E7EB; outline: 0;
-  background: transparent; font: 400 14.5px 'Inter', system-ui, sans-serif;
+  background: transparent; font: 400 16px 'Inter', system-ui, sans-serif;
   color: #1C1B3A; padding: 8px 0; resize: vertical; min-height: 44px; line-height: 1.5;
   transition: border-color 0.14s;
 }
