@@ -156,3 +156,9 @@
 .ms .quote i{font-style:normal;transition:opacity .25s}
 .ms .pr-price{animation:ms-slam .6s cubic-bezier(.2,1.4,.4,1) backwards;transform-origin:0 60%}@keyframes ms-slam{from{transform:scale(2.4) rotate(-9deg);opacity:0}}
 .ms .qs [open] p{animation:ms-rise .3s ease-out}
+/* sized and centred by width as well as height, so he always fits the gap */
+@media (min-width:761px){.ms .ph-split .ph-figure{left:36.3vw;height:min(94%,45vw)}.ms .ph-split .ph-sway{translate:-50% 0}}
+@media (min-width:761px){.ms .ph-split .ph-in{min-height:min(clamp(520px,74vh,760px),49vw)}.ms .ph-split h1{padding-top:min(8vh,4.6vw)}.ms .ph-figure{height:min(88%,50vw)}}
+/* letters are separate boxes, so keep each line's punctuation attached */
+.ms .lt{white-space:nowrap}
+@media (min-width:761px){.ms .ph-hero h1 .ph-line{max-width:none}}
