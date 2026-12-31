@@ -9,7 +9,7 @@
   --cl-ink-soft: #5A5E82;
   --cl-ink-muted: #8A8EA8;
   --cl-rust: #C65A1A;
-  --cl-rust-soft: #FBECE5;
+  --cl-rust-soft: #F8FAFC;
   --cl-rule: rgba(38, 42, 83, 0.12);
   --cl-rule-strong: rgba(38, 42, 83, 0.22);
   --cl-input-bg: #F1F5F9;
@@ -32,35 +32,6 @@
   box-sizing: border-box;
 }
 
-/* Topbar — white to match the app's nav-header */
-#cargo-login-root .cl-topbar {
-  background: var(--cl-paper);
-  border-bottom: 1px solid var(--cl-rule);
-}
-
-#cargo-login-root .cl-topbar-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  margin: 0 auto;
-  padding: 24px 80px;
-}
-
-#cargo-login-root .cl-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--cl-ink);
-}
-
-#cargo-login-root .cl-brand-logo {
-  height: 32px;
-  width: auto;
-  display: block;
-}
-
 /* Toggle */
 #cargo-login-root .cl-toggle {
   display: inline-flex;
@@ -73,12 +44,13 @@
 #cargo-login-root .cl-toggle-btn {
   background: transparent;
   border: none;
-  padding: 7px 18px;
+  min-height: 38px;
+  padding: 7px 22px;
   border-radius: 999px;
   font-family: inherit;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--cl-ink-soft);
   cursor: pointer;
@@ -90,82 +62,139 @@
   color: var(--cl-bg);
 }
 
-/* Body grid */
+/* Two halves: the homepage's terracotta on the left, the app's white on the right */
 #cargo-login-root .cl-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 80px;
+  grid-template-columns: 1.1fr 1fr;
   width: 100%;
-  margin: 0 auto;
-  padding: 56px 80px 64px;
-  align-items: start;
   flex: 1;
 }
 
-/* Left column */
 #cargo-login-root .cl-left {
-  animation: cl-rise .6s .12s ease-out both;
+  position: relative;
+  overflow: hidden;
+  min-height: 560px;
+  background: var(--cl-rust);
+  color: #FFFFFF;
+}
+
+#cargo-login-root .cl-brand {
+  position: absolute;
+  z-index: 4;
+  left: clamp(20px, 3vw, 44px);
+  top: calc(env(safe-area-inset-top, 0px) + clamp(18px, 3vh, 32px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  color: #FFFFFF;
+}
+
+#cargo-login-root .cl-brand i {
+  display: block;
+  background: currentColor;
+  -webkit-mask: var(--m) center / contain no-repeat;
+  mask: var(--m) center / contain no-repeat;
+}
+
+#cargo-login-root .cl-brand-mark {
+  --m: url(/images/home/mark.svg);
+  height: 30px;
+  aspect-ratio: 157 / 169;
+  animation: cl-spin-in 1.3s .1s cubic-bezier(.2, .9, .25, 1) backwards;
+}
+
+#cargo-login-root .cl-brand:hover .cl-brand-mark {
+  transform: rotate(90deg);
+  transition: transform .5s cubic-bezier(.2, .9, .25, 1);
+}
+
+#cargo-login-root .cl-brand-word {
+  --m: url(/images/home/word.png);
+  height: 34px;
+  aspect-ratio: 994 / 190;
 }
 
 #cargo-login-root .cl-headline {
-  font-family: 'Fraunces', Georgia, serif;
-  font-weight: 800;
-  font-size: clamp(44px, 5vw, 76px);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-  color: var(--cl-ink);
+  position: absolute;
+  z-index: 3;
+  left: clamp(16px, 3vw, 44px);
+  bottom: 7vh;
   margin: 0;
-  font-variation-settings: "opsz" 96;
+  font-family: 'Archivo Wide', 'Arial Black', sans-serif;
+  font-weight: 900;
+  font-stretch: 112%;
+  font-size: min(5.4vw, 11vh);
+  line-height: .95;
+  letter-spacing: -.035em;
 }
 
-#cargo-login-root .cl-headline em {
-  font-style: italic;
-  font-weight: 500;
-  color: var(--cl-rust);
-  text-transform: none;
-  letter-spacing: -0.015em;
-  font-variation-settings: "opsz" 72;
+#cargo-login-root .cl-strip {
+  display: block;
+  width: max-content;
+  padding: .08em .2em .16em;
+  font-family: inherit;
+  line-height: inherit;
+  background: var(--cl-ink);
+  color: #FFFFFF;
+  transform: rotate(-2deg);
+  animation: cl-strip-in .7s .35s cubic-bezier(.2, 1.2, .35, 1) backwards;
 }
 
-#cargo-login-root .cl-period {
-  color: var(--cl-rust);
-  font-style: normal;
+#cargo-login-root .cl-strip + .cl-strip {
+  margin: -.02em 0 0 .5em;
+  background: #FFFFFF;
+  color: var(--cl-ink);
+  transform: rotate(1.4deg);
+  animation-delay: .55s;
 }
 
-#cargo-login-root .cl-left-foot {
-  margin-top: 48px;
-  padding-top: 24px;
-  border-top: 1px solid var(--cl-rule);
-  animation: cl-rise .6s .4s ease-out both;
+#cargo-login-root .cl-figure {
+  position: absolute;
+  z-index: 2;
+  right: 5%;
+  bottom: 0;
+  height: 80%;
+  animation: cl-figure-in .8s .05s cubic-bezier(.2, 1.1, .35, 1) backwards;
 }
 
-#cargo-login-root .cl-out-link {
-  display: inline-flex;
+#cargo-login-root .cl-figure img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  display: block;
+}
+
+#cargo-login-root .cl-scribble {
+  position: absolute;
+  overflow: visible;
+}
+
+#cargo-login-root .cl-scribble path {
+  fill: none;
+  stroke: var(--cl-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1.2;
+  animation: cl-draw .5s ease-out backwards;
+}
+
+#cargo-login-root .cl-scribble-crown { width: 36%; left: 37%; top: -10%; }
+#cargo-login-root .cl-scribble-steam { width: 22%; left: 34%; top: -14%; }
+
+#cargo-login-root .cl-right {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--cl-ink-muted);
-  text-decoration: none;
-  font-weight: 500;
-  transition: color .15s ease;
-}
-
-#cargo-login-root .cl-out-link:hover {
-  color: var(--cl-rust);
+  justify-content: center;
+  gap: 34px;
+  padding: 40px clamp(20px, 4vw, 64px);
 }
 
 /* Card */
 #cargo-login-root .cl-card {
-  background: var(--cl-paper);
-  border: 1px solid var(--cl-rule-strong);
-  border-radius: 4px;
-  padding: 36px 36px 30px;
-  box-shadow: 0 1px 2px rgba(38, 42, 83, 0.04), 0 8px 32px rgba(38, 42, 83, 0.05);
-  position: sticky;
-  top: 48px;
+  width: 100%;
+  max-width: 420px;
   animation: cl-rise .6s .2s ease-out both;
 }
 
@@ -176,29 +205,26 @@
 }
 
 #cargo-login-root .cl-card-title {
-  font-family: 'Fraunces', Georgia, serif;
-  font-weight: 600;
-  font-size: 26px;
-  letter-spacing: -0.02em;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
+  font-size: 38px;
   color: var(--cl-ink);
   margin: 0;
   line-height: 1.1;
-  font-variation-settings: "opsz" 36;
 }
 
 #cargo-login-root .cl-card-title em {
   font-style: italic;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--cl-rust);
-  letter-spacing: -0.015em;
 }
 
 /* Error */
 #cargo-login-root .cl-error {
-  background: var(--cl-rust-soft);
-  border: 1px solid rgba(198, 90, 26, 0.28);
-  color: #7A2E1E;
-  border-radius: 3px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #991B1B;
+  border-radius: 10px;
   padding: 10px 14px;
   font-size: 13.5px;
   line-height: 1.45;
@@ -241,9 +267,8 @@
 }
 
 #cargo-login-root .cl-forgot {
-  font-family: 'Fraunces', Georgia, serif;
-  font-style: italic;
-  font-weight: 500;
+  font-family: inherit;
+  font-weight: 600;
   font-size: 13px;
   color: var(--cl-ink-soft);
   text-decoration: none;
@@ -262,9 +287,9 @@
   width: 100%;
   background: var(--cl-input-bg);
   border: 1px solid var(--cl-rule-strong);
-  border-radius: 3px;
-  padding: 13px 14px;
-  font-size: 15px;
+  border-radius: 10px;
+  padding: 14px 15px;
+  font-size: 16px;
   font-family: inherit;
   color: var(--cl-ink);
   outline: none;
@@ -277,7 +302,8 @@
 
 #cargo-login-root .cl-field input:focus {
   background: var(--cl-paper);
-  border-color: var(--cl-ink);
+  border-color: var(--cl-rust);
+  box-shadow: 0 0 0 3px rgba(198, 90, 26, 0.14);
 }
 
 #cargo-login-root .cl-field input:disabled {
@@ -348,22 +374,22 @@
   justify-content: center;
   gap: 10px;
   width: 100%;
-  background: var(--cl-ink);
-  color: var(--cl-bg);
+  background: var(--cl-rust);
+  color: #FFFFFF;
   border: none;
-  border-radius: 3px;
+  border-radius: 10px;
+  min-height: 50px;
   padding: 14px;
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font-size: 15.5px;
+  font-weight: 700;
   cursor: pointer;
   transition: background .18s ease;
   margin-top: 4px;
 }
 
 #cargo-login-root .cl-submit:hover:not(:disabled) {
-  background: var(--cl-rust);
+  background: #B14E16;
 }
 
 #cargo-login-root .cl-arrow {
@@ -508,43 +534,62 @@
   to { transform: rotate(360deg); }
 }
 
-/* Responsive */
-@media (max-width: 980px) {
-  #cargo-login-root .cl-topbar-inner {
-    padding: 20px 32px;
-  }
+@keyframes cl-spin-in {
+  from { transform: rotate(-700deg) scale(0); }
+}
+
+@keyframes cl-strip-in {
+  from { transform: translateX(-110vw) rotate(-14deg); }
+}
+
+@keyframes cl-figure-in {
+  from { transform: translateY(105%) rotate(8deg); }
+}
+
+@keyframes cl-draw {
+  from { stroke-dashoffset: 1; opacity: 0; }
+}
+
+/* Responsive: the picture becomes a band above the form */
+@media (max-width: 900px) {
   #cargo-login-root .cl-grid {
     grid-template-columns: 1fr;
-    gap: 48px;
-    padding: 40px 32px;
+    grid-template-rows: auto 1fr;
   }
-  #cargo-login-root .cl-card {
-    position: static;
-    top: auto;
+  #cargo-login-root .cl-left {
+    min-height: 0;
+    height: clamp(250px, 36vh, 380px);
   }
   #cargo-login-root .cl-headline {
-    font-size: clamp(44px, 11vw, 56px);
+    font-size: clamp(30px, 8.6vw, 60px);
+    bottom: 22px;
+  }
+  #cargo-login-root .cl-figure {
+    height: 128%;
+    bottom: -58%;
+    right: -5%;
+  }
+  #cargo-login-root .cl-brand {
+    height: 26px;
+  }
+  #cargo-login-root .cl-brand-mark {
+    height: 24px;
+  }
+  #cargo-login-root .cl-brand-word {
+    height: 25px;
+  }
+  #cargo-login-root .cl-right {
+    justify-content: flex-start;
+    gap: 24px;
+    padding: 26px 20px 48px;
+  }
+  #cargo-login-root .cl-card-title {
+    font-size: 32px;
   }
 }
 
-@media (max-width: 520px) {
-  #cargo-login-root .cl-topbar-inner {
-    padding: 16px 20px;
-  }
-  #cargo-login-root .cl-grid {
-    padding: 32px 20px 48px;
-    gap: 36px;
-  }
-  #cargo-login-root .cl-card {
-    padding: 28px 22px 24px;
-  }
-  #cargo-login-root .cl-headline {
-    font-size: 44px;
-  }
-  #cargo-login-root .cl-brand-logo {
-    height: 26px;
-  }
-  #cargo-login-root .cl-toggle-btn {
-    padding: 6px 14px;
+@media (prefers-reduced-motion: reduce) {
+  #cargo-login-root * {
+    animation: none !important;
   }
 }
