@@ -51,7 +51,7 @@ const CardDetailModal = ({
   onArchive,
   onUnarchive,
   canFullEdit = false,
-  canInteract = false,
+  canInteract: _canInteractProp = false,
   canComplete = false,
   canDelete = false,
   canReopen = false,
@@ -221,14 +221,24 @@ const CardDetailModal = ({
   const currentUserRole = currentUser?.role?.toUpperCase();
   const canViewFullAudit = isHOD || isAdmin || currentUserRole === 'CHIEF_STEW' || hasCommandAccess(currentUser) || hasChiefAccess(currentUser);
 
+  // A completed job is a record: its details are frozen so a "done" job can't be
+  // quietly rewritten after the fact. Reopen it (the button in the footer) to
+  // change anything, then complete it again. Notes stay open — they're an
+  // append-only log, not a change to what was done.
+  const jobLocked = card?.status === 'completed';
+  // Working the job's content (ticking steps, adding/removing photos and labels)
+  // is off once it's locked, even for someone who otherwise could.
+  const canInteract = _canInteractProp && !jobLocked;
+
   // Get user capabilities - MOVE BEFORE ANY USAGE
-  const canEditCoreFields = modalMode === 'FULL' && canPerformAction(currentUser, card, 'editCoreFields');
+  const canEditCoreFields = modalMode === 'FULL' && !jobLocked && canPerformAction(currentUser, card, 'editCoreFields');
   const canAddNotes = modalMode === 'FULL' && canPerformAction(currentUser, card, 'addNotes');
   const canCompleteAction = modalMode === 'FULL' && canPerformAction(currentUser, card, 'complete');
 
   // Department is set from whoever creates the job and shown as a fact; only
-  // command / chief / HOD can move a job to another department — crew cannot.
-  const canEditDept = modalMode === 'FULL' && hasHODAccess(currentUser);
+  // command / chief / HOD can move a job to another department — crew cannot,
+  // and nobody can once the job is a completed record.
+  const canEditDept = modalMode === 'FULL' && !jobLocked && hasHODAccess(currentUser);
   // Command tier (captain / purser) assign across the whole boat, so their
   // picker opens on everyone; everyone else opens on their own department and
   // can still widen with "Add from another team" or by searching.
@@ -434,7 +444,9 @@ const CardDetailModal = ({
 
   const handleAddNote = async () => {
     if (!newNote?.trim()) return;
-    if (!canInteract) {
+    // Notes gate on note permission, not canInteract — they stay open even on a
+    // completed (locked) job, as an append-only log.
+    if (!canAddNotes) {
       alert('You do not have permission to add notes to this job');
       return;
     }
