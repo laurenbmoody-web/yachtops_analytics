@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { EMAIL, SPREADSHEET_MAIL, SIGN_IN_MAIL } from '../offerMail';
 
 /* ─── /start ─────────────────────────────────────────────────────────────────
  * The page the Instagram bio link opens. One offer: send us your inventory
@@ -10,46 +11,6 @@ import { Link } from 'react-router-dom';
  * Both buttons open a pre-filled email to info@cargotechnology.co.uk. A
  * mailto link cannot attach a file, so the body reminds them to attach it.
  * ----------------------------------------------------------------------- */
-
-const EMAIL = 'info@cargotechnology.co.uk';
-
-const mailto = (subject, body) =>
-  `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-const SPREADSHEET_MAIL = mailto(
-  'Our inventory spreadsheet',
-  [
-    'Hi Cargo,',
-    '',
-    'Our inventory spreadsheet is attached. Please upload it so we can try the app.',
-    '',
-    'Boat name:',
-    'Boat size (m):',
-    'My name and role:',
-    'Email for the login (if different from this one):',
-    '',
-    '(Remember to attach the spreadsheet before you send.)',
-    '',
-    'Thanks',
-  ].join('\n'),
-);
-
-const SIGN_IN_MAIL = mailto(
-  'Start with the sign-in board',
-  [
-    'Hi Cargo,',
-    '',
-    "We don't have an inventory spreadsheet to send, so we'd like to start with the sign-in board.",
-    '',
-    'Boat name:',
-    'Boat size (m):',
-    'Number of crew:',
-    'My name and role:',
-    'Email for the login (if different from this one):',
-    '',
-    'Thanks',
-  ].join('\n'),
-);
 
 const INK = '#0F2D52';
 const BLUE = '#2F6FC4';

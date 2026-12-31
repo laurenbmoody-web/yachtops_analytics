@@ -1,379 +1,80 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import MarketingLayout from '../MarketingLayout';
-import useScrollAnimations from '../../hooks/useScrollAnimations';
+import React, { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { SPREADSHEET_MAIL, SIGN_IN_MAIL } from '../offerMail';
+import { startHome } from '../home/homeMotion';
+import '../home/home.css';
 
-/* ─── Pill buttons ───────────────────────────────────────────────────────── */
-const PillPrimary = ({ to, children }) => (
-  <Link
-    to={to}
-    className="mkt-archivo inline-block transition-colors duration-150"
-    style={{
-      fontWeight: 900, fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase',
-      color: 'white', backgroundColor: '#1E3A5F', borderRadius: 50,
-      padding: '12px 22px 10px',
-      textDecoration: 'none',
-    }}
-    onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#141D2E')}
-    onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#1E3A5F')}
-  >
-    {children}
-  </Link>
-);
-
-const PillSecondary = ({ to, children }) => (
-  <Link
-    to={to}
-    className="mkt-archivo inline-block transition-colors duration-150"
-    style={{
-      fontWeight: 700, fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase',
-      color: '#1E3A5F', border: '2px solid #1E3A5F', backgroundColor: 'transparent',
-      borderRadius: 50, padding: '12px 24px', textDecoration: 'none',
-    }}
-    onMouseEnter={e => {
-      e.currentTarget.style.backgroundColor = '#1E3A5F';
-      e.currentTarget.style.color = 'white';
-    }}
-    onMouseLeave={e => {
-      e.currentTarget.style.backgroundColor = 'transparent';
-      e.currentTarget.style.color = '#1E3A5F';
-    }}
-  >
-    {children}
-  </Link>
-);
-
-/* ─── Dashboard mockup ───────────────────────────────────────────────────── */
-// TODO: Replace with real system screenshot when available
-const DashboardMockup = () => (
-  <div className="relative w-full max-w-lg">
-    <div
-      className="relative rounded-2xl overflow-hidden shadow-2xl"
-      style={{ backgroundColor: '#0E1726', border: '1px solid rgba(255,255,255,0.08)' }}
-    >
-      {/* Title bar */}
-      <div
-        className="flex items-center gap-2 px-5 py-3"
-        style={{ borderBottom: '1px solid rgba(255,255,255,0.07)', backgroundColor: '#0B1220' }}
-      >
-        <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#FF5F57' }} />
-        <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#FEBC2E' }} />
-        <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#28C840' }} />
-        <span className="ml-3 mkt-dmsans" style={{ fontSize: 11, color: 'rgba(255,255,255,0.25)' }}>
-          Cargo — Dashboard
-        </span>
-      </div>
-      {/* Layout */}
-      <div className="flex" style={{ height: 320 }}>
-        {/* Sidebar */}
-        <div
-          className="flex flex-col gap-1 p-3"
-          style={{ width: 160, borderRight: '1px solid rgba(255,255,255,0.06)', backgroundColor: 'rgba(11,18,32,0.6)', flexShrink: 0 }}
-        >
-          {[
-            { label: 'Today', active: true },
-            { label: 'Inventory' },
-            { label: 'Crew' },
-            { label: 'Trips' },
-            { label: 'Guests' },
-            { label: 'Defects' },
-          ].map(({ label, active }) => (
-            <div
-              key={label}
-              className="flex items-center gap-2 px-3 py-2 rounded-md mkt-dmsans"
-              style={{
-                fontSize: 11,
-                color: active ? '#4A90E2' : 'rgba(255,255,255,0.3)',
-                backgroundColor: active ? 'rgba(74,144,226,0.12)' : 'transparent',
-              }}
-            >
-              <div
-                className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                style={{ backgroundColor: active ? '#4A90E2' : 'rgba(255,255,255,0.15)' }}
-              />
-              {label}
-            </div>
-          ))}
-        </div>
-        {/* Content */}
-        <div className="flex-1 p-5 overflow-hidden">
-          <p className="mkt-archivo" style={{ fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.25)', marginBottom: 14 }}>
-            Today — 19 Mar
-          </p>
-          <div className="grid grid-cols-3 gap-2 mb-5">
-            {[{ label: 'Open Tasks', value: '12' }, { label: 'Crew On', value: '8' }, { label: 'Defects', value: '3' }].map(({ label, value }) => (
-              <div
-                key={label}
-                className="rounded-lg p-3"
-                style={{ backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }}
-              >
-                <p className="mkt-dmsans" style={{ fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.3)', marginBottom: 4 }}>{label}</p>
-                <p className="mkt-archivo" style={{ fontSize: 22, fontWeight: 900, color: 'white' }}>{value}</p>
-              </div>
-            ))}
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {[
-              { dot: '#4A90E2', text: 'Engine room inventory sync complete' },
-              { dot: '#F59E0B', text: 'Defect #14 assigned to Chief Eng.' },
-              { dot: '#10B981', text: 'Trip "Monaco → Portofino" confirmed' },
-              { dot: 'rgba(255,255,255,0.2)', text: 'Crew rotation updated for April' },
-            ].map(({ dot, text }, i) => (
-              <div key={i} className="flex items-center gap-2.5">
-                <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: dot }} />
-                <p className="mkt-dmsans" style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>{text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-);
-
-/* ─── Hero ───────────────────────────────────────────────────────────────── */
-const HeroSection = () => (
-  <section style={{ paddingTop: 135, paddingBottom: 64, overflowX: 'hidden' }}>
-    <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
-      <div className="grid lg:grid-cols-2 gap-16 items-start">
-
-        {/* Text */}
-        <div>
-          {/* Eyebrow */}
-          <p
-            data-animate-hero="fade-up"
-            data-delay="0"
-            className="mkt-archivo"
-            style={{ fontWeight: 600, fontSize: 14, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#4A90E2', marginBottom: 8 }}
-          >
-            Built by crew, for crew
-          </p>
-
-          {/* Three-line headline */}
-          <div data-animate-hero="fade-up" data-delay="0.12" style={{ marginBottom: 20 }}>
-            <div
-              className="mkt-archivo block"
-              style={{ fontWeight: 900, fontSize: 42, textTransform: 'uppercase', color: '#1E3A5F', lineHeight: 1, marginBottom: 4 }}
-            >
-              THE OPS PLATFORM
-            </div>
-            <div
-              className="mkt-archivo block"
-              style={{ fontWeight: 900, fontSize: 42, textTransform: 'uppercase', color: '#1E3A5F', lineHeight: 1, marginBottom: 2 }}
-            >
-              BUILT FOR
-            </div>
-            {/* Line 3 — highlighted, bleeds left */}
-            <div style={{ position: 'relative', display: 'inline-block', marginTop: 2 }}>
-              <span
-                aria-hidden="true"
-                style={{
-                  position: 'absolute', top: 0, bottom: 0,
-                  left: -9999, right: -12,
-                  background: 'rgba(74,144,226,0.5)',
-                  borderRadius: 8, zIndex: 0,
-                }}
-              />
-              <span
-                className="mkt-archivo"
-                style={{
-                  position: 'relative', zIndex: 1,
-                  fontWeight: 900, fontSize: 42, textTransform: 'uppercase',
-                  color: 'white', lineHeight: 1, padding: '5px 0', display: 'block',
-                }}
-              >
-                REAL YACHT CREWS
-              </span>
-            </div>
-          </div>
-
-          {/* Body */}
-          <p
-            data-animate-hero="fade-up"
-            data-delay="0.28"
-            className="mkt-dmsans"
-            style={{ fontWeight: 400, fontSize: 15, color: '#64748B', maxWidth: 420, lineHeight: 1.7, marginBottom: 24 }}
-          >
-            Cargo unifies crew and guest management, inventory, preferences and
-            provisioning, trips, defects, accounts and many more operational
-            details into one system.
-          </p>
-
-          {/* CTAs */}
-          <div data-animate-hero="fade-up" data-delay="0.42" className="flex flex-wrap gap-3">
-            <PillSecondary to="/features">Explore Features</PillSecondary>
-          </div>
-        </div>
-
-        {/* Mockup */}
-        <div data-animate-hero="fade-right" data-delay="0.18" className="hidden lg:flex justify-end">
-          <DashboardMockup />
-        </div>
-      </div>
-    </div>
-  </section>
-);
-
-/* ─── Trust bar ──────────────────────────────────────────────────────────── */
-const TRUST_PILLARS = ['CREW OPS', 'VESSEL OPS', 'GUEST OPS', 'CONTINUITY'];
-
-const TrustBar = () => (
-  <div
-    style={{
-      backgroundColor: '#1E3A5F',
-      display: 'grid',
-      gridTemplateColumns: '1fr 2px 1fr 2px 1fr 2px 1fr',
-      height: 52,
-    }}
-  >
-    {TRUST_PILLARS.map((label, i) => (
-      <React.Fragment key={label}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <span
-            className="mkt-archivo"
-            style={{ fontWeight: 900, fontSize: 12, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'white' }}
-          >
-            {label}
-          </span>
-        </div>
-        {i < TRUST_PILLARS.length - 1 && (
-          <div style={{ backgroundColor: 'rgba(255,255,255,0.15)' }} />
-        )}
-      </React.Fragment>
-    ))}
-  </div>
-);
-
-/* ─── Problem / Solution ─────────────────────────────────────────────────── */
-const problems = [
-  'Inventory scattered across different platforms and papers',
-  'Crew schedules lost to Excel or WhatsApp',
-  'Guest preferences etched in memory, not systems',
-  'No single source of truth',
-];
-
-const solutions = [
-  'Real-time inventory with interactive mapping',
-  'Crew scheduling visible and logged',
-  'Guest preferences synced, stored and smartly linked to provisioning',
-  'One platform — your vessel\'s digital twin',
-];
-
-const ProblemSolution = () => (
-  <section style={{ padding: '64px 32px', maxWidth: 1280, margin: '0 auto' }}>
-    <div style={{ marginBottom: 0 }}>
-      <p data-animate="fade-up" className="mkt-archivo" style={{ fontWeight: 600, fontSize: 14, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#4A90E2', marginBottom: 10 }}>
-        The problem
-      </p>
-      <div data-animate="fade-up" data-delay="0.1" style={{ borderLeft: '5px solid #4A90E2', paddingLeft: 22, marginBottom: 48 }}>
-        <p className="mkt-archivo" style={{ fontWeight: 900, fontSize: 36, textTransform: 'uppercase', color: '#1E3A5F', lineHeight: 0.97, marginBottom: 8 }}>
-          Yachts are complex.
-        </p>
-        <p className="mkt-archivo" style={{ fontWeight: 900, fontSize: 24, textTransform: 'uppercase', color: '#64748B', lineHeight: 1.05 }}>
-          Most software is built by people who've never set foot on one.
-        </p>
-      </div>
-    </div>
-
-    <div className="grid md:grid-cols-2 gap-5" style={{ maxWidth: 860, margin: '0 auto' }}>
-      {/* Without */}
-      <div data-animate="fade-up" data-delay="0.05" className="rounded-xl" style={{ border: '2px solid #E2E8F0', padding: 28 }}>
-        <div className="flex items-center gap-2 mb-6">
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgba(248,113,113,0.12)' }}>
-            <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-              <path d="M2 2l9 9M11 2l-9 9" stroke="#F87171" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-          </div>
-          <h3 className="mkt-archivo" style={{ fontWeight: 900, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#1E3A5F' }}>
-            Without Cargo
-          </h3>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {problems.map(p => (
-            <div key={p} className="mkt-dmsans" style={{ fontSize: 13, padding: '10px 14px', backgroundColor: '#F8FAFC', borderRadius: 8, color: '#64748B', lineHeight: 1.5 }}>
-              {p}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* With Cargo */}
-      <div data-animate="fade-up" data-delay="0.18" className="rounded-xl" style={{ border: '2px solid #1E3A5F', padding: 28 }}>
-        <div className="flex items-center gap-2 mb-6">
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgba(74,144,226,0.12)' }}>
-            <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-              <path d="M2 6.5l3 3 6-6" stroke="#4A90E2" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <h3 className="mkt-archivo" style={{ fontWeight: 900, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#1E3A5F' }}>
-            With Cargo
-          </h3>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {solutions.map(s => (
-            <div key={s} className="mkt-dmsans" style={{ fontSize: 13, padding: '10px 14px', backgroundColor: 'rgba(30,58,95,0.04)', borderRadius: 8, borderLeft: '3px solid #4A90E2', color: '#1E3A5F', lineHeight: 1.5 }}>
-              {s}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-);
-
-/* ─── CTA banner ─────────────────────────────────────────────────────────── */
-const CTABanner = () => (
-  <section style={{ backgroundColor: '#1E3A5F', padding: '80px 32px', textAlign: 'center' }}>
-    <p data-animate="fade-up" className="mkt-archivo" style={{ fontWeight: 600, fontSize: 14, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'rgba(74,144,226,0.8)', marginBottom: 12 }}>
-      Get started
-    </p>
-    <h2 data-animate="fade-up" data-delay="0.1" className="mkt-archivo" style={{ fontWeight: 900, fontSize: 44, textTransform: 'uppercase', color: 'white', lineHeight: 0.97, marginBottom: 16 }}>
-      READY TO BRING<br />ORDER TO YOUR<br />VESSEL OPS?
-    </h2>
-    <p data-animate="fade-up" data-delay="0.2" className="mkt-dmsans" style={{ fontWeight: 400, fontSize: 15, color: 'rgba(255,255,255,0.5)', maxWidth: 400, margin: '0 auto 28px' }}>
-      Book a demo and see how Cargo works for your specific vessel and crew structure.
-    </p>
-    <div data-animate="fade-up" data-delay="0.3" className="flex flex-col sm:flex-row items-center justify-center gap-3">
-      <Link
-        to="/contact"
-        className="mkt-archivo transition-colors duration-150"
-        style={{
-          fontWeight: 900, fontSize: 13, letterSpacing: '0.06em', textTransform: 'uppercase',
-          color: '#1E3A5F', backgroundColor: 'white', borderRadius: 50,
-          padding: '15px 32px', textDecoration: 'none',
-        }}
-        onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
-        onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'white')}
-      >
-        Book a Demo
-      </Link>
-      <Link
-        to="/contact"
-        className="mkt-archivo transition-colors duration-150"
-        style={{
-          fontWeight: 700, fontSize: 13, letterSpacing: '0.06em', textTransform: 'uppercase',
-          color: 'white', border: '2px solid rgba(255,255,255,0.4)', borderRadius: 50,
-          padding: '15px 32px', textDecoration: 'none',
-        }}
-        onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.7)')}
-        onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.4)')}
-      >
-        Join the Waitlist
-      </Link>
-    </div>
-  </section>
-);
-
-/* ─── Page ───────────────────────────────────────────────────────────────── */
+/* The public homepage. The markup is static; home/homeMotion.js drives the
+ * scroll animation and fills #drift, #lines and the photo rows. */
 const HomePage = () => {
-  useScrollAnimations();
+  const root = useRef(null);
+  const navigate = useNavigate();
+
+  useEffect(() => startHome(root.current), []);
+
+  // Section links scroll, page links go through the router.
+  const onClick = (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = a.getAttribute('href');
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      root.current.querySelector(href)?.scrollIntoView({ behavior: 'auto' });
+    } else if (href.startsWith('/')) {
+      e.preventDefault();
+      navigate(href);
+    }
+  };
+
   return (
-    <MarketingLayout>
-      <HeroSection />
-      <TrustBar />
-      <ProblemSolution />
-      <CTABanner />
-    </MarketingLayout>
+    <div className="hm" ref={root} onClick={onClick}>
+<header className="bar" id="bar"><span className="logo" role="img" aria-label="Cargo"><span className="in"><i className="mk" id="mk"></i></span><i className="wd"></i></span><nav className="nav" id="nav" aria-label="Main"><a href="#cost">Pricing</a><a href="#made">About</a><a href="/faq">FAQ</a><a className="in-m" href="/contact">Book a demo</a><a className="in-m" href="#send">Send us your spreadsheet</a></nav><span className="act"><a className="log" href="/login">Log in</a><a className="btn" href="#send">Send us your spreadsheet</a><button className="mb" id="mb" aria-expanded="false" aria-controls="nav">Menu</button></span></header>
+
+<main>
+<section className="story" id="story"><div className="stage" id="stage">
+<div className="shot" id="shot"><div className="pic"><img src="/images/home/hero.webp" alt="Three stewardesses on the aft deck of a yacht, two holding trays of champagne." /><img className="sm" src="/images/home/smash.webp" alt="One stewardess has dropped her tray. Broken glass is all over the teak and she looks horrified." /><svg className="scr" data-s="bang" viewBox="0 0 600 460" id="bang" aria-hidden="true"></svg></div></div>
+<div className="say" id="say"><h1><span>There’s eighteen spares.</span><span>No one knows where.</span></h1><p>Cargo is one app for the whole boat: what’s on board, where it lives, who’s here and what needs doing.</p></div>
+<div id="drift" aria-hidden="true"></div><div id="lines"></div>
+</div></section>
+
+<section className="who chief" data-w="chief"><div className="st"><h2 aria-label="Chief stew"><span>Chief</span><span>stew</span></h2>
+<div className="fig"><div className="sw"><img src="/images/home/front.webp" alt="A tired stewardess holding a full tray of champagne" /><svg className="scr" data-s="crown" viewBox="0 0 300 170" style={{ width: '36%', left: '35%', top: '-9.5%' }} aria-hidden="true"></svg></div></div>
+<p className="note hand">heard the smash.<br />didn’t look up.<svg className="scr" data-s="arrow" viewBox="0 0 340 210" style={{ left: '86%', top: '62%' }} aria-hidden="true"></svg></p>
+<div className="app"><header><h3>My jobs<small>INTERIOR</small></h3><span className="n">4 today</span></header><ul>
+<li><i className="bx"></i><span>Welcome drinks prep</span></li><li><i className="bx"></i><span>Find where guests left their empty glasses during the tour</span></li><li><i className="bx"></i><span>Unpack and serve lunch - simultaneously</span></li><li><i className="bx"></i><span>Refluff the cushions - deck tried</span></li></ul></div></div></section>
+
+<section className="who second" data-w="second"><div className="st"><h2 aria-label="Second stew"><span>Second</span><span>stew</span></h2>
+<div className="fig"><div className="sw"><img className="a" src="/images/home/calm.webp" alt="A stewardess smiling over a tray of champagne" /><img className="b" src="/images/home/horror.webp" alt="The same stewardess, horrified, having dropped it" /></div></div>
+<p className="note hand">it slipped.</p>
+<div className="app"><div className="q"></div><ul><li><div>Champagne flutes<small>Pantry, locker 3</small></div><b className="lost">24</b></li><li><div>Champagne flutes, spare<small>Guest cabin 2, bed base locker</small></div><b>18</b></li></ul></div>
+<div className="found"><img src="/images/home/bed.webp" alt="A stewardess kneeling at a guest bed with the mattress lifted, reaching into a box of glasses stored in the base" /><svg className="scr" data-s="ring" preserveAspectRatio="none" viewBox="0 0 330 240" aria-hidden="true"></svg></div></div></section>
+
+<section className="who deck" data-w="deck"><div className="st"><h2 aria-label="Deckhand"><span>Deck</span><span>hand</span></h2>
+<div className="fig"><div className="sw"><img src="/images/home/deck.webp" alt="A deckhand with his arms full of fenders and rope, looking guilty" /><svg className="scr" data-s="what" viewBox="0 -10 260 220" style={{ width: '38%', left: '62%', top: '-9%' }} aria-hidden="true"></svg></div></div>
+<p className="note hand">inflated the slide.<br />now they want lunch.<svg className="scr" data-s="arrow" viewBox="0 0 340 210" style={{ left: '78%', top: '70%' }} aria-hidden="true"></svg></p>
+<div className="app"><header><h3>Open jobs<small>DECK</small></h3><span className="n">4 today</span></header><ul>
+<li><i className="bx"></i><span>Inflate the slide</span></li><li><i className="bx"></i><span>Deflate the slide. It was used once.</span></li><li><i className="bx"></i><span>Fluff the cushions. The stews will redo them.</span></li><li><i className="bx"></i><span>Question life choices</span></li></ul></div></div></section>
+
+<section className="who chef" data-w="chef"><div className="st"><h2 aria-label="Chef"><span>Chef</span></h2>
+<div className="fig"><div className="sw"><img src="/images/home/chef.webp" alt="An unimpressed chef hugging an enormous cooking pot" /><svg className="scr" data-s="steam" viewBox="0 0 190 130" style={{ width: '22%', left: '49%', top: '-15%' }} aria-hidden="true"></svg></div></div>
+<p className="note hand">how many<br />for dinner?</p>
+<div className="app crew"><header><h3>On board</h3><span className="n"></span></header><ul>
+<li className="on"><div>Ella<small>Interior</small></div><i className="tg">Aboard</i></li><li className="on"><div>Tom<small>Engineering</small></div><i className="tg">Aboard</i></li><li className="on"><div>Josh<small>Deck</small></div><i className="tg">Aboard</i></li></ul></div></div></section>
+
+<section className="guest" id="guest"><div className="st"><img className="bgp" src="/images/home/egg.webp" alt="A chef whisking bright yellow eggs in a steel bowl" />
+<div className="app"><header><h3>Guest preferences</h3></header><ul><li><div>Breakfast<small>Scrambled eggs. Soft, not runny.</small></div></li><li><div>Tea<small>Earl Grey, milk on the side. Always on the side.</small></div></li><li><div>Do not mention<small>Last year’s eggs</small></div></li></ul></div>
+<div className="lines big"><span className="strip">Eggs, scrambled.</span><span className="strip o">Soft. Not runny.</span></div></div></section>
+
+<section className="all" id="all"><div className="row" data-d="-1" aria-hidden="true"></div><h2>On everyone’s phone.<br />Not one person’s laptop.</h2><p>Inventory, jobs, the sign-in board and guest preferences.</p><div className="row" data-d="1" aria-hidden="true"></div></section>
+<section className="made" id="made"><div className="st"><ul className="gone big"><li>The spreadsheet.<svg className="scr" data-s="under" preserveAspectRatio="none" viewBox="0 0 900 75" aria-hidden="true"></svg></li><li>The other spreadsheet.<svg className="scr" data-s="under" preserveAspectRatio="none" viewBox="0 0 900 75" aria-hidden="true"></svg></li><li>The WhatsApp thread.<svg className="scr" data-s="under" preserveAspectRatio="none" viewBox="0 0 900 75" aria-hidden="true"></svg></li></ul>
+<div className="by"><h2 className="big"><span className="strip">Built by crew,</span><span className="strip">for crew.</span></h2><div className="tx"><p>Cargo was started by a chief stew who got tired of watching good crews waste time on bad systems.</p><p className="hand">she’s still on board.</p></div></div></div></section>
+<section className="cost" id="cost"><div className="st"><div className="in"><p className="q1 hand">what does it cost?</p><h2>Nothing,<svg className="scr" data-s="loop" preserveAspectRatio="none" viewBox="0 0 620 420" aria-hidden="true"></svg></h2><div className="big til">until you can’t face going back to the spreadsheet.</div><p className="pr">Then <b>from £179 a month</b>, depending on the size of your boat. Every feature included. Unlimited crew.</p></div></div></section>
+<section className="send" id="send"><i id="big" aria-hidden="true"></i><h2>Send us your<br />spreadsheet.</h2><svg className="scr un" data-s="under" id="un" viewBox="0 0 900 75" aria-hidden="true"></svg><p>We’ll upload your inventory within 24 hours, so you can see your own boat in Cargo.</p><a className="btn" href={SPREADSHEET_MAIL}>Email your spreadsheet</a>
+<div className="also"><div><h3>No spreadsheet?</h3><p>Start with the sign-in board. Add your crew and retire the magnets.</p><a href={SIGN_IN_MAIL}>Start with the sign-in board</a></div><div><h3>Want to see it first?</h3><p>Thirty minutes, with your boat in mind.</p><a href="/contact">Book a demo</a></div><div><h3>When crew leave?</h3><p>Their access stops. Everything they logged stays with the boat.</p></div></div>
+<footer><div className="ft"><b>Yachts, but organised.</b><nav aria-label="Footer"><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/cargo_technologyltd" target="_blank" rel="noopener" className="soc" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><rect x="1.6" y="1.6" width="20.8" height="20.8" rx="6"/><circle cx="12" cy="12" r="4.9"/><circle cx="18" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></a><a href="https://www.facebook.com/share/18UE33fLNg/?mibextid=LQQJ4d" target="_blank" rel="noopener" className="soc" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg></a></nav></div>
+<p className="legal">© 2026 Cargo Technology Ltd. Registered in England and Wales, company no. 17525300. Registered office: 71-75 Shelton Street, Covent Garden, London, WC2H 9JQ.</p></footer></section>
+</main>
+    </div>
   );
 };
 

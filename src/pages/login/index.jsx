@@ -4,10 +4,14 @@ import { supabase } from '../../lib/supabaseClient';
 import { ensureProfileExists } from '../../utils/profileHelpers';
 import './login.css';
 import { isNative } from '../../lib/native/platform';
+import { SCRIB } from '../../marketing/home/scribbles';
 
 const CREW_CONTENT = {
-  headlineLine1: 'BUILT BY CREW,',
-  headlineItalic: 'for crew',
+  line1: 'You’re back.',
+  line2: 'There’s a list.',
+  figure: '/images/home/front.webp',
+  scribble: 'crown',
+  scribbleBox: '0 0 300 170',
   cardTitlePre: 'CREW',
   emailPlaceholder: 'you@vessel.com',
   footerLead: 'New to Cargo?',
@@ -18,8 +22,11 @@ const CREW_CONTENT = {
 };
 
 const SUPPLIER_CONTENT = {
-  headlineLine1: 'YOUR CLIENTS,',
-  headlineItalic: 'a click away',
+  line1: 'Your clients,',
+  line2: 'a click away.',
+  figure: '/images/home/chef.webp',
+  scribble: 'steam',
+  scribbleBox: '0 0 190 130',
   cardTitlePre: 'SUPPLIER',
   emailPlaceholder: 'you@supplier.com',
   footerLead: 'Not set up yet?',
@@ -28,6 +35,15 @@ const SUPPLIER_CONTENT = {
   crossText: 'Are you yacht crew?',
   crossLinkText: 'Crew login →',
 };
+
+// A marker-pen scribble from the homepage, drawn in when it appears.
+const Scribble = ({ name, box }) => (
+  <svg className={`cl-scribble cl-scribble-${name}`} viewBox={box} aria-hidden="true">
+    {SCRIB[name].flatMap((stroke, i) => stroke.map(([width, d], j) => (
+      <path key={`${i}-${j}`} d={d} strokeWidth={width} pathLength="1" style={{ animationDelay: `${0.75 + i * 0.12}s` }} />
+    )))}
+  </svg>
+);
 
 const Login = () => {
   const navigate = useNavigate();
@@ -299,12 +315,22 @@ const Login = () => {
 
   return (
     <div id="cargo-login-root">
-      <header className="cl-topbar">
-        <div className="cl-topbar-inner">
+      <main className="cl-grid">
+        <section className="cl-left">
           <a href="/" className="cl-brand" aria-label="Cargo home">
-            <img src="/centered-logo.svg" alt="Cargo" className="cl-brand-logo" />
+            <i className="cl-brand-mark" /><i className="cl-brand-word" />
           </a>
+          <h1 className="cl-headline" key={mode}>
+            <span className="cl-strip">{content.line1}</span>
+            <span className="cl-strip">{content.line2}</span>
+          </h1>
+          <div className="cl-figure" key={`${mode}-figure`} aria-hidden="true">
+            <img src={content.figure} alt="" />
+            <Scribble name={content.scribble} box={content.scribbleBox} />
+          </div>
+        </section>
 
+        <div className="cl-right">
           <div className="cl-toggle" role="tablist" aria-label="Login mode">
             <button
               type="button"
@@ -325,27 +351,6 @@ const Login = () => {
               Supplier
             </button>
           </div>
-        </div>
-      </header>
-
-      <main className="cl-grid">
-        <section className="cl-left">
-          <h1 className="cl-headline">
-            {content.headlineLine1}<br />
-            <em>{content.headlineItalic}</em><span className="cl-period">.</span>
-          </h1>
-
-          <div className="cl-left-foot">
-            <a
-              href="https://cargotechnology.co.uk"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="cl-out-link"
-            >
-              cargotechnology.co.uk <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </section>
 
         <section className="cl-card" aria-label={`${content.cardTitlePre} portal login`}>
           <div className="cl-card-head">
@@ -479,6 +484,7 @@ const Login = () => {
           </div>
           )}
         </section>
+        </div>
       </main>
     </div>
   );
