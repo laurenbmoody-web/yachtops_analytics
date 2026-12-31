@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import MarketingLayout from '../MarketingLayout';
-import useScrollAnimations from '../../hooks/useScrollAnimations';
+import PageHero from '../site/PageHero';
 
 // Public Terms of Service for the Cargo web application. Mirrors the visual
 // structure of PrivacyPolicyPage. This is the agreement that governs use of the
@@ -20,14 +20,14 @@ const COMPANY = {
 
 const sectionLabel = {
   fontWeight: 600, fontSize: 9, letterSpacing: '0.22em', textTransform: 'uppercase',
-  color: '#4A90E2', marginBottom: 10,
+  color: '#C65A1A', marginBottom: 10,
 };
 const h2Style = {
-  fontWeight: 900, fontSize: 22, color: '#1E3A5F', lineHeight: 1.2, marginBottom: 14,
+  fontWeight: 900, fontSize: 22, color: '#262A53', lineHeight: 1.2, marginBottom: 14,
 };
 const h3Style = {
   fontWeight: 900, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em',
-  color: '#1E3A5F', marginTop: 22, marginBottom: 8,
+  color: '#262A53', marginTop: 22, marginBottom: 8,
 };
 const bodyStyle = {
   fontWeight: 400, fontSize: 14, color: '#64748B', lineHeight: 1.75, marginBottom: 12,
@@ -36,11 +36,11 @@ const listStyle = {
   margin: '0 0 12px 0', paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8,
 };
 const listItemStyle = { fontWeight: 400, fontSize: 14, color: '#64748B', lineHeight: 1.7 };
-const linkStyle = { color: '#4A90E2', textDecoration: 'none' };
+const linkStyle = { color: '#C65A1A', textDecoration: 'none' };
 
 const Section = ({ id, label, title, children }) => (
   <section id={id} style={{ padding: '48px 32px', borderBottom: '1px solid #E2E8F0' }}>
-    <div data-animate="fade-up" style={{ maxWidth: 760, margin: '0 auto' }}>
+    <div style={{ maxWidth: 760, margin: '0 auto' }}>
       <p className="mkt-archivo" style={sectionLabel}>{label}</p>
       <h2 className="mkt-archivo" style={h2Style}>{title}</h2>
       {children}
@@ -49,24 +49,12 @@ const Section = ({ id, label, title, children }) => (
 );
 
 const TermsPage = () => {
-  useScrollAnimations();
   return (
     <MarketingLayout>
-      {/* Hero */}
-      <section style={{ paddingTop: 96, paddingBottom: 48, borderBottom: '1px solid #E2E8F0', textAlign: 'center' }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
-          <p data-animate-hero="fade-up" data-delay="0" className="mkt-archivo" style={{ ...sectionLabel, marginBottom: 10 }}>Legal</p>
-          <h1 data-animate-hero="fade-up" data-delay="0.12" className="mkt-archivo" style={{ fontWeight: 900, fontSize: 38, textTransform: 'uppercase', color: '#1E3A5F', lineHeight: 1.05, marginBottom: 14 }}>
-            Terms of Service
-          </h1>
-          <p data-animate-hero="fade-up" data-delay="0.24" className="mkt-dmsans" style={{ fontWeight: 400, fontSize: 15, color: '#64748B', maxWidth: 560, margin: '0 auto', lineHeight: 1.7 }}>
-            The agreement between you and Cargo Technology Ltd for use of the Cargo web application and apps.
-          </p>
-          <p data-animate-hero="fade-up" data-delay="0.3" className="mkt-dmsans" style={{ fontWeight: 500, fontSize: 12, color: '#94A3B8', marginTop: 14 }}>
-            Last updated: {LAST_UPDATED}
-          </p>
-        </div>
-      </section>
+      <PageHero small lines={['Terms of', 'Service.']} note="the small print.">
+        The agreement between you and Cargo Technology Ltd for use of the Cargo web application and apps. <br />Last updated: {LAST_UPDATED}
+      </PageHero>
+      <div className="legal">
 
       <Section id="agreement" label="01" title="Agreement to these terms">
         <p className="mkt-dmsans" style={bodyStyle}>
@@ -261,6 +249,7 @@ const TermsPage = () => {
           email <a href="mailto:legal@cargotechnology.co.uk" style={linkStyle}>legal@cargotechnology.co.uk</a>.
         </p>
       </Section>
+      </div>
     </MarketingLayout>
   );
 };

@@ -15,7 +15,7 @@ const DAYS = [
 ];
 
 const LEGEND = [
-  { label: 'Crew Mess',       color: '#3B82F6' },
+  { label: 'Crew Mess',       color: '#C65A1A' },
   { label: 'Pantries',        color: '#22c55e' },
   { label: 'Bridge',          color: '#eab308' },
   { label: 'Stairs',          color: '#ec4899' },
@@ -25,18 +25,18 @@ const LEGEND = [
 
 // Pills per crew member per day [dayIndex 0-6]
 const CS_PILLS = [
-  { label: 'Crew Mess',       color: '#3B82F6' },
+  { label: 'Crew Mess',       color: '#C65A1A' },
   { label: 'Pantries',        color: '#22c55e' },
   { label: 'Bridge',          color: '#eab308' },
   { label: 'Stairs',          color: '#ec4899' },
   { label: "Captain's Cabin", color: '#a855f7' },
   { label: 'Laundry',         color: '#ef4444' },
-  { label: 'Crew Mess',       color: '#3B82F6' },
+  { label: 'Crew Mess',       color: '#C65A1A' },
 ];
 
 const LM_PILLS = [
   { label: 'Laundry',         color: '#ef4444' },
-  { label: 'Crew Mess',       color: '#3B82F6' },
+  { label: 'Crew Mess',       color: '#C65A1A' },
   { label: 'Pantries',        color: '#22c55e' },
   { label: 'Bridge',          color: '#eab308' },
   { label: 'Stairs',          color: '#ec4899' },
@@ -68,7 +68,7 @@ const CrewBadge = ({ initials }) => (
     width: 28,
     height: 28,
     borderRadius: '50%',
-    backgroundColor: '#4A90E2',
+    backgroundColor: '#C65A1A',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -158,7 +158,7 @@ const CrewMockup = () => (
                 fontWeight: active ? 600 : 400,
                 color: active ? 'white' : 'rgba(255,255,255,0.4)',
                 backgroundColor: active ? 'rgba(255,255,255,0.06)' : 'transparent',
-                borderLeft: active ? '2px solid #4A90E2' : '2px solid transparent',
+                borderLeft: active ? '2px solid #C65A1A' : '2px solid transparent',
                 cursor: 'default',
               }}>
                 {item}
@@ -192,7 +192,7 @@ const CrewMockup = () => (
                   fontSize: 11,
                   fontWeight: active ? 600 : 400,
                   color: active ? 'white' : 'rgba(255,255,255,0.4)',
-                  backgroundColor: active ? '#3B82F6' : 'transparent',
+                  backgroundColor: active ? '#C65A1A' : 'transparent',
                   borderRadius: 5,
                   padding: '5px 10px',
                   cursor: 'default',
@@ -233,7 +233,7 @@ const CrewMockup = () => (
             fontSize: 11,
             fontWeight: 600,
             color: 'white',
-            backgroundColor: '#3B82F6',
+            backgroundColor: '#C65A1A',
             borderRadius: 6,
             padding: '5px 10px',
             cursor: 'default',
@@ -262,7 +262,7 @@ const CrewMockup = () => (
             fontSize: 11,
             fontWeight: 600,
             color: 'white',
-            backgroundColor: '#3B82F6',
+            backgroundColor: '#C65A1A',
             borderRadius: 6,
             padding: '4px 10px',
             cursor: 'default',
@@ -467,7 +467,7 @@ const GuestMockup = () => (
                 fontWeight: active ? 600 : 400,
                 color: active ? 'white' : 'rgba(255,255,255,0.4)',
                 backgroundColor: active ? 'rgba(255,255,255,0.06)' : 'transparent',
-                borderLeft: active ? '2px solid #4A90E2' : '2px solid transparent',
+                borderLeft: active ? '2px solid #C65A1A' : '2px solid transparent',
                 cursor: 'default',
               }}>{item}</div>
             );
@@ -498,7 +498,7 @@ const GuestMockup = () => (
             width: 40,
             height: 40,
             borderRadius: '50%',
-            backgroundColor: '#4A90E2',
+            backgroundColor: '#C65A1A',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -540,7 +540,7 @@ const GuestMockup = () => (
               fontSize: 10,
               fontWeight: 600,
               color: 'white',
-              backgroundColor: '#3B82F6',
+              backgroundColor: '#C65A1A',
               borderRadius: 6,
               padding: '5px 9px',
               cursor: 'default',
@@ -562,9 +562,9 @@ const GuestMockup = () => (
               <div key={tab} style={{
                 fontSize: 12,
                 fontWeight: active ? 600 : 400,
-                color: active ? '#3B82F6' : 'rgba(255,255,255,0.4)',
+                color: active ? '#C65A1A' : 'rgba(255,255,255,0.4)',
                 paddingBottom: 8,
-                borderBottom: active ? '2px solid #3B82F6' : '2px solid transparent',
+                borderBottom: active ? '2px solid #C65A1A' : '2px solid transparent',
                 cursor: 'default',
               }}>{tab}</div>
             );
@@ -601,7 +601,7 @@ const GuestMockup = () => (
                 </div>
                 <div style={{
                   fontSize: 10,
-                  color: '#4A90E2',
+                  color: '#C65A1A',
                   cursor: 'default',
                 }}>Edit</div>
               </div>
@@ -632,7 +632,7 @@ const GuestMockup = () => (
                     fontSize: 10,
                     fontWeight: active ? 600 : 400,
                     color: active ? 'white' : 'rgba(255,255,255,0.45)',
-                    backgroundColor: active ? '#3B82F6' : 'rgba(255,255,255,0.05)',
+                    backgroundColor: active ? '#C65A1A' : 'rgba(255,255,255,0.05)',
                     border: active ? 'none' : '1px solid rgba(255,255,255,0.08)',
                     borderRadius: 20,
                     padding: '4px 10px',
@@ -701,7 +701,7 @@ const INV_ITEMS = [
 
 const FolderIcon = () => (
   <svg width="20" height="16" viewBox="0 0 20 16" fill="none" style={{ display: 'block', marginBottom: 8 }}>
-    <path d="M0 2.5A2.5 2.5 0 012.5 0h3.586a1 1 0 01.707.293L8.414 1.5H17.5A2.5 2.5 0 0120 4v9.5a2.5 2.5 0 01-2.5 2.5h-15A2.5 2.5 0 010 13.5V2.5z" fill="#4A90E2" fillOpacity="0.7"/>
+    <path d="M0 2.5A2.5 2.5 0 012.5 0h3.586a1 1 0 01.707.293L8.414 1.5H17.5A2.5 2.5 0 0120 4v9.5a2.5 2.5 0 01-2.5 2.5h-15A2.5 2.5 0 010 13.5V2.5z" fill="#C65A1A" fillOpacity="0.7"/>
   </svg>
 );
 
@@ -772,7 +772,7 @@ const InventoryMockup = () => (
                 fontWeight: active ? 600 : 400,
                 color: active ? 'white' : 'rgba(255,255,255,0.4)',
                 backgroundColor: active ? 'rgba(255,255,255,0.06)' : 'transparent',
-                borderLeft: active ? '2px solid #4A90E2' : '2px solid transparent',
+                borderLeft: active ? '2px solid #C65A1A' : '2px solid transparent',
                 cursor: 'default',
               }}>{item}</div>
             );
@@ -806,7 +806,7 @@ const InventoryMockup = () => (
               fontSize: 10,
               fontWeight: 600,
               color: 'white',
-              backgroundColor: '#3B82F6',
+              backgroundColor: '#C65A1A',
               borderRadius: 6,
               padding: '5px 10px',
               cursor: 'default',
@@ -830,7 +830,7 @@ const InventoryMockup = () => (
             }}>
               <FolderIcon />
               <div style={{ fontSize: 11, fontWeight: 700, color: 'white', marginBottom: 3 }}>{folder.name}</div>
-              <div style={{ fontSize: 9, color: folder.active ? '#4A90E2' : 'rgba(255,255,255,0.35)' }}>{folder.count}</div>
+              <div style={{ fontSize: 9, color: folder.active ? '#C65A1A' : 'rgba(255,255,255,0.35)' }}>{folder.count}</div>
             </div>
           ))}
         </div>
@@ -850,7 +850,7 @@ const InventoryMockup = () => (
             letterSpacing: '0.08em',
             fontWeight: 600,
           }}>Items (74)</span>
-          <span style={{ fontSize: 10, color: '#4A90E2', cursor: 'default' }}>Select All</span>
+          <span style={{ fontSize: 10, color: '#C65A1A', cursor: 'default' }}>Select All</span>
         </div>
 
         {/* Row 4: inventory items */}
@@ -1002,7 +1002,7 @@ const JobsMockup = () => (
                 fontWeight: active ? 600 : 400,
                 color: active ? 'white' : 'rgba(255,255,255,0.4)',
                 backgroundColor: active ? 'rgba(255,255,255,0.06)' : 'transparent',
-                borderLeft: active ? '2px solid #4A90E2' : '2px solid transparent',
+                borderLeft: active ? '2px solid #C65A1A' : '2px solid transparent',
                 cursor: 'default',
               }}>{item}</div>
             );
@@ -1035,7 +1035,7 @@ const JobsMockup = () => (
               fontSize: 10,
               fontWeight: 600,
               color: 'white',
-              backgroundColor: '#3B82F6',
+              backgroundColor: '#C65A1A',
               borderRadius: 6,
               padding: '5px 10px',
               cursor: 'default',
@@ -1090,7 +1090,7 @@ const JobsMockup = () => (
               <div style={{ fontSize: 11, fontWeight: 600, color: 'rgba(255,255,255,0.4)', marginBottom: 4 }}>No jobs for Interior</div>
               <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)', textAlign: 'center' }}>Nothing due today and nothing overdue.</div>
               <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', marginTop: 12 }}>Total: 0</div>
-              <div style={{ fontSize: 10, color: '#4A90E2', marginTop: 10, cursor: 'default' }}>+ Add a job...</div>
+              <div style={{ fontSize: 10, color: '#C65A1A', marginTop: 10, cursor: 'default' }}>+ Add a job...</div>
             </div>
           </div>
 
@@ -1128,7 +1128,7 @@ const FeatureSection = ({ eyebrow, heading, body, tags, odd, mockup }) => (
   <section style={{
     padding: '80px 0',
     backgroundColor: odd ? '#F8FAFC' : 'white',
-    borderBottom: '2px solid #1E3A5F',
+    borderBottom: '2px solid #262A53',
   }}>
     <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 48px' }}>
       {/* Top: two-column text row */}
@@ -1141,7 +1141,7 @@ const FeatureSection = ({ eyebrow, heading, body, tags, odd, mockup }) => (
             fontSize: 10,
             letterSpacing: '0.22em',
             textTransform: 'uppercase',
-            color: '#4A90E2',
+            color: '#C65A1A',
             margin: '0 0 10px',
           }}>
             {eyebrow}
@@ -1150,7 +1150,7 @@ const FeatureSection = ({ eyebrow, heading, body, tags, odd, mockup }) => (
             fontFamily: '"Archivo Black", sans-serif',
             fontWeight: 900,
             fontSize: 32,
-            color: '#1E3A5F',
+            color: '#262A53',
             lineHeight: 1.1,
             margin: '0 0 14px',
           }}>
@@ -1175,10 +1175,10 @@ const FeatureSection = ({ eyebrow, heading, body, tags, odd, mockup }) => (
               fontSize: 8,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
-              color: '#1E3A5F',
+              color: '#262A53',
               padding: '4px 11px',
               borderRadius: 20,
-              border: '1.5px solid #1E3A5F',
+              border: '1.5px solid #262A53',
               display: 'inline-block',
             }}>
               {tag}
@@ -1211,7 +1211,7 @@ const FeaturesPage = () => {
   return (
     <MarketingLayout>
     {/* Hero */}
-    <section style={{ backgroundColor: '#1E3A5F', padding: '80px 32px', textAlign: 'center' }}>
+    <section style={{ backgroundColor: '#262A53', padding: '80px 32px', textAlign: 'center' }}>
       <p data-animate-hero="fade-up" data-delay="0" style={{
         fontFamily: 'Inter, sans-serif',
         fontWeight: 600,
@@ -1287,7 +1287,7 @@ const FeaturesPage = () => {
     />
 
     {/* CTA */}
-    <section style={{ backgroundColor: '#1E3A5F', padding: '80px 32px', textAlign: 'center' }}>
+    <section style={{ backgroundColor: '#262A53', padding: '80px 32px', textAlign: 'center' }}>
       <p data-animate="fade-up" style={{
         fontFamily: 'Inter, sans-serif',
         fontWeight: 600,
@@ -1329,7 +1329,7 @@ const FeaturesPage = () => {
           fontSize: 14,
           letterSpacing: '0.06em',
           textTransform: 'uppercase',
-          color: '#1E3A5F',
+          color: '#262A53',
           backgroundColor: 'white',
           borderRadius: 50,
           padding: '14px 32px',

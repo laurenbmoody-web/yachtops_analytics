@@ -1,50 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import MarketingLayout from '../MarketingLayout';
-import useScrollAnimations from '../../hooks/useScrollAnimations';
+import PageHero from '../site/PageHero';
+import Questions from '../site/Questions';
 
-/* ─── Accordion item ─────────────────────────────────────────────────────── */
-const FAQItem = ({ q, a, index }) => {
-  const [open, setOpen] = useState(false);
-  return (
-    <div style={{ borderBottom: '1px solid #E2E8F0' }}>
-      <button
-        className="w-full flex items-start justify-between gap-4 text-left"
-        style={{ padding: '16px 0', background: 'none', border: 'none', cursor: 'pointer' }}
-        onClick={() => setOpen(v => !v)}
-        aria-expanded={open}
-      >
-        <div className="flex items-start gap-4">
-          <span className="mkt-archivo flex-shrink-0" style={{ fontWeight: 900, fontSize: 11, color: '#4A90E2', marginTop: 2 }}>
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          <span className="mkt-archivo" style={{ fontWeight: 900, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#1E3A5F', lineHeight: 1.4 }}>
-            {q}
-          </span>
-        </div>
-        <span
-          className="flex-shrink-0 flex items-center justify-center transition-transform duration-200"
-          style={{
-            width: 22, height: 22, border: '2px solid #1E3A5F', borderRadius: '50%',
-            transform: open ? 'rotate(45deg)' : 'none', marginTop: 2,
-            backgroundColor: open ? '#1E3A5F' : 'transparent',
-          }}
-        >
-          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
-            <path d="M4.5 1v7M1 4.5h7" stroke={open ? 'white' : '#1E3A5F'} strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-        </span>
-      </button>
-      {open && (
-        <p className="mkt-dmsans" style={{ fontWeight: 400, fontSize: 13, color: '#64748B', lineHeight: 1.7, paddingBottom: 16, paddingLeft: 36 }}>
-          {a}
-        </p>
-      )}
-    </div>
-  );
-};
-
-/* ─── FAQ data ───────────────────────────────────────────────────────────── */
 const FAQ_GROUPS = [
   {
     heading: 'Getting started',
@@ -83,69 +42,33 @@ const FAQ_GROUPS = [
   {
     heading: 'Pricing',
     items: [
-      { q: "How is pricing structured?", a: "Cargo is priced per vessel based on size — under 40m, 40–60m, and over 60m. Every plan includes every feature and unlimited crew accounts. No modules are gated, no per-seat charges. The only difference between plans is the level of onboarding and support." },
+      { q: "How is pricing structured?", a: "Cargo is priced per vessel based on size — under 40m, 40–80m, and over 80m. Every plan includes every feature and unlimited crew accounts. No modules are gated, no per-seat charges. The only difference between plans is the level of onboarding and support." },
       { q: "Is there a trial?", a: "Yes. We offer a guided trial so you can see how Cargo works with your actual vessel setup before committing." },
       { q: "Do all plans include every feature?", a: "Yes. Every vessel gets full access to every module — inventory, provisioning, guest profiles, trips, crew management, AI document scanning, the lot. Cargo exists to replace multiple systems, and that only works if every vessel has the full picture." },
     ],
   },
 ];
 
-/* ─── Page ───────────────────────────────────────────────────────────────── */
-const FAQPage = () => {
-  useScrollAnimations();
-  return (
-    <MarketingLayout>
-    {/* Hero */}
-    <section style={{ paddingTop: 96, paddingBottom: 56, borderBottom: '1px solid #E2E8F0', textAlign: 'center' }}>
-      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
-        <p data-animate-hero="fade-up" data-delay="0" className="mkt-archivo" style={{ fontWeight: 600, fontSize: 9, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#4A90E2', marginBottom: 10 }}>FAQ</p>
-        <h1 data-animate-hero="fade-up" data-delay="0.12" className="mkt-archivo" style={{ fontWeight: 900, fontSize: 38, textTransform: 'uppercase', color: '#1E3A5F', lineHeight: 1.05, marginBottom: 14 }}>
-          Common questions
-        </h1>
-        <p data-animate-hero="fade-up" data-delay="0.24" className="mkt-dmsans" style={{ fontWeight: 400, fontSize: 15, color: '#64748B', maxWidth: 440, margin: '0 auto', lineHeight: 1.7 }}>
-          If you don't find what you need here, get in touch and we'll answer directly.
-        </p>
-      </div>
+const FAQPage = () => (
+  <MarketingLayout>
+    <PageHero split lines={['Good', 'question.']} figure="deck" scribble="what" note="someone has to.">
+      The questions crew actually ask us. If yours isn&apos;t here, <Link to="/contact" style={{ textDecoration: 'underline', textUnderlineOffset: 4 }}>send it over</Link> and a real person will answer.
+    </PageHero>
+    {FAQ_GROUPS.map(({ heading, items }) => (
+      <section className="sec" key={heading}>
+        <div className="faq-group">
+          <h2>{heading}</h2>
+          <Questions items={items} />
+        </div>
+      </section>
+    ))}
+    <section className="offer">
+      <i className="offer-mark" aria-hidden="true" />
+      <h2>Still wondering?</h2>
+      <p>Ask us directly. A real person will answer.</p>
+      <div className="offer-go"><Link className="btn" to="/contact">Get in touch</Link></div>
     </section>
-
-    {/* FAQ groups */}
-    <section style={{ padding: '72px 32px' }}>
-      <div data-animate="stagger" data-stagger="0.15" style={{ maxWidth: 760, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 56 }}>
-        {FAQ_GROUPS.map(({ heading, items }) => (
-          <div key={heading}>
-            <h2
-              className="mkt-archivo"
-              style={{ fontWeight: 900, fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#1E3A5F', marginBottom: 4, paddingBottom: 12, borderBottom: '2px solid #1E3A5F' }}
-            >
-              {heading}
-            </h2>
-            {items.map((item, i) => (
-              <FAQItem key={item.q} {...item} index={i} />
-            ))}
-          </div>
-        ))}
-      </div>
-    </section>
-
-    {/* Still have questions */}
-    <section style={{ padding: '0 32px 80px' }}>
-      <div
-        data-animate="fade-up"
-        className="rounded-xl text-center"
-        style={{ maxWidth: 560, margin: '0 auto', padding: '40px 32px', backgroundColor: 'white', border: '2px solid #1E3A5F' }}
-      >
-        <p className="mkt-archivo" style={{ fontWeight: 600, fontSize: 9, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#4A90E2', marginBottom: 10 }}>Still have questions?</p>
-        <h2 className="mkt-archivo" style={{ fontWeight: 900, fontSize: 22, color: '#1E3A5F', lineHeight: 1.15, marginBottom: 8 }}>We're happy to answer anything</h2>
-        <p className="mkt-dmsans" style={{ fontWeight: 400, fontSize: 13, color: '#64748B', marginBottom: 20 }}>Reach out directly and a real person will respond.</p>
-        <Link to="/contact" className="mkt-archivo transition-colors duration-150"
-          style={{ fontWeight: 900, fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'white', backgroundColor: '#1E3A5F', borderRadius: 50, padding: '10px 22px', textDecoration: 'none', display: 'inline-block' }}
-          onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#141D2E')}
-          onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#1E3A5F')}
-        >Get in touch</Link>
-      </div>
-    </section>
-    </MarketingLayout>
-  );
-};
+  </MarketingLayout>
+);
 
 export default FAQPage;

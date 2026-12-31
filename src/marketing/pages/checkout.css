@@ -3,24 +3,22 @@
 .ck-page {
   max-width: none;
   width: 100%;
-  padding: 104px 40px 88px;
-  font-family: 'Inter', system-ui, sans-serif;
-  color: #1C1B3A;
+  padding: 40px max(4vw, 18px) 88px;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: #262A53;
   background: #F8FAFC;
 }
-.ck-empty { text-align: center; color: #6B7280; }
+.ck-empty { text-align: center; color: #5A5E82; }
 
 .ck-back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-bottom: 20px;
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: #695880;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #262A53;
   text-decoration: none;
 }
 .ck-back::before {
@@ -32,9 +30,7 @@
   transform: rotate(45deg);
   margin-right: 2px;
 }
-.ck-back:hover { color: #1C1B3A; }
-
-.ck-lede { font-size: 15px; line-height: 1.6; color: #6B7280; max-width: 640px; margin: 0 0 28px; }
+.ck-back:hover { color: #262A53; }
 
 .ck-banner {
   background: #FBEFD9;
@@ -42,7 +38,7 @@
   color: #8A5A12;
   border-radius: 12px;
   padding: 12px 15px;
-  font-size: 13.5px;
+  font-size: 16px;
   line-height: 1.5;
   margin-bottom: 20px;
   max-width: 900px;
@@ -72,30 +68,27 @@
 }
 
 .ck-caps {
-  font-size: 9px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #8B8478;
+  color: #5A5E82;
 }
 .ck-vessel {
-  font-family: 'DM Serif Display', 'DM Serif Text', Georgia, serif;
-  font-size: 28px;
+  font: 900 30px/1.05 'Archivo Wide', 'Arial Black', sans-serif;
+  font-stretch: 112%;
+  letter-spacing: -.03em;
   line-height: 1.1;
-  color: #1C1B3A;
+  color: #262A53;
   margin-top: 6px;
 }
-.ck-sub { font-size: 13px; color: #8B8478; margin-top: 4px; }
+.ck-sub { font-size: 15px; color: #5A5E82; margin-top: 4px; }
 .ck-hr { height: 1px; background: #F0F1F5; border: none; margin: 22px 0; }
 
 .ck-plan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .ck-plan-name {
   margin-top: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-  color: #1C1B3A;
+  font-size: 18px;
+  font-weight: 700;
+  color: #262A53;
 }
 .ck-plan-name .dash { color: #AEB4C2; margin: 0 2px; }
 .ck-toggle {
@@ -107,23 +100,23 @@
 }
 .ck-toggle button {
   font: inherit;
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 600;
   border: none;
   cursor: pointer;
   border-radius: 999px;
   padding: 5px 16px;
   background: transparent;
-  color: #8B8478;
+  color: #5A5E82;
 }
 .ck-toggle button.on { background: #C65A1A; color: #fff; }
 
 .ck-price { margin-top: 14px; display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
-.ck-price strong { font-size: 36px; font-weight: 600; letter-spacing: -0.8px; color: #1C1B3A; }
-.ck-price .per { font-size: 14px; color: #8B8478; }
+.ck-price strong { font: 900 52px/1 'Archivo Wide', 'Arial Black', sans-serif; font-stretch: 112%; letter-spacing: -.04em; color: #262A53; }
+.ck-price .per { font-size: 14px; color: #5A5E82; }
 
 .ck-inc { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
-.ck-inc li { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; line-height: 1.5; color: #4B4B63; }
+.ck-inc li { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; line-height: 1.5; color: #4B4B63; }
 .ck-tick {
   flex: none;
   width: 18px;
@@ -143,14 +136,14 @@
   color: #9A2B12;
   border-radius: 10px;
   padding: 10px 13px;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.5;
 }
 .ck-pay {
   margin-top: 18px;
   width: 100%;
   font: inherit;
-  font-size: 14.5px;
+  font-size: 17px;
   font-weight: 600;
   color: #fff;
   background: #C65A1A;
@@ -161,13 +154,13 @@
   transition: background 120ms;
 }
 .ck-pay:hover:not(:disabled) { background: #B14E16; }
-.ck-pay:disabled { background: #D9C2B4; cursor: default; }
-.ck-secure { font-size: 12px; color: #AEB4C2; text-align: center; margin: 10px 0 0; line-height: 1.5; }
+.ck-pay:disabled { background: #AEB4C2; cursor: default; }
+.ck-secure { font-size: 14px; color: #5A5E82; text-align: center; margin: 10px 0 0; line-height: 1.5; }
 
 @media (max-width: 900px) {
   .ck-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .ck-page { padding: 88px 16px 64px; }
+  .ck-page { padding: 28px 18px 64px; }
   .ck-card { padding: 22px 18px; }
 }

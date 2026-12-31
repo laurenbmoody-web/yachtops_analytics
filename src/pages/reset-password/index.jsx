@@ -1,17 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import Icon from '../../components/AppIcon';
-import Image from '../../components/AppImage';
-import Button from '../../components/ui/Button';
-import Input from '../../components/ui/Input';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
-import { useTheme } from '../../contexts/ThemeContext';
 import { showToast } from '../../utils/toast';
+import AuthShell, { AuthField } from '../login/AuthShell';
 
 const ResetPassword = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { theme } = useTheme();
   const [firstName, setFirstName] = useState('');
   const [surname, setSurname] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -131,235 +125,44 @@ const ResetPassword = () => {
     }
   };
 
-  // Loading state while checking session
   if (checkingSession) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background transition-colors duration-300">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Verifying reset link...</p>
-        </div>
+      <div id="cargo-login-root" className="cl-is-loading">
+        <div className="cl-spinner" role="status" aria-label="Checking your link" />
       </div>
     );
   }
 
-  // Invalid or expired link state
+  const shell = { lines: ['Fresh start.', 'New one.'], photo: 'towelpile' };
+
   if (sessionValid === false) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background transition-colors duration-300 p-4">
-        <div className="w-full max-w-md">
-          {/* Logo */}
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-4">
-              <Image
-                src={theme === 'dark' ? '/assets/images/Cargo_20logo_20solid_20beige-1767558154320.svg' : '/assets/images/Cargo_20logo_20solid_20navy-1767558047979.svg'}
-                alt="Cargo Logo"
-                className="w-10 h-10"
-              />
-            </div>
-            <h1 className="text-2xl font-semibold text-foreground mb-2">Reset Password</h1>
-          </div>
-
-          {/* Error Card */}
-          <div className="bg-card border border-border rounded-2xl p-8 shadow-sm">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-error/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Icon name="AlertCircle" size={32} className="text-error" />
-              </div>
-              <h2 className="text-xl font-semibold text-foreground mb-2">Reset link invalid or expired</h2>
-              <p className="text-sm text-muted-foreground mb-6">
-                This reset link is invalid or has expired. Please request a new reset email.
-              </p>
-              
-              <Button
-                onClick={() => navigate('/forgot-password')}
-                className="w-full mb-3 bg-gray-900 hover:bg-gray-800 text-white"
-              >
-                Request new reset email
-              </Button>
-              <button
-                onClick={() => navigate('/login-authentication')}
-                className="text-sm text-blue-600 hover:text-blue-800 transition-colors duration-200"
-              >
-                Back to login
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AuthShell {...shell} title="That link has run out." lead="It’s either expired or already been used. Ask for a new one and we’ll email it to you.">
+        <button type="button" className="cl-submit" onClick={() => navigate('/forgot-password')}>Send me a new link</button>
+        <div className="cl-card-foot"><p className="cl-foot-primary"><Link to="/login" className="cl-link-under">Back to log in</Link></p></div>
+      </AuthShell>
     );
   }
 
-  // Success state
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background transition-colors duration-300 p-4">
-        <div className="w-full max-w-md">
-          {/* Logo */}
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-4">
-              <Image
-                src={theme === 'dark' ? '/assets/images/Cargo_20logo_20solid_20beige-1767558154320.svg' : '/assets/images/Cargo_20logo_20solid_20navy-1767558047979.svg'}
-                alt="Cargo Logo"
-                className="w-10 h-10"
-              />
-            </div>
-            <h1 className="text-2xl font-semibold text-foreground mb-2">Password Updated</h1>
-          </div>
-
-          {/* Success Card */}
-          <div className="bg-card border border-border rounded-2xl p-8 shadow-sm">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Icon name="CheckCircle" size={32} className="text-success" />
-              </div>
-              <h2 className="text-xl font-semibold text-foreground mb-2">Success!</h2>
-              <p className="text-sm text-muted-foreground mb-6">
-                Your password has been updated successfully. Redirecting to login...
-              </p>
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AuthShell {...shell} title="Password changed." lead="Taking you to log in…">
+        <div className="cl-spinner" role="status" aria-label="Loading" />
+      </AuthShell>
     );
   }
 
-  // Password reset form (only shown when session is valid)
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background transition-colors duration-300 p-4">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-4">
-            <Image
-              src={theme === 'dark' ? '/assets/images/Cargo_20logo_20solid_20beige-1767558154320.svg' : '/assets/images/Cargo_20logo_20solid_20navy-1767558047979.svg'}
-              alt="Cargo Logo"
-              className="w-10 h-10"
-            />
-          </div>
-          <h1 className="text-2xl font-semibold text-foreground mb-2">Reset Your Password</h1>
-          <p className="text-sm text-muted-foreground">
-            Enter your details and new password below
-          </p>
-        </div>
-
-        {/* Form Card */}
-        <div className="bg-card border border-border rounded-2xl p-8 shadow-sm">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* First Name */}
-            <div>
-              <label htmlFor="firstName" className="block text-sm font-medium text-foreground mb-2">
-                First name
-              </label>
-              <Input
-                id="firstName"
-                type="text"
-                value={firstName}
-                onChange={(e) => setFirstName(e?.target?.value)}
-                placeholder="Enter your first name"
-                className="w-full"
-                disabled={loading}
-                required
-              />
-            </div>
-
-            {/* Surname */}
-            <div>
-              <label htmlFor="surname" className="block text-sm font-medium text-foreground mb-2">
-                Surname
-              </label>
-              <Input
-                id="surname"
-                type="text"
-                value={surname}
-                onChange={(e) => setSurname(e?.target?.value)}
-                placeholder="Enter your surname"
-                className="w-full"
-                disabled={loading}
-                required
-              />
-            </div>
-
-            {/* New Password */}
-            <div>
-              <label htmlFor="newPassword" className="block text-sm font-medium text-foreground mb-2">
-                New password
-              </label>
-              <Input
-                id="newPassword"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e?.target?.value)}
-                placeholder="Enter new password (min 8 characters)"
-                className="w-full"
-                disabled={loading}
-                required
-              />
-            </div>
-
-            {/* Confirm Password */}
-            <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-foreground mb-2">
-                Confirm password
-              </label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e?.target?.value)}
-                placeholder="Confirm new password"
-                className="w-full"
-                disabled={loading}
-                required
-              />
-            </div>
-
-            {/* Error Message */}
-            {error && (
-              <div className="bg-error/10 border border-error/20 rounded-lg p-3 flex items-start gap-2">
-                <Icon name="AlertCircle" size={18} className="text-error mt-0.5 flex-shrink-0" />
-                <p className="text-sm text-error">{error}</p>
-              </div>
-            )}
-
-            {/* Submit Button - High Contrast */}
-            <Button
-              type="submit"
-              className="w-full bg-gray-900 hover:bg-gray-800 text-white font-medium"
-              disabled={loading}
-            >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <Icon name="Loader2" size={18} className="animate-spin" />
-                  Resetting password...
-                </span>
-              ) : (
-                'Reset Password'
-              )}
-            </Button>
-          </form>
-
-          {/* Back to Login */}
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => navigate('/login-authentication')}
-              className="text-sm text-blue-600 hover:text-blue-800 transition-colors duration-200"
-            >
-              Back to login
-            </button>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="mt-6 text-center">
-          <p className="text-xs text-muted-foreground">
-            Secure yacht operations management • Role-based access control
-          </p>
-        </div>
-      </div>
-    </div>
+    <AuthShell {...shell} title="Set a new password" error={error}>
+      <form className="cl-form" onSubmit={handleSubmit}>
+        <AuthField id="firstName" label="First name" type="text" autoComplete="given-name" placeholder="Your first name" value={firstName} onChange={(e) => setFirstName(e?.target?.value)} disabled={loading} required />
+        <AuthField id="surname" label="Surname" type="text" autoComplete="family-name" placeholder="Your surname" value={surname} onChange={(e) => setSurname(e?.target?.value)} disabled={loading} required />
+        <AuthField id="newPassword" label="New password" type="password" autoComplete="new-password" placeholder="At least 8 characters" value={newPassword} onChange={(e) => setNewPassword(e?.target?.value)} disabled={loading} required />
+        <AuthField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" placeholder="Type it again" value={confirmPassword} onChange={(e) => setConfirmPassword(e?.target?.value)} disabled={loading} required />
+        <button type="submit" className="cl-submit" disabled={loading}>{loading ? 'Saving…' : 'Save new password'}</button>
+      </form>
+      <div className="cl-card-foot"><p className="cl-foot-primary"><Link to="/login" className="cl-link-under">Back to log in</Link></p></div>
+    </AuthShell>
   );
 };
 

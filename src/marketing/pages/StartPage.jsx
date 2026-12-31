@@ -1,21 +1,16 @@
 import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import MarketingLayout from '../MarketingLayout';
+import PageHero from '../site/PageHero';
 import { EMAIL, SPREADSHEET_MAIL, SIGN_IN_MAIL } from '../offerMail';
 
 /* ─── /start ─────────────────────────────────────────────────────────────────
  * The page the Instagram bio link opens. One offer: send us your inventory
  * spreadsheet and we upload it within 24 hours so you can try Cargo with your
- * own stock. Deliberately standalone (no marketing nav) and phone-first —
- * nearly everyone arrives from a social post on a phone.
+ * own stock. Phone-first: nearly everyone arrives from a social post.
  *
  * Both buttons open a pre-filled email to info@cargotechnology.co.uk. A
  * mailto link cannot attach a file, so the body reminds them to attach it.
  * ----------------------------------------------------------------------- */
-
-const INK = '#0F2D52';
-const BLUE = '#2F6FC4';
-const MUTED = '#4A6283';
-const RULE = '#C9D6E6';
 
 const QUESTIONS = [
   { q: 'Where is it?', name: 'Inventory.', rest: "What's on board and where it lives." },
@@ -24,165 +19,53 @@ const QUESTIONS = [
   { q: 'What does she drink again?', name: 'Guest preferences,', rest: 'for the whole team to see, not just the chief stew.' },
 ];
 
-const h2 = { margin: 0, fontWeight: 800, fontSize: 26, letterSpacing: '-0.5px' };
-
 const StartPage = () => {
   useEffect(() => {
     const prevTitle = document.title;
     document.title = 'Send us your inventory spreadsheet | Cargo';
-    // The site self-hosts Archivo 700/900 only; this page uses 500/600/800
-    // and the 800 italic, so load those weights for this route.
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href =
-      'https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,600;0,800;1,800&display=swap';
-    document.head.appendChild(link);
-    return () => {
-      document.title = prevTitle;
-      document.head.removeChild(link);
-    };
+    return () => { document.title = prevTitle; };
   }, []);
 
   return (
-    <div style={{ minHeight: '100vh', background: '#F4F8FC', color: INK, fontFamily: "'Archivo', Arial, sans-serif" }}>
-      <div style={{ maxWidth: 480, margin: '0 auto', display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-        <header
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '18px 22px',
-            borderBottom: `1px solid ${RULE}`,
-          }}
-        >
-          <Link to="/" aria-label="Cargo home">
-            <img src="/cargo-logo-centred.png" alt="Cargo" style={{ width: 104, height: 'auto', display: 'block' }} />
-          </Link>
-          <span style={{ fontSize: 13, fontWeight: 600 }}>Yachts, but organised.</span>
-        </header>
+    <MarketingLayout>
+      <PageHero lines={['Send us your', 'spreadsheet.']} mark="under" note="yes, that one."
+        shot={<img className="ph-shot" src="/assets/images/start-inventory-carafe.png" alt="A carafe in Cargo's inventory: six in stock, three in the skylounge and three starboard forward" />}
+        action={<><a className="btn" href={SPREADSHEET_MAIL}>Email your spreadsheet</a><span className="ph-mail">{EMAIL}</span></>}>
+        We’ll upload your inventory to Cargo within 24 hours, for you to try the app with your own boat in it.
+      </PageHero>
 
-        <main>
-          <section style={{ padding: '36px 22px 0' }}>
-            <div style={{ fontSize: 14, fontWeight: 600, color: BLUE }}>Try Cargo with your own inventory</div>
-            <h1 style={{ margin: '12px 0 0', fontWeight: 800, fontSize: 42, lineHeight: 1.02, letterSpacing: '-1.2px' }}>
-              Send us your inventory spreadsheet.
-            </h1>
-            <p style={{ margin: '16px 0 0', fontWeight: 800, fontStyle: 'italic', fontSize: 23, lineHeight: 1.15, color: BLUE }}>
-              We&rsquo;ll upload it to Cargo within 24 hours for you to demo the app.
-            </p>
-            <a
-              href={SPREADSHEET_MAIL}
-              style={{
-                display: 'block',
-                marginTop: 26,
-                padding: '17px 20px',
-                borderRadius: 14,
-                background: INK,
-                color: '#FFFFFF',
-                fontSize: 18,
-                fontWeight: 600,
-                textAlign: 'center',
-                textDecoration: 'none',
-              }}
-            >
-              Email your spreadsheet
-            </a>
-            <div style={{ marginTop: 10, fontSize: 14, fontWeight: 500, color: MUTED, textAlign: 'center' }}>{EMAIL}</div>
-          </section>
-
-          <section style={{ padding: '40px 22px 0' }}>
-            <p style={{ margin: '0 0 14px', fontSize: 24, fontWeight: 800, fontStyle: 'italic', lineHeight: 1.15, letterSpacing: '-0.4px' }}>
-              &ldquo;We definitely have one.&rdquo;
-            </p>
-            <img
-              src="/assets/images/start-inventory-carafe.png"
-              alt="A carafe in Cargo's inventory: six in stock, three in the skylounge and three starboard forward"
-              style={{ display: 'block', width: '100%', height: 'auto', boxSizing: 'border-box', border: `1px solid ${RULE}`, borderRadius: 14 }}
-            />
-            <p style={{ margin: '14px 0 0', fontSize: 18, fontWeight: 800, lineHeight: 1.2 }}>
-              Six, in fact. Three in the skylounge. Three starboard forward.
-            </p>
-            <p style={{ margin: '6px 0 0', fontSize: 15, fontWeight: 500, lineHeight: 1.4, color: MUTED }}>
-              At the fingertips of the whole team, without borrowing someone else&rsquo;s laptop to find out.
-            </p>
-          </section>
-
-          <section style={{ padding: '44px 22px 0' }}>
-            <h2 style={h2}>How it works</h2>
-            <p style={{ margin: '12px 0 0', fontSize: 19, fontWeight: 500, lineHeight: 1.4 }}>
-              Email us the spreadsheet you&rsquo;ve already got. We put it into Cargo within 24 hours and send you a
-              login. Then go and find the carafes.
-            </p>
-          </section>
-
-          <section style={{ padding: '36px 22px 0' }}>
-            <div style={{ borderTop: `1px solid ${RULE}` }}>
-              {QUESTIONS.map((item) => (
-                <div key={item.q} style={{ padding: '16px 0', borderBottom: `1px solid ${RULE}` }}>
-                  <div style={{ fontSize: 23, fontWeight: 800, fontStyle: 'italic', letterSpacing: '-0.4px' }}>
-                    &ldquo;{item.q}&rdquo;
-                  </div>
-                  <div style={{ marginTop: 5, fontSize: 16, fontWeight: 500, lineHeight: 1.4, color: MUTED }}>
-                    <span style={{ fontWeight: 800, color: INK }}>{item.name}</span> {item.rest}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section style={{ margin: '40px 22px 0', padding: 18, border: `1px solid ${RULE}`, borderRadius: 14, background: '#FFFFFF' }}>
-            <div style={{ fontSize: 18, fontWeight: 800 }}>What it costs</div>
-            <p style={{ margin: '6px 0 0', fontSize: 15, fontWeight: 500, lineHeight: 1.4, color: MUTED }}>
-              Nothing, until you can&rsquo;t face going back to the spreadsheet. Then from £179 a month, depending on
-              the size of your boat.
-            </p>
-          </section>
-
-          <section style={{ padding: '40px 22px 0' }}>
-            <h2 style={h2}>No spreadsheet?</h2>
-            <p style={{ margin: '8px 0 0', fontSize: 17, fontWeight: 500, lineHeight: 1.35 }}>
-              Start with the sign-in board. Add your crew and retire the magnets.
-            </p>
-            <a
-              href={SIGN_IN_MAIL}
-              style={{
-                display: 'block',
-                marginTop: 18,
-                padding: '15px 20px',
-                borderRadius: 14,
-                border: `2px solid ${INK}`,
-                color: INK,
-                fontSize: 17,
-                fontWeight: 600,
-                textAlign: 'center',
-                textDecoration: 'none',
-              }}
-            >
-              Start with the sign-in board
-            </a>
-          </section>
-        </main>
-
-        <footer style={{ marginTop: 'auto', padding: '44px 22px 30px' }}>
-          <div
-            style={{
-              paddingTop: 18,
-              borderTop: `1px solid ${RULE}`,
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: 13,
-              fontWeight: 500,
-              color: MUTED,
-            }}
-          >
-            <span>Built by crew, for crew</span>
-            <Link to="/" style={{ color: MUTED, textDecoration: 'none' }}>
-              cargotechnology.co.uk
-            </Link>
+      <section className="sec">
+        <div className="split">
+          <h2>“We definitely have one.”</h2>
+          <div className="txt">
+            <p className="big">Six, in fact. Three in the skylounge. Three starboard forward.</p>
+            <p>At the fingertips of the whole team, without borrowing someone else’s laptop to find out.</p>
           </div>
-        </footer>
-      </div>
-    </div>
+        </div>
+      </section>
+
+      <section className="sec sec-white">
+        <div className="split">
+          <h2>How it works</h2>
+          <p className="txt big">Email us the spreadsheet you’ve already got. We put it into Cargo within 24 hours and send you a login. Then go and find the carafes.</p>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="plain">
+          {QUESTIONS.map((item) => (
+            <div key={item.q}><h3>“{item.q}”</h3><p><strong>{item.name}</strong> {item.rest}</p></div>
+          ))}
+        </div>
+      </section>
+
+      <section className="sec sec-white">
+        <div className="plain">
+          <div><h3>What it costs</h3><p>Nothing, until you can’t face going back to the spreadsheet. Then from £179 a month, depending on the size of your boat.</p></div>
+          <div><h3>No spreadsheet?</h3><p>Start with the sign-in board. Add your crew and retire the magnets.</p><a className="pr-link" href={SIGN_IN_MAIL}>Start with the sign-in board</a></div>
+        </div>
+      </section>
+    </MarketingLayout>
   );
 };
 

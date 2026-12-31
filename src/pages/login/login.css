@@ -62,7 +62,7 @@
   color: var(--cl-bg);
 }
 
-/* Two halves: the homepage's terracotta on the left, the app's white on the right */
+/* Two halves: a photograph on the left, the app's white on the right */
 #cargo-login-root .cl-grid {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -74,7 +74,7 @@
   position: relative;
   overflow: hidden;
   min-height: 560px;
-  background: var(--cl-rust);
+  background: var(--cl-ink);
   color: #FFFFFF;
 }
 
@@ -125,62 +125,46 @@
   font-weight: 900;
   font-stretch: 112%;
   font-size: min(5.4vw, 11vh);
-  line-height: .95;
+  line-height: 1;
   letter-spacing: -.035em;
 }
 
-#cargo-login-root .cl-strip {
+#cargo-login-root .cl-line {
   display: block;
-  width: max-content;
-  padding: .08em .2em .16em;
   font-family: inherit;
   line-height: inherit;
-  background: var(--cl-ink);
   color: #FFFFFF;
-  transform: rotate(-2deg);
-  animation: cl-strip-in .7s .35s cubic-bezier(.2, 1.2, .35, 1) backwards;
 }
 
-#cargo-login-root .cl-strip + .cl-strip {
-  margin: -.02em 0 0 .5em;
-  background: #FFFFFF;
-  color: var(--cl-ink);
-  transform: rotate(1.4deg);
-  animation-delay: .55s;
+#cargo-login-root .cl-line {
+  animation: cl-throw .75s .25s cubic-bezier(.2, 1.2, .35, 1) backwards;
 }
+#cargo-login-root .cl-line + .cl-line { animation-delay: .42s; }
 
-#cargo-login-root .cl-figure {
+#cargo-login-root .cl-photo {
   position: absolute;
-  z-index: 2;
-  right: 5%;
-  bottom: 0;
-  height: 80%;
-  animation: cl-figure-in .8s .05s cubic-bezier(.2, 1.1, .35, 1) backwards;
-}
-
-#cargo-login-root .cl-figure img {
+  inset: 0;
+  width: 100%;
   height: 100%;
-  width: auto;
   max-width: none;
-  display: block;
+  object-fit: cover;
+  animation: cl-photo-in 1s ease-out backwards, cl-drift 16s 1s ease-in-out infinite alternate;
 }
 
-#cargo-login-root .cl-scribble {
+/* keeps the logo and headline readable over a bright picture */
+#cargo-login-root .cl-left::after {
+  content: '';
   position: absolute;
-  overflow: visible;
+  inset: 0;
+  background:
+    linear-gradient(rgba(26, 29, 63, .72), rgba(26, 29, 63, 0) 150px),
+    linear-gradient(to top, rgba(26, 29, 63, .92), rgba(26, 29, 63, .6) 26%, rgba(26, 29, 63, 0) 58%);
 }
 
-#cargo-login-root .cl-scribble path {
-  fill: none;
-  stroke: var(--cl-ink);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1 1.2;
-  animation: cl-draw .5s ease-out backwards;
-}
-
-#cargo-login-root .cl-scribble-crown { width: 36%; left: 37%; top: -10%; }
-#cargo-login-root .cl-scribble-steam { width: 22%; left: 34%; top: -14%; }
+#cargo-login-root .cl-photo-hero { object-position: 14% 50%; }
+#cargo-login-root .cl-photo-engineer { object-position: 40% 50%; }
+#cargo-login-root .cl-photo-galley { object-position: 50% 12%; }
+#cargo-login-root .cl-photo-towelpile { object-position: 50% 20%; }
 
 #cargo-login-root .cl-right {
   display: flex;
@@ -217,6 +201,18 @@
   font-style: italic;
   font-weight: 400;
   color: var(--cl-rust);
+}
+
+#cargo-login-root .cl-card-wide { max-width: 560px; }
+#cargo-login-root .cl-lead { margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: var(--cl-ink-soft); }
+#cargo-login-root .cl-done { margin: 0 0 20px; font-size: 16px; line-height: 1.55; }
+#cargo-login-root .cl-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+#cargo-login-root .cl-supplies { border: 0; margin: 0; padding: 0; }
+#cargo-login-root .cl-supplies div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; margin-top: 6px; }
+#cargo-login-root .cl-supplies label { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; cursor: pointer; }
+#cargo-login-root .cl-supplies input { width: 18px; height: 18px; accent-color: var(--cl-rust); }
+@media (max-width: 480px) {
+  #cargo-login-root .cl-pair { grid-template-columns: 1fr; }
 }
 
 /* Error */
@@ -538,16 +534,16 @@
   from { transform: rotate(-700deg) scale(0); }
 }
 
-@keyframes cl-strip-in {
-  from { transform: translateX(-110vw) rotate(-14deg); }
+@keyframes cl-throw {
+  from { transform: translateX(-60vw) rotate(-8deg); }
 }
 
-@keyframes cl-figure-in {
-  from { transform: translateY(105%) rotate(8deg); }
+@keyframes cl-drift {
+  to { transform: scale(1.07) translateY(-1%); }
 }
 
-@keyframes cl-draw {
-  from { stroke-dashoffset: 1; opacity: 0; }
+@keyframes cl-photo-in {
+  from { opacity: 0; transform: scale(1.06); }
 }
 
 /* Responsive: the picture becomes a band above the form */
@@ -564,11 +560,8 @@
     font-size: clamp(30px, 8.6vw, 60px);
     bottom: 22px;
   }
-  #cargo-login-root .cl-figure {
-    height: 128%;
-    bottom: -58%;
-    right: -5%;
-  }
+  #cargo-login-root .cl-photo-hero { object-position: 0 12%; }
+  #cargo-login-root .cl-photo-galley { object-position: 50% 6%; }
   #cargo-login-root .cl-brand {
     height: 26px;
   }

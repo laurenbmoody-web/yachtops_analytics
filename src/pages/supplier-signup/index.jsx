@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
+import AuthShell, { AuthField } from '../login/AuthShell';
 
 const CATEGORY_OPTIONS = [
   'Food & Produce', 'Beverages & Wine', 'Technical & Marine',
@@ -117,177 +118,47 @@ const SupplierSignup = () => {
     }
   };
 
+  const shell = { lines: ['Your clients,', 'a click away.'], photo: 'galley' };
+
   if (success) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F8FAFC', padding: 16 }}>
-        <div style={{ textAlign: 'center', maxWidth: 400 }}>
-          <div style={{ width: 56, height: 56, borderRadius: '50%', background: '#D1FAE5', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: 24 }}>✓</div>
-          <h2 style={{ fontFamily: 'Outfit, sans-serif', fontWeight: 800, fontSize: 22, color: '#0C0E14', margin: '0 0 8px' }}>Account created!</h2>
-          <p style={{ fontSize: 14, color: '#64748B', margin: '0 0 20px' }}>
-            Check your email to confirm your account, then log in to access your supplier portal.
-          </p>
-          <Link
-            to="/supplier/login"
-            style={{ display: 'inline-block', background: '#1E3A5F', color: '#fff', borderRadius: 8, padding: '10px 24px', fontSize: 14, fontWeight: 700, fontFamily: 'Outfit, sans-serif', textDecoration: 'none' }}
-          >
-            Go to login
-          </Link>
-        </div>
-      </div>
+      <AuthShell {...shell} title="You’re in." lead="Check your email to confirm your account, then log in to your supplier portal.">
+        <Link to="/supplier/login" className="cl-submit" style={{ textDecoration: 'none' }}>Go to log in</Link>
+      </AuthShell>
     );
   }
 
-  const inputStyle = {
-    width: '100%', boxSizing: 'border-box',
-    border: '1px solid #D1D5DB', borderRadius: 8,
-    padding: '10px 12px', fontSize: 14, color: '#111827',
-    outline: 'none', fontFamily: 'inherit',
-    background: loading ? '#F9FAFB' : '#fff',
-  };
-
-  const labelStyle = {
-    display: 'block', fontSize: 13, fontWeight: 500,
-    color: '#374151', marginBottom: 6,
-  };
-
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F8FAFC', padding: '24px 16px' }}>
-      <div style={{ width: '100%', maxWidth: 480 }}>
-
-        {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <img src="/assets/images/cargo_merged_originalmark_syne800_true.png" alt="Cargo" style={{ height: 28, width: 'auto', marginBottom: 18 }} />
-          <div style={{
-            display: 'inline-block',
-            background: '#EEF2F7', border: '1px solid #CBD5E1',
-            borderRadius: 20, padding: '4px 12px',
-            fontSize: 11, fontWeight: 700, letterSpacing: '0.08em',
-            textTransform: 'uppercase', color: '#1E3A5F',
-            marginBottom: 12, fontFamily: 'Outfit, sans-serif',
-          }}>
-            Supplier Portal
+    <AuthShell {...shell} wide title="Create your supplier account" lead="Receive and manage orders from superyachts. It’s free." error={error}>
+      <form className="cl-form" onSubmit={handleSubmit}>
+        <div className="cl-pair">
+          <AuthField id="companyName" label="Company name" placeholder="Maison Provence" value={companyName} onChange={(e) => setCompanyName(e.target.value)} disabled={loading} type="text" autoComplete="organization" required />
+          <AuthField id="contactName" label="Your name" placeholder="Luca Moreau" value={contactName} onChange={(e) => setContactName(e.target.value)} disabled={loading} type="text" autoComplete="name" required />
+        </div>
+        <div className="cl-pair">
+          <AuthField id="email" label="Email" placeholder="you@supplier.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading} type="email" autoComplete="email" required />
+          <AuthField id="phone" label="Phone (optional)" placeholder="+33 4 93 …" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={loading} type="tel" autoComplete="tel" />
+        </div>
+        <div className="cl-pair">
+          <AuthField id="password" label="Password" placeholder="At least 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} type="password" autoComplete="new-password" required />
+          <AuthField id="confirmPassword" label="Confirm password" placeholder="Type it again" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} disabled={loading} type="password" autoComplete="new-password" required />
+        </div>
+        <AuthField id="ports" label="Base ports (optional)" placeholder="Antibes, Cannes, Monaco" value={ports} onChange={(e) => setPorts(e.target.value)} disabled={loading} type="text" />
+        <fieldset className="cl-supplies" disabled={loading}>
+          <legend className="cl-label">What do you supply? (optional)</legend>
+          <div>
+            {CATEGORY_OPTIONS.map((cat) => (
+              <label key={cat}><input type="checkbox" checked={selectedCategories.includes(cat)} onChange={() => toggleCategory(cat)} />{cat}</label>
+            ))}
           </div>
-          <h1 style={{ fontFamily: 'Outfit, sans-serif', fontWeight: 800, fontSize: 24, color: '#0C0E14', margin: '0 0 6px' }}>
-            Create your supplier account
-          </h1>
-          <p style={{ fontSize: 14, color: '#64748B', margin: 0 }}>
-            Join Cargo to receive and manage orders from superyachts.
-          </p>
-        </div>
-
-        {/* Card */}
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 16, padding: 32, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
-          {error && (
-            <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 8, padding: '10px 14px', marginBottom: 20, fontSize: 13.5, color: '#991B1B' }}>
-              ⚠ {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-              <div>
-                <label style={labelStyle}>Company name *</label>
-                <input type="text" value={companyName} onChange={e => setCompanyName(e.target.value)} placeholder="Maison Provence" disabled={loading} required style={inputStyle} />
-              </div>
-              <div>
-                <label style={labelStyle}>Your name *</label>
-                <input type="text" value={contactName} onChange={e => setContactName(e.target.value)} placeholder="Luca Moreau" disabled={loading} required style={inputStyle} />
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-              <div>
-                <label style={labelStyle}>Email *</label>
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@supplier.com" disabled={loading} required style={inputStyle} />
-              </div>
-              <div>
-                <label style={labelStyle}>Phone</label>
-                <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+33 4 93 …" disabled={loading} style={inputStyle} />
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-              <div>
-                <label style={labelStyle}>Password *</label>
-                <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Min. 6 characters" disabled={loading} required style={inputStyle} />
-              </div>
-              <div>
-                <label style={labelStyle}>Confirm password *</label>
-                <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Repeat password" disabled={loading} required style={inputStyle} />
-              </div>
-            </div>
-
-            <div>
-              <label style={labelStyle}>Base port(s) <span style={{ color: '#94A3B8', fontWeight: 400 }}>(optional, comma-separated)</span></label>
-              <input type="text" value={ports} onChange={e => setPorts(e.target.value)} placeholder="Antibes, Cannes, Monaco" disabled={loading} style={inputStyle} />
-            </div>
-
-            <div>
-              <label style={{ ...labelStyle, marginBottom: 10 }}>
-                What do you supply? <span style={{ color: '#94A3B8', fontWeight: 400 }}>(optional)</span>
-              </label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {CATEGORY_OPTIONS.map(cat => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => toggleCategory(cat)}
-                    disabled={loading}
-                    style={{
-                      padding: '5px 12px',
-                      borderRadius: 20,
-                      fontSize: 12.5,
-                      fontWeight: 600,
-                      fontFamily: 'Outfit, sans-serif',
-                      cursor: 'pointer',
-                      border: selectedCategories.includes(cat) ? '1.5px solid #1E3A5F' : '1px solid #D1D5DB',
-                      background: selectedCategories.includes(cat) ? '#EEF2F7' : '#fff',
-                      color: selectedCategories.includes(cat) ? '#1E3A5F' : '#64748B',
-                      transition: 'all 0.1s',
-                    }}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              style={{
-                width: '100%',
-                background: loading ? '#94A3B8' : '#1E3A5F',
-                color: '#fff', border: 'none', borderRadius: 8,
-                padding: '11px 0', fontSize: 14, fontWeight: 700,
-                fontFamily: 'Outfit, sans-serif',
-                cursor: loading ? 'not-allowed' : 'pointer',
-                letterSpacing: '0.02em',
-                transition: 'background 0.15s',
-                marginTop: 4,
-              }}
-            >
-              {loading ? 'Creating account…' : 'Create supplier account'}
-            </button>
-          </form>
-
-          <p style={{ fontSize: 11.5, color: '#94A3B8', textAlign: 'center', marginTop: 16, margin: '16px 0 0' }}>
-            By signing up you agree to Cargo's Terms of Service and Privacy Policy.
-          </p>
-        </div>
-
-        <div style={{ marginTop: 20, textAlign: 'center' }}>
-          <p style={{ fontSize: 13.5, color: '#64748B', margin: 0 }}>
-            Already have an account?{' '}
-            <Link to="/supplier/login" style={{ color: '#1E3A5F', fontWeight: 600, textDecoration: 'none' }}>
-              Log in →
-            </Link>
-          </p>
-        </div>
-
+        </fieldset>
+        <button type="submit" className="cl-submit" disabled={loading}>{loading ? 'Creating account…' : 'Create account'}</button>
+      </form>
+      <div className="cl-card-foot">
+        <p className="cl-foot-primary">Already have an account? <Link to="/supplier/login" className="cl-link-under">Log in</Link></p>
+        <p className="cl-foot-secondary">By signing up you agree to Cargo’s <Link to="/terms" style={{ textDecoration: 'underline' }}>Terms of Service</Link> and <Link to="/privacy" style={{ textDecoration: 'underline' }}>Privacy Policy</Link>.</p>
       </div>
-    </div>
+    </AuthShell>
   );
 };
 
