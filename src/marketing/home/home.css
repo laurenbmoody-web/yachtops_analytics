@@ -109,3 +109,5 @@
 
 .hm .also a{text-decoration-line:underline}
 .hm .deck .note .scr{left:99%!important}
+/* Squarer screens (a tablet held upright): once the tray goes, slide across to it. */
+@media (min-width:761px) and (max-aspect-ratio:5/4){.hm .go .pic{left:max(calc(100vw - var(--vh)*177.8),calc(20vw - var(--vh)*83.6))}}
