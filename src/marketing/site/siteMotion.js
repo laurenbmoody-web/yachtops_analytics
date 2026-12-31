@@ -2,8 +2,8 @@
  * things are thrown in and overshoot, the Cargo mark turns as you scroll, and
  * photos slide at their own speeds. Forms are left still. Everything is visible
  * without this running. Call with the .ms element; returns the clean-up. */
-const THROWN = '.sec h2, .offer h2';
-const RISING = '.split > .txt, .plain > div, .qs details, .pr-ticks li, .offer > p, .offer-go, .legal section > div';
+const THROWN = '.sec h2, .offer h2, .wi-line span';
+const RISING = '.wi-body, .wi-list > div, .split > .txt, .plain > div, .qs details, .pr-ticks li, .offer > p, .offer-go, .legal section > div';
 
 export function startSite(root) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
@@ -26,6 +26,7 @@ export function startSite(root) {
   const photos = all('.ph-photos img');
   const figure = root.querySelector('.ph-figure');
   const shot = root.querySelector('.ph-shot');
+  const spreads = all('.wi-pic img');
   const quote = root.querySelector('.quote blockquote');
   const words = quote ? [...quote.querySelectorAll('i')] : [];
 
@@ -48,6 +49,10 @@ export function startSite(root) {
       if (figure) figure.style.translate = `0 ${y * 0.16}px`;
       if (shot) shot.style.translate = `0 ${-y * 0.22}px`;
     }
+    spreads.forEach((e) => {
+      const b = e.parentNode.getBoundingClientRect();
+      if (b.top < innerHeight && b.bottom > 0) e.style.scale = 1.14 - 0.14 * Math.min(1, 1 - b.top / innerHeight);
+    });
     if (quote) {
       const b = quote.getBoundingClientRect();
       const p = (innerHeight * 0.88 - b.top) / (innerHeight * 0.55);
