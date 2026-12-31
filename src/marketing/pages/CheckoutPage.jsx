@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import MarketingLayout from '../MarketingLayout';
-import useScrollAnimations from '../../hooks/useScrollAnimations';
+import PageHero from '../site/PageHero';
 import TermsAcceptance, { isTermsAcceptanceValid } from '../../components/billing/TermsAcceptance';
-import '../../styles/editorial.css';
 import './checkout.css';
 
 /* ─── Constants ─────────────────────────────────────────────────────────── */
@@ -36,7 +35,7 @@ const TIER_INFO = {
 };
 
 const INCLUDED = [
-  'Every module — inventory, provisioning, guest profiles, trips, crew, defects',
+  'Every module: inventory, provisioning, guest profiles, trips, crew, defects',
   'Unlimited crew accounts',
   'AI document scanning on every plan',
   'Real-time currency conversion',
@@ -56,7 +55,6 @@ const Tick = () => (
 /* ─── Page ──────────────────────────────────────────────────────────────── */
 
 const CheckoutPage = () => {
-  useScrollAnimations();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -158,28 +156,15 @@ const CheckoutPage = () => {
 
   return (
     <MarketingLayout>
+      <PageHero small lines={['Nearly', 'there.']}>
+        Check the plan and who it’s billed to. You pay securely with Stripe, then we email you a link to set up your account.
+      </PageHero>
       <section className="ck-page">
         <Link to="/pricing" className="ck-back">Back to pricing</Link>
 
-        <p className="editorial-meta">
-          <span className="dot">●</span>
-          <span>Checkout</span>
-          <span className="bar" />
-          <span className="muted">{verifiedVessel?.name || 'Your vessel'}</span>
-          <span className="bar" />
-          <span className="muted">{tier.label}</span>
-        </p>
-        <h1 className="editorial-greeting">
-          Subscription<span className="period">,</span> <em>almost there</em><span className="period">.</span>
-        </h1>
-        <p className="ck-lede">
-          Confirm your plan and who it’s billed to. You’ll enter payment details securely with Stripe, and we’ll
-          email you a link to set up your account as soon as payment clears.
-        </p>
-
         {cancelled && (
           <div className="ck-banner">
-            You cancelled the Stripe checkout. No charge was made — confirm your plan below whenever you’re ready.
+            You cancelled the Stripe checkout. No charge was made. Confirm your plan below whenever you’re ready.
           </div>
         )}
 

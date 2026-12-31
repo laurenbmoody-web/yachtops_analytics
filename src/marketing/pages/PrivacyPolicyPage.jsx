@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import MarketingLayout from '../MarketingLayout';
-import useScrollAnimations from '../../hooks/useScrollAnimations';
+import PageHero from '../site/PageHero';
 
 // Public privacy policy. This page is the URL submitted to the Chrome Web
 // Store for the "Cargo → PYA Autofill" extension, so the extension section
@@ -20,14 +20,14 @@ const COMPANY = {
 
 const sectionLabel = {
   fontWeight: 600, fontSize: 9, letterSpacing: '0.22em', textTransform: 'uppercase',
-  color: '#4A90E2', marginBottom: 10,
+  color: '#C65A1A', marginBottom: 10,
 };
 const h2Style = {
-  fontWeight: 900, fontSize: 22, color: '#1E3A5F', lineHeight: 1.2, marginBottom: 14,
+  fontWeight: 900, fontSize: 22, color: '#262A53', lineHeight: 1.2, marginBottom: 14,
 };
 const h3Style = {
   fontWeight: 900, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em',
-  color: '#1E3A5F', marginTop: 22, marginBottom: 8,
+  color: '#262A53', marginTop: 22, marginBottom: 8,
 };
 const bodyStyle = {
   fontWeight: 400, fontSize: 14, color: '#64748B', lineHeight: 1.75, marginBottom: 12,
@@ -38,8 +38,8 @@ const listStyle = {
 const listItemStyle = { fontWeight: 400, fontSize: 14, color: '#64748B', lineHeight: 1.7 };
 const thStyle = {
   textAlign: 'left', padding: '10px 14px', fontWeight: 900, fontSize: 10,
-  textTransform: 'uppercase', letterSpacing: '0.08em', color: '#1E3A5F',
-  borderBottom: '2px solid #1E3A5F', whiteSpace: 'nowrap',
+  textTransform: 'uppercase', letterSpacing: '0.08em', color: '#262A53',
+  borderBottom: '2px solid #262A53', whiteSpace: 'nowrap',
 };
 const tdStyle = {
   padding: '10px 14px', fontWeight: 400, fontSize: 13, color: '#64748B',
@@ -85,7 +85,7 @@ const SERVICE_PROVIDERS = [
 
 const Section = ({ id, label, title, children }) => (
   <section id={id} style={{ padding: '48px 32px', borderBottom: '1px solid #E2E8F0' }}>
-    <div data-animate="fade-up" style={{ maxWidth: 760, margin: '0 auto' }}>
+    <div style={{ maxWidth: 760, margin: '0 auto' }}>
       <p className="mkt-archivo" style={sectionLabel}>{label}</p>
       <h2 className="mkt-archivo" style={h2Style}>{title}</h2>
       {children}
@@ -94,25 +94,13 @@ const Section = ({ id, label, title, children }) => (
 );
 
 const PrivacyPolicyPage = () => {
-  useScrollAnimations();
   return (
     <MarketingLayout>
-      {/* Hero */}
-      <section style={{ paddingTop: 96, paddingBottom: 48, borderBottom: '1px solid #E2E8F0', textAlign: 'center' }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
-          <p data-animate-hero="fade-up" data-delay="0" className="mkt-archivo" style={{ ...sectionLabel, marginBottom: 10 }}>Legal</p>
-          <h1 data-animate-hero="fade-up" data-delay="0.12" className="mkt-archivo" style={{ fontWeight: 900, fontSize: 38, textTransform: 'uppercase', color: '#1E3A5F', lineHeight: 1.05, marginBottom: 14 }}>
-            Privacy Policy
-          </h1>
-          <p data-animate-hero="fade-up" data-delay="0.24" className="mkt-dmsans" style={{ fontWeight: 400, fontSize: 15, color: '#64748B', maxWidth: 560, margin: '0 auto', lineHeight: 1.7 }}>
-            How Cargo Technology Ltd handles your information across the Cargo web
-            application and the Cargo → PYA Autofill browser extension.
-          </p>
-          <p data-animate-hero="fade-up" data-delay="0.3" className="mkt-dmsans" style={{ fontWeight: 500, fontSize: 12, color: '#94A3B8', marginTop: 14 }}>
-            Last updated: {LAST_UPDATED}
-          </p>
-        </div>
-      </section>
+      <PageHero small lines={['Privacy', 'Policy.']} note="what we keep, and why.">
+        How Cargo Technology Ltd handles your information across the Cargo web
+            application and the Cargo → PYA Autofill browser extension. <br />Last updated: {LAST_UPDATED}
+      </PageHero>
+      <div className="legal">
 
       {/* Reviewer notice — the Chrome Web Store reviewer reaches this page from
           the extension listing. Make the separation unmissable at the top so the
@@ -123,11 +111,11 @@ const PrivacyPolicyPage = () => {
           <div
             role="note"
             style={{
-              backgroundColor: '#EFF5FC', border: '2px solid #1E3A5F', borderRadius: 12,
+              backgroundColor: '#FFFFFF', border: '2px solid #262A53', borderRadius: 12,
               padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: 8,
             }}
           >
-            <p className="mkt-archivo" style={{ fontWeight: 900, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#1E3A5F', margin: 0 }}>
+            <p className="mkt-archivo" style={{ fontWeight: 900, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#262A53', margin: 0 }}>
               Note for the Chrome Web Store extension
             </p>
             <p className="mkt-dmsans" style={{ fontWeight: 400, fontSize: 14, color: '#334155', lineHeight: 1.65, margin: 0 }}>
@@ -136,7 +124,7 @@ const PrivacyPolicyPage = () => {
               only reads the record you copied, on your click, to fill the PYA form in your own
               browser. The data handling described in the web-application section below applies
               to the Cargo web app, <strong>not</strong> to the extension.{' '}
-              <a href="#extension" style={{ color: '#4A90E2', textDecoration: 'none', fontWeight: 500 }}>
+              <a href="#extension" style={{ color: '#C65A1A', textDecoration: 'none', fontWeight: 500 }}>
                 Jump to the extension section →
               </a>
             </p>
@@ -160,7 +148,7 @@ const PrivacyPolicyPage = () => {
         </p>
         <p className="mkt-dmsans" style={bodyStyle}>
           Questions or requests about your data can be sent to{' '}
-          <a href="mailto:privacy@cargotechnology.co.uk" style={{ color: '#4A90E2', textDecoration: 'none' }}>privacy@cargotechnology.co.uk</a>.
+          <a href="mailto:privacy@cargotechnology.co.uk" style={{ color: '#C65A1A', textDecoration: 'none' }}>privacy@cargotechnology.co.uk</a>.
           In short: we do not sell personal data, we do not run advertising, and the browser
           extension collects and transmits nothing at all.
         </p>
@@ -168,7 +156,7 @@ const PrivacyPolicyPage = () => {
         <h3 className="mkt-archivo" style={h3Style}>Who is responsible for your data</h3>
         <ul style={listStyle}>
           <li className="mkt-dmsans" style={listItemStyle}><strong>Your own account and personal record</strong> — your profile, contact details, the documents you upload to your own record, and your sea-service history. You keep this record when you move between vessels. We are the <strong>controller</strong> of this data.</li>
-          <li className="mkt-dmsans" style={listItemStyle}><strong>A vessel’s records</strong> — guest profiles, rotas and hours of rest, inventory, provisioning, laundry, accounts and other records a vessel keeps in Cargo. The vessel (usually its owning or management company) is the <strong>controller</strong> and decides what is recorded and why. We are its <strong>processor</strong>: we hold and process that data only to provide Cargo to the vessel, under the data processing terms in our <Link to="/terms" style={{ color: '#4A90E2', textDecoration: 'none' }}>Terms of Service</Link>.</li>
+          <li className="mkt-dmsans" style={listItemStyle}><strong>A vessel’s records</strong> — guest profiles, rotas and hours of rest, inventory, provisioning, laundry, accounts and other records a vessel keeps in Cargo. The vessel (usually its owning or management company) is the <strong>controller</strong> and decides what is recorded and why. We are its <strong>processor</strong>: we hold and process that data only to provide Cargo to the vessel, under the data processing terms in our <Link to="/terms" style={{ color: '#C65A1A', textDecoration: 'none' }}>Terms of Service</Link>.</li>
           <li className="mkt-dmsans" style={listItemStyle}><strong>Billing and website enquiries</strong> — we are the controller.</li>
         </ul>
         <p className="mkt-dmsans" style={bodyStyle}>
@@ -223,7 +211,7 @@ const PrivacyPolicyPage = () => {
           management company).
         </p>
         <div style={{ overflowX: 'auto', margin: '4px 0 12px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'white', border: '2px solid #1E3A5F', borderRadius: 12 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'white', border: '2px solid #262A53', borderRadius: 12 }}>
             <thead>
               <tr>
                 <th className="mkt-archivo" style={thStyle}>Provider</th>
@@ -234,7 +222,7 @@ const PrivacyPolicyPage = () => {
             <tbody>
               {SERVICE_PROVIDERS.map(({ name, role, data }) => (
                 <tr key={name}>
-                  <td className="mkt-dmsans" style={{ ...tdStyle, fontWeight: 500, color: '#1E3A5F' }}>{name}</td>
+                  <td className="mkt-dmsans" style={{ ...tdStyle, fontWeight: 500, color: '#262A53' }}>{name}</td>
                   <td className="mkt-dmsans" style={tdStyle}>{role}</td>
                   <td className="mkt-dmsans" style={tdStyle}>{data}</td>
                 </tr>
@@ -337,7 +325,7 @@ const PrivacyPolicyPage = () => {
 
         <h3 className="mkt-archivo" style={h3Style}>Permissions it requests, and why</h3>
         <div style={{ overflowX: 'auto', margin: '4px 0 12px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'white', border: '2px solid #1E3A5F', borderRadius: 12 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'white', border: '2px solid #262A53', borderRadius: 12 }}>
             <thead>
               <tr>
                 <th className="mkt-archivo" style={thStyle}>Permission</th>
@@ -347,7 +335,7 @@ const PrivacyPolicyPage = () => {
             <tbody>
               {EXTENSION_PERMISSIONS.map(({ permission, why }) => (
                 <tr key={permission}>
-                  <td className="mkt-dmsans" style={{ ...tdStyle, fontWeight: 500, color: '#1E3A5F', whiteSpace: 'nowrap' }}>{permission}</td>
+                  <td className="mkt-dmsans" style={{ ...tdStyle, fontWeight: 500, color: '#262A53', whiteSpace: 'nowrap' }}>{permission}</td>
                   <td className="mkt-dmsans" style={tdStyle}>{why}</td>
                 </tr>
               ))}
@@ -378,7 +366,7 @@ const PrivacyPolicyPage = () => {
           the personal data we hold about you, to have it corrected or deleted, to restrict
           or object to its processing, and to receive a portable copy. You can exercise any
           of these by emailing{' '}
-          <a href="mailto:privacy@cargotechnology.co.uk" style={{ color: '#4A90E2', textDecoration: 'none' }}>privacy@cargotechnology.co.uk</a>.
+          <a href="mailto:privacy@cargotechnology.co.uk" style={{ color: '#C65A1A', textDecoration: 'none' }}>privacy@cargotechnology.co.uk</a>.
           You can also delete your account yourself, or download a copy of your personal
           data, from Settings in the app. For records a vessel controls, we will pass your
           request to the vessel and help it respond.
@@ -406,10 +394,11 @@ const PrivacyPolicyPage = () => {
           would also be reflected in its Chrome Web Store listing before they take effect.
         </p>
         <p className="mkt-dmsans" style={{ ...bodyStyle, marginBottom: 0 }}>
-          Questions about any of this? <Link to="/contact" style={{ color: '#4A90E2', textDecoration: 'none' }}>Get in touch</Link> or
-          email <a href="mailto:privacy@cargotechnology.co.uk" style={{ color: '#4A90E2', textDecoration: 'none' }}>privacy@cargotechnology.co.uk</a>.
+          Questions about any of this? <Link to="/contact" style={{ color: '#C65A1A', textDecoration: 'none' }}>Get in touch</Link> or
+          email <a href="mailto:privacy@cargotechnology.co.uk" style={{ color: '#C65A1A', textDecoration: 'none' }}>privacy@cargotechnology.co.uk</a>.
         </p>
       </Section>
+      </div>
     </MarketingLayout>
   );
 };

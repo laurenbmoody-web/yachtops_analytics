@@ -1,104 +1,32 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 
-const NAV_LINKS = [
-  { label: 'Product', href: '/product' },
-  { label: 'Features', href: '/features' },
-  { label: 'Pricing', href: '/pricing' },
-  { label: 'About', href: '/about' },
-  { label: 'FAQ', href: '/faq' },
-];
+const LINKS = [['Pricing', '/pricing'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact']];
 
+/* The bar on every public page except the homepage, which draws its own. */
 const MarketingNav = () => {
-  const location = useLocation();
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
-    <header
-      className="fixed top-0 left-0 right-0 z-50 bg-[#F8FAFC]"
-      style={{ borderBottom: '2px solid #1E3A5F' }}
-    >
-      <div
-        className="flex items-center justify-between"
-        style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px', height: 56 }}
-      >
-        {/* Logo */}
-        <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <img src="/centered-logo.svg" alt="Cargo" style={{ height: 28, width: 'auto' }} />
-        </Link>
-
-        {/* Centre links */}
-        <nav className="hidden md:flex items-center">
-          {NAV_LINKS.map((link, i) => {
-            const active = location.pathname === link.href;
-            return (
-              <React.Fragment key={link.href}>
-                <Link
-                  to={link.href}
-                  className="mkt-archivo transition-colors duration-150"
-                  style={{
-                    fontWeight: 700,
-                    fontSize: 11,
-                    letterSpacing: '0.06em',
-                    textTransform: 'uppercase',
-                    color: active ? '#1E3A5F' : '#64748B',
-                    textDecoration: 'none',
-                    padding: '0 16px',
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.color = '#1E3A5F')}
-                  onMouseLeave={e => (e.currentTarget.style.color = active ? '#1E3A5F' : '#64748B')}
-                >
-                  {link.label}
-                </Link>
-                {i < NAV_LINKS.length - 1 && (
-                  <span
-                    style={{ width: 1, height: 14, backgroundColor: '#E2E8F0', flexShrink: 0 }}
-                  />
-                )}
-              </React.Fragment>
-            );
-          })}
-        </nav>
-
-        {/* Right */}
-        <div className="flex items-center" style={{ gap: 4 }}>
-          <Link
-            to="/login-authentication"
-            className="mkt-archivo transition-colors duration-150"
-            style={{
-              fontWeight: 900,
-              fontSize: 11,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: '#64748B',
-              textDecoration: 'none',
-              padding: '0 14px',
-            }}
-            onMouseEnter={e => (e.currentTarget.style.color = '#1E3A5F')}
-            onMouseLeave={e => (e.currentTarget.style.color = '#64748B')}
-          >
-            Log in
-          </Link>
-          <Link
-            to="/contact"
-            className="mkt-archivo transition-colors duration-150"
-            style={{
-              fontWeight: 900,
-              fontSize: 11,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: 'white',
-              backgroundColor: '#1E3A5F',
-              borderRadius: 50,
-              padding: '8px 18px',
-              textDecoration: 'none',
-              display: 'inline-block',
-            }}
-            onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#141D2E')}
-            onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#1E3A5F')}
-          >
-            Book Demo
-          </Link>
-        </div>
+    <header className={`nv${open ? ' is-open' : ''}`}>
+      <Link to="/" className="nv-logo" aria-label="Cargo home"><i className="nv-mark" /><i className="nv-word" /></Link>
+      <nav className="nv-links" id="nv-links" aria-label="Main">
+        {LINKS.map(([label, to]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+        <Link className="nv-m" to="/start">Send us your spreadsheet</Link>
+      </nav>
+      <div className="nv-act">
+        <Link to="/login" className="nv-in">Log in</Link>
+        <Link to="/start" className="btn">Send us your spreadsheet</Link>
+        <button type="button" className="nv-menu" aria-expanded={open} aria-controls="nv-links" onClick={() => setOpen((v) => !v)}>
+          {open ? 'Close' : 'Menu'}
+        </button>
       </div>
     </header>
   );

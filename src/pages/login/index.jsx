@@ -4,14 +4,11 @@ import { supabase } from '../../lib/supabaseClient';
 import { ensureProfileExists } from '../../utils/profileHelpers';
 import './login.css';
 import { isNative } from '../../lib/native/platform';
-import { SCRIB } from '../../marketing/home/scribbles';
 
 const CREW_CONTENT = {
   line1: 'You’re back.',
   line2: 'There’s a list.',
-  figure: '/images/home/front.webp',
-  scribble: 'crown',
-  scribbleBox: '0 0 300 170',
+  photo: 'hero',
   cardTitlePre: 'CREW',
   emailPlaceholder: 'you@vessel.com',
   footerLead: 'New to Cargo?',
@@ -24,9 +21,7 @@ const CREW_CONTENT = {
 const SUPPLIER_CONTENT = {
   line1: 'Your clients,',
   line2: 'a click away.',
-  figure: '/images/home/chef.webp',
-  scribble: 'steam',
-  scribbleBox: '0 0 190 130',
+  photo: 'galley',
   cardTitlePre: 'SUPPLIER',
   emailPlaceholder: 'you@supplier.com',
   footerLead: 'Not set up yet?',
@@ -35,15 +30,6 @@ const SUPPLIER_CONTENT = {
   crossText: 'Are you yacht crew?',
   crossLinkText: 'Crew login →',
 };
-
-// A marker-pen scribble from the homepage, drawn in when it appears.
-const Scribble = ({ name, box }) => (
-  <svg className={`cl-scribble cl-scribble-${name}`} viewBox={box} aria-hidden="true">
-    {SCRIB[name].flatMap((stroke, i) => stroke.map(([width, d], j) => (
-      <path key={`${i}-${j}`} d={d} strokeWidth={width} pathLength="1" style={{ animationDelay: `${0.75 + i * 0.12}s` }} />
-    )))}
-  </svg>
-);
 
 const Login = () => {
   const navigate = useNavigate();
@@ -321,13 +307,10 @@ const Login = () => {
             <i className="cl-brand-mark" /><i className="cl-brand-word" />
           </a>
           <h1 className="cl-headline" key={mode}>
-            <span className="cl-strip">{content.line1}</span>
-            <span className="cl-strip">{content.line2}</span>
+            <span className="cl-line">{content.line1}</span>
+            <span className="cl-line">{content.line2}</span>
           </h1>
-          <div className="cl-figure" key={`${mode}-figure`} aria-hidden="true">
-            <img src={content.figure} alt="" />
-            <Scribble name={content.scribble} box={content.scribbleBox} />
-          </div>
+          <img key={`${mode}-photo`} className={`cl-photo cl-photo-${content.photo}`} src={`/images/home/${content.photo}.webp`} alt="" />
         </section>
 
         <div className="cl-right">
