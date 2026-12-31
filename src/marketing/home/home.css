@@ -111,3 +111,12 @@
 .hm .deck .note .scr{left:99%!important}
 /* Squarer screens (a tablet held upright): once the tray goes, slide across to it. */
 @media (min-width:761px) and (max-aspect-ratio:5/4){.hm .go .pic{left:max(calc(100vw - var(--vh)*177.8),calc(20vw - var(--vh)*83.6))}}
+
+/* titles are deliberately not all the same: taped, plain, and in marker pen */
+.hm .line.plain .big{display:block;color:var(--ink);text-align:center}
+.hm .line.pen .big{display:block;font-family:'Rock Salt','Comic Sans MS',cursive;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.35;font-size:.82em;color:var(--pop)}
+.hm .guest .egg1,.hm .guest .egg2{display:block;width:max-content;max-width:94vw;color:#fff;text-shadow:0 2px 26px rgba(12,10,6,.55)}
+.hm .guest .egg2{font-family:'Rock Salt','Comic Sans MS',cursive;font-weight:400;font-stretch:100%;letter-spacing:0;font-size:.5em;line-height:1.7;margin:.18em 0 0 .6em}
+.hm .made .by h2 span{display:block;width:max-content;max-width:100%}.hm .made .by h2 .pop{color:var(--pop2,#E58A4E)}
+/* cut-out edge, so plain type stays readable when a photo drifts behind it */
+.hm .line.plain .big,.hm .line.pen .big{--e:.045em;text-shadow:var(--e) 0 var(--pale),calc(var(--e)*-1) 0 var(--pale),0 var(--e) var(--pale),0 calc(var(--e)*-1) var(--pale),calc(var(--e)*.7) calc(var(--e)*.7) var(--pale),calc(var(--e)*-.7) calc(var(--e)*.7) var(--pale),calc(var(--e)*.7) calc(var(--e)*-.7) var(--pale),calc(var(--e)*-.7) calc(var(--e)*-.7) var(--pale),0 .05em .22em rgba(20,22,50,.28)}

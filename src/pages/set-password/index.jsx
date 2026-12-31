@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Icon from '../../components/AppIcon';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
 import { showToast } from '../../utils/toast';
-import './set-password.css';
+import AuthShell, { AuthField } from '../login/AuthShell';
 
 // Capture the URL hash at module-load time, BEFORE the Supabase client's
 // `detectSessionInUrl` handler strips it. Invite redirects from Supabase
@@ -25,7 +24,7 @@ const INVITE_HASH_DETECTED = /(^|[#&])type=invite(&|$)/.test(INITIAL_HASH);
 // users (email clients that add delay, link-prefetch lag) a buffer.
 const FRESH_INVITE_WINDOW_MS = 10 * 60 * 1000;
 
-const LOGO_SRC = '/assets/images/cargo_merged_originalmark_syne800_true.png';
+const SHELL = { lines: ['Welcome aboard.', 'There’s a list.'], photo: 'hero' };
 
 const SetPassword = () => {
   const navigate = useNavigate();
@@ -291,9 +290,8 @@ const SetPassword = () => {
   // ─── Loading state ────────────────────────────────────────────────
   if (sessionState === 'checking') {
     return (
-      <div className="spw-loading">
-        <Icon name="Loader2" size={26} className="animate-spin" />
-        <span>Verifying invite link…</span>
+      <div id="cargo-login-root" className="cl-is-loading">
+        <div className="cl-spinner" role="status" aria-label="Checking your invite" />
       </div>
     );
   }
@@ -301,193 +299,43 @@ const SetPassword = () => {
   // ─── Invalid / expired link ───────────────────────────────────────
   if (sessionState === 'invalid') {
     return (
-      <div className="spw-page">
-        <span className="spw-blob one" />
-        <span className="spw-blob two" />
-        <header className="spw-bar"><img src={LOGO_SRC} alt="Cargo" /></header>
-        <div className="spw-marquee"><span>{'WELCOME ABOARD · '.repeat(60)}</span></div>
-        <div className="spw-center">
-          <div className="spw-wrap">
-            <div className="spw-icon-circle error">
-              <Icon name="AlertCircle" size={28} color="#A32D2D" />
-            </div>
-            <h1 className="spw-heading">Invite link invalid or expired</h1>
-            <p className="spw-sub">
-              This invite link is invalid, has already been used, or has expired.
-              If you still need to set up your account, ask your vessel administrator
-              to re-send the invite, or contact support.
-            </p>
-
-            <div className="spw-panel" style={{ textAlign: 'center' }}>
-              <button className="spw-btn-primary" onClick={() => navigate('/login-authentication')}>
-                Go to login
-              </button>
-              <button className="spw-link" onClick={() => navigate('/contact')}>
-                Contact support
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AuthShell {...SHELL} title="That invite has run out." lead="It’s either expired or already been used. Ask whoever runs Cargo on board to send it again, or get in touch with us.">
+        <button type="button" className="cl-submit" onClick={() => navigate('/login-authentication')}>Go to log in</button>
+        <div className="cl-card-foot"><p className="cl-foot-primary"><Link to="/contact?intent=support" className="cl-link-under">Contact support</Link></p></div>
+      </AuthShell>
     );
   }
 
   // ─── Already signed in — not allowed to reset here ────────────────
   if (sessionState === 'already-signed-in') {
     return (
-      <div className="spw-page">
-        <span className="spw-blob one" />
-        <span className="spw-blob two" />
-        <header className="spw-bar"><img src={LOGO_SRC} alt="Cargo" /></header>
-        <div className="spw-marquee"><span>{'WELCOME ABOARD · '.repeat(60)}</span></div>
-        <div className="spw-center">
-          <div className="spw-wrap">
-            <div className="spw-icon-circle info">
-              <Icon name="Info" size={28} color="#C65A1A" />
-            </div>
-            <h1 className="spw-heading">You're already signed in</h1>
-            <p className="spw-sub">
-              This page is only for new users accepting an invite. If you want to
-              change your password, use the password-reset flow instead.
-            </p>
-
-            <div className="spw-panel" style={{ textAlign: 'center' }}>
-              <button className="spw-btn-primary" onClick={() => navigate('/dashboard')}>
-                Go to dashboard
-              </button>
-              <button className="spw-link" onClick={() => navigate('/forgot-password')}>
-                Reset my password
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AuthShell {...SHELL} title="You’re already in." lead="This page is only for new crew accepting an invite.">
+        <button type="button" className="cl-submit" onClick={() => navigate('/dashboard')}>Go to the dashboard</button>
+        <div className="cl-card-foot"><p className="cl-foot-primary">Changing your password? <Link to="/forgot-password" className="cl-link-under">Reset it here</Link></p></div>
+      </AuthShell>
     );
   }
 
   // ─── Success ──────────────────────────────────────────────────────
   if (success) {
     return (
-      <div className="spw-page">
-        <span className="spw-blob one" />
-        <span className="spw-blob two" />
-        <header className="spw-bar"><img src={LOGO_SRC} alt="Cargo" /></header>
-        <div className="spw-marquee"><span>{'WELCOME ABOARD · '.repeat(60)}</span></div>
-        <div className="spw-center">
-          <div className="spw-wrap">
-            <div className="spw-icon-circle success">
-              <Icon name="CheckCircle" size={28} color="#047857" />
-            </div>
-            <h1 className="spw-heading">Password set</h1>
-            <p className="spw-sub">Redirecting you to your vessel…</p>
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <Icon name="Loader2" size={22} className="animate-spin" color="#C65A1A" />
-            </div>
-          </div>
-        </div>
-      </div>
+      <AuthShell {...SHELL} title="You’re in." lead="Taking you to your boat…">
+        <div className="cl-spinner" role="status" aria-label="Loading" />
+      </AuthShell>
     );
   }
 
   // ─── Form ─────────────────────────────────────────────────────────
   return (
-    <div className="spw-page">
-      <span className="spw-blob one" />
-      <span className="spw-blob two" />
-      <header className="spw-bar"><img src={LOGO_SRC} alt="Cargo" /></header>
-      <div className="spw-marquee"><span>{'WELCOME ABOARD · '.repeat(60)}</span></div>
-      <div className="spw-center">
-      <div className="spw-wrap">
-        <div className="spw-logo-badge">
-          <img src={LOGO_SRC} alt="Cargo" />
-        </div>
-        <h1 className="spw-heading">Set your password</h1>
-        <p className="spw-sub">Welcome to Cargo. Choose a password to finish setting up your account.</p>
-
-        <div className="spw-panel">
-          <form onSubmit={handleSubmit}>
-            <div className="spw-field">
-              <label htmlFor="firstName">First name</label>
-              <input
-                id="firstName"
-                className="spw-input"
-                type="text"
-                value={firstName}
-                onChange={(e) => setFirstName(e?.target?.value)}
-                placeholder="Enter your first name"
-                disabled={loading}
-                required
-              />
-            </div>
-
-            <div className="spw-field">
-              <label htmlFor="surname">Surname</label>
-              <input
-                id="surname"
-                className="spw-input"
-                type="text"
-                value={surname}
-                onChange={(e) => setSurname(e?.target?.value)}
-                placeholder="Enter your surname"
-                disabled={loading}
-                required
-              />
-            </div>
-
-            <div className="spw-field">
-              <label htmlFor="newPassword">New password</label>
-              <input
-                id="newPassword"
-                className="spw-input"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e?.target?.value)}
-                placeholder="At least 8 characters"
-                disabled={loading}
-                required
-                autoComplete="new-password"
-              />
-            </div>
-
-            <div className="spw-field">
-              <label htmlFor="confirmPassword">Confirm password</label>
-              <input
-                id="confirmPassword"
-                className="spw-input"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e?.target?.value)}
-                placeholder="Re-enter your password"
-                disabled={loading}
-                required
-                autoComplete="new-password"
-              />
-            </div>
-
-            {error && (
-              <div className="spw-error">
-                <Icon name="AlertCircle" size={16} />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <button type="submit" className="spw-btn-primary" disabled={loading}>
-              {loading ? (
-                <>
-                  <Icon name="Loader2" size={16} className="animate-spin" />
-                  Setting password…
-                </>
-              ) : (
-                'Set password & continue'
-              )}
-            </button>
-          </form>
-        </div>
-
-        <p className="spw-footer">Secure yacht operations management · Role-based access control</p>
-      </div>
-      </div>
-    </div>
+    <AuthShell {...SHELL} title="Set your password" lead="Then you’re in." error={error}>
+      <form className="cl-form" onSubmit={handleSubmit}>
+        <AuthField id="firstName" label="First name" type="text" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e?.target?.value)} placeholder="Your first name" disabled={loading} required />
+        <AuthField id="surname" label="Surname" type="text" autoComplete="family-name" value={surname} onChange={(e) => setSurname(e?.target?.value)} placeholder="Your surname" disabled={loading} required />
+        <AuthField id="newPassword" label="New password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e?.target?.value)} placeholder="At least 8 characters" disabled={loading} required />
+        <AuthField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e?.target?.value)} placeholder="Type it again" disabled={loading} required />
+        <button type="submit" className="cl-submit" disabled={loading}>{loading ? 'Setting password…' : 'Set password and continue'}</button>
+      </form>
+    </AuthShell>
   );
 };
 
