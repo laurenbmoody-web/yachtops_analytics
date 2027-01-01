@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 
-const LINKS = [['Pricing', '/pricing'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact']];
+const LINKS = [['What’s in it', '/features'], ['Pricing', '/pricing'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact']];
 
 /* The bar on every public page except the homepage, which draws its own. */
 const MarketingNav = () => {

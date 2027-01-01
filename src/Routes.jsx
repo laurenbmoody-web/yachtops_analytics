@@ -58,9 +58,7 @@ import GuestPreferenceProfile from './pages/guest-preference-profile';
 import CrewProfile from './pages/crew-profile';
 import PublicLandingPage from './pages/public-landing-page';
 import HomePage from './marketing/pages/HomePage';
-import ProductPage from './marketing/pages/ProductPage';
-import FeaturesPage from './marketing/pages/FeaturesPage';
-import WhoItsForPage from './marketing/pages/WhoItsForPage';
+import WhatsInItPage from './marketing/pages/WhatsInItPage';
 import AboutPage from './marketing/pages/AboutPage';
 import FAQPage from './marketing/pages/FAQPage';
 import PricingPage from './marketing/pages/PricingPage';
@@ -1074,9 +1072,9 @@ const Routes = () => {
       <RouterRoutes>
         {/* Marketing Routes */}
         <Route path="/" element={<HomePage />} />
-        <Route path="/product" element={<ProductPage />} />
-        <Route path="/features" element={<FeaturesPage />} />
-        <Route path="/who-its-for" element={<WhoItsForPage />} />
+        <Route path="/product" element={<Navigate to="/features" replace />} />
+        <Route path="/features" element={<WhatsInItPage />} />
+        <Route path="/who-its-for" element={<Navigate to="/features" replace />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/faq" element={<FAQPage />} />
         <Route path="/pricing" element={<PricingPage />} />
