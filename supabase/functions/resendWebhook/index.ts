@@ -2,7 +2,7 @@
 //
 // Receives Resend delivery webhooks for EVERY email Cargo sends and surfaces
 // the problems so a suppression/bounce never fails silently again. On a
-// bounce / complaint / delay it logs to public.email_events; on a bounce or
+// bounce / complaint / suppression / delay it logs to public.email_events; on a bounce or
 // complaint it also emails a Cargo OPS address (NOT the tenant admin — only
 // the Cargo backend can clear a Resend suppression).
 //
@@ -18,7 +18,7 @@
 //      OPS_ALERT_EMAIL (where bounce/complaint alerts go).
 //
 // Resend webhook events configured in the dashboard should include at least
-// email.bounced and email.complained (email.delivery_delayed optional).
+// email.bounced, email.complained and email.suppressed (email.delivery_delayed optional).
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response>) => void;
@@ -31,8 +31,14 @@ const RESEND_API_KEY            = Deno.env.get('RESEND_API_KEY') || '';
 const RESEND_WEBHOOK_SECRET     = Deno.env.get('RESEND_WEBHOOK_SECRET') || '';
 const OPS_ALERT_EMAIL           = Deno.env.get('OPS_ALERT_EMAIL') || 'alerts@cargotechnology.co.uk';
 
-const PROBLEM_EVENTS = ['email.bounced', 'email.complained', 'email.delivery_delayed'];
-const ALERT_EVENTS   = ['email.bounced', 'email.complained'];
+// Also warned directly, in case the ops address is itself the one being blocked.
+const ALERT_BACKUP              = 'l.moody@cargotechnology.co.uk';
+const ALERT_SUBJECT             = '⚠️ Email delivery problem';
+
+// email.suppressed: Resend accepted the send, then dropped it because the
+// address is on its suppression list. The sender sees a success.
+const PROBLEM_EVENTS = ['email.bounced', 'email.complained', 'email.suppressed', 'email.delivery_delayed'];
+const ALERT_EVENTS   = ['email.bounced', 'email.complained', 'email.suppressed'];
 
 function b64decode(b64: string): Uint8Array {
   const bin = atob(b64);
@@ -95,16 +101,19 @@ async function alertOps(eventType: string, recipient: string, subject: string, e
     ${reason ? `<p style="margin:0 0 8px;"><b>Reason:</b> ${reason}</p>` : ''}
     <p style="margin:16px 0 0;color:#8B8478;font-size:12px;">This address is now likely on the Resend suppression list — future sends to it will be accepted but not delivered. Remove it from Suppressions in the Resend dashboard once the underlying issue is resolved. The recipient still received the in-app notification.</p>
   </div>`;
-  await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: 'Cargo Alerts <alerts@cargotechnology.co.uk>',
-      to: [OPS_ALERT_EMAIL],
-      subject: `⚠️ Email ${eventType} — ${recipient || 'unknown recipient'}`,
-      html,
-    }),
-  }).catch(() => {});
+  // One email each, so a blocked address can't take the other down with it.
+  for (const to of new Set([OPS_ALERT_EMAIL, ALERT_BACKUP])) {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: 'Cargo Alerts <alerts@cargotechnology.co.uk>',
+        to: [to],
+        subject: `${ALERT_SUBJECT}: ${recipient || 'unknown recipient'} (${eventType})`,
+        html,
+      }),
+    }).catch(() => {});
+  }
 }
 
 Deno.serve(async (req: Request) => {
@@ -134,6 +143,8 @@ Deno.serve(async (req: Request) => {
   const emailId = String(d.email_id || d.id || '');
   // Bounce/complaint detail varies by event; capture whatever's present.
   const reason = (() => {
+    const sup = d.suppressed as Record<string, unknown> | undefined;
+    if (sup?.message) return String(sup.message);
     const b = d.bounce as Record<string, unknown> | undefined;
     if (b && (b.message || b.subType || b.type)) return String(b.message || `${b.type || ''} ${b.subType || ''}`).trim();
     if (d.reason) return String(d.reason);
@@ -153,7 +164,8 @@ Deno.serve(async (req: Request) => {
       created_at: new Date().toISOString(),
     });
   }
-  if (ALERT_EVENTS.includes(type)) {
+  // Never alert about an alert: a blocked ops address would loop forever.
+  if (ALERT_EVENTS.includes(type) && !subject.startsWith(ALERT_SUBJECT)) {
     await alertOps(type, recipient, subject, emailId, reason);
   }
 
